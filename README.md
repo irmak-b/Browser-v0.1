@@ -1,4 +1,14 @@
-# Browser Core
+# Browser Core iOS
+
+**iOS sürümü: 1.0.18 (derleme 1)** · **Hedef: iOS 16 ve üzeri** · SwiftUI ve WKWebView tabanlı test uygulaması.
+
+Adres/arama, sekmeler, yer imleri ve reklam filtresi için [iOS kullanım ve kurulum rehberine](mobile/ios/README_TR.md) bakın. Kişisel deneme için [imzalanmamış Actions IPA artifact'ını](https://github.com/irmak-b/Browser-v0.1/actions/runs/46424720376/artifacts/15380721111) indirin ve rehberdeki AltStore Classic adımlarını izleyin. GitHub oturumu ve artifact erişimi gerekir; artifact'ların saklama süresi sınırlıdır.
+
+Uygulama iOS 18.5 simülatöründe filtre testlerini geçti; gerçek iPhone kurulumu ve kullanım kabulü henüz yapılmadı. iOS sürümü masaüstünün özellikleriyle tamamen eşdeğer değildir. [Mobil kaynak envanteri](mobile/INVENTORY_TR.md)
+
+## Masaüstü sürümü: referans ve geçmiş
+
+Aşağıdaki içerik **Windows/Electron masaüstü sürümünü** anlatır; iOS'u kurmak için kullanılmaz.
 
 Electron, React ve TypeScript tabanlı masaüstü tarayıcı çekirdeği. Chromium sayfaları ayrı `WebContentsView` içinde çalışır.
 
@@ -7,10 +17,6 @@ Electron, React ve TypeScript tabanlı masaüstü tarayıcı çekirdeği. Chromi
 ## V1.0.17.0 — Yer imleri
 
 **☰ → Yer imleri → Yer imi ekle** açık sayfanın başlığını ve adresini forma doldurur. Boş sekmede adres elle girilebilir. Listeden yer imini açabilir, başlığını ve adresini değiştirebilir veya silmeyi onaylayabilirsiniz. Kayıtlar bu kurulumda uygulama yeniden başlatıldığında korunur. [Doğrulama](docs/validation/V1.0.17.0.md)
-
-## iOS önizlemesi
-
-Ayrı WKWebView prototipi, CI iş akışı ve filtre farkları için [iOS rehberine](mobile/ios/README_TR.md), izlenen mobil kaynaklar ve dışlanan makine çıktıları için [mobil envantere](mobile/INVENTORY_TR.md) bakın. iOS uygulaması Electron masaüstüyle aynı runtime/özellik kümesi değildir.
 
 ## V1.0.16.0 — Tarayıcı menüsü
 
