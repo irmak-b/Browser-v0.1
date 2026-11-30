@@ -8,7 +8,8 @@ Bu envanter `.github/workflows/mobile-ios.yml` ve `mobile/ios/` prototipi için 
 - `mobile/ios/Package.swift`, `xtool.yml`, `BrowserCore.xcodeproj/project.pbxproj`, `Info.plist`, `Info-Xcode.plist`
 - `mobile/ios/Sources/BrowserCore/*.swift`: adres/politika, tarayıcı, sekme ve SwiftUI kaynakları
 - `mobile/ios/Sources/BrowserCore/Resources/blocker-network-NNN.json`, `blocker-cosmetics-NNN.json`: 8.000 kural/dosya altında WKContentRuleList girdileri
-- Aynı `Resources/` dizinindeki `FILTER-SOURCES.txt`, `EasyList-LICENSE.txt`, `uAssets-LICENSE.txt`, `AdGuard-LICENSE.txt` ve pinned `youtube-early.json`
+- Aynı `Resources/` dizinindeki `FILTER-SOURCES.txt`, EasyList/uAssets/AdGuard ve Ghostery scriptlet lisansları, pinned `youtube-early.json`
+- `mobile/ios/Sources/BrowserCore/FilterSmoke.swift`: yalnız açıkça işaretli Debug simülatöründe çalışan WebKit CSS/istisna smoke testi
 - `mobile/ios/Tests/`, `mobile/ios/scripts/`: host/fixture testleri ve imzasız derleme/simulator araçları
 - `mobile/ios/README_TR.md`, `mobile/shared/README_TR.md`, `mobile/INVENTORY_TR.md`
 - `mobile/shared/compile-filters.mjs`, `compile-filters.test.mjs`: platform argümanlı çevrimdışı derleyici ve regresyon testleri

@@ -63,12 +63,13 @@ struct TabScreen: View {
     @ObservedObject var filters: FilterStore
     @State private var input = ""
     @State private var find = ""
+    @FocusState private var addressFocused: Bool
     @State private var showFind = false
     init(tab: Tab, browser: Browser) { self.tab = tab; self.browser = browser; self.filters = browser.filters }
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                TextField("Adres veya arama", text: $input).textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.webSearch).submitLabel(.go).onSubmit { tab.navigate(input) }
+                TextField("Adres veya arama", text: $input).focused($addressFocused).textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.webSearch).submitLabel(.go).onSubmit { addressFocused = false; tab.navigate(input) }
                 Button { if tab.loading { tab.view?.stopLoading() } else { tab.view?.reload() } } label: { Image(systemName: tab.loading ? "xmark" : "arrow.clockwise") }
                 Menu {
                     Button("Sayfada bul") { showFind.toggle() }
@@ -91,7 +92,7 @@ struct TabScreen: View {
             Button("Reddet", role: .cancel) { tab.respondToMedia(false) }
         }
         .onAppear { input = tab.address }
-        .onChange(of: tab.address) { input = $0 }
+        .onChange(of: tab.address) { if !addressFocused { input = $0 } }
         .alert("Browser Core", isPresented: Binding(get: { tab.message != nil }, set: { if !$0 { tab.message = nil } })) { Button("Tamam") { tab.message = nil } } message: { Text(tab.message ?? "") }
     }
     func search(_ backwards: Bool) { let config = WKFindConfiguration(); config.backwards = backwards; config.wraps = true; tab.view?.find(find, configuration: config) { _ in } }

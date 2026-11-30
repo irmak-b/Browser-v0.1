@@ -11,9 +11,12 @@ struct Visit: Identifiable { let id = UUID(); let title: String; let url: String
     @Published var preparing = false
     var lists: [WKContentRuleList] = []
     var youtubeSource: String?
-    private var baseData: [Data] = []
+    private var basePaths: [URL] = []
     private var youtubeScripts: [String] = []
     private var identifiers: [String] = []
+    #if DEBUG
+    private var smoke: FilterSmoke?
+    #endif
 
     static func validHost(_ value: String) -> Bool {
         !value.isEmpty && value.count <= 253 && value.utf8.allSatisfy { (97...122).contains($0) || (48...57).contains($0) || $0 == 45 || $0 == 46 }
@@ -23,20 +26,20 @@ struct Visit: Identifiable { let id = UUID(); let title: String; let url: String
         preparing = true
         defer { preparing = false }
         do {
-            let urls = (Bundle.module.urls(forResourcesWithExtension: "json", subdirectory: nil) ?? []) + (Bundle.module.urls(forResourcesWithExtension: "json", subdirectory: "Resources") ?? [])
+            let urls = (Bundle.module.urls(forResourcesWithExtension: "json", subdirectory: nil) ?? []) + (Bundle.module.urls(forResourcesWithExtension: "json", subdirectory: "FilterData") ?? [])
             let paths = urls.filter { $0.lastPathComponent.hasPrefix("blocker-") }.sorted { $0.lastPathComponent < $1.lastPathComponent }
             guard !paths.isEmpty, let youtube = urls.first(where: { $0.lastPathComponent == "youtube-early.json" }) else { throw CocoaError(.fileReadNoSuchFile) }
-            let payload = try await Task.detached { try (paths.map { try Data(contentsOf: $0) }, Data(contentsOf: youtube)) }.value
-            baseData = payload.0
-            youtubeScripts = try JSONDecoder().decode([String].self, from: payload.1)
+            basePaths = paths
+            let youtubeData = try await Task.detached { try Data(contentsOf: youtube) }.value
+            youtubeScripts = try JSONDecoder().decode([String].self, from: youtubeData)
             guard youtubeScripts.count == 5 else { throw CocoaError(.fileReadCorruptFile) }
             let hosts = Set((UserDefaults.standard.stringArray(forKey: "disabledHosts") ?? []).filter(Self.validHost).prefix(32))
             try await compile(hosts: hosts)
             ready = true
             #if DEBUG
             if ProcessInfo.processInfo.environment["BROWSERCORE_SMOKE"] == "1" {
-                UserDefaults.standard.set(true, forKey: "filterSmokeReady")
-                UserDefaults.standard.synchronize()
+                smoke = FilterSmoke(store: self)
+                smoke?.start()
             }
             #endif
         } catch { self.error = "Reklam filtreleri hazırlanamadı. Sayfa yüklemesi durduruldu." }
@@ -49,20 +52,19 @@ struct Visit: Identifiable { let id = UUID(); let title: String; let url: String
     }
     private func compile(hosts: Set<String>) async throws {
         let sortedHosts = hosts.sorted()
-        let source = baseData
-        let compiledData: [Data] = try await Task.detached {
-            let patterns = sortedHosts.map { "^https?://" + $0.replacingOccurrences(of: ".", with: "\\.") + "[/:?#]" }
-            return try source.map { data in
-                guard !patterns.isEmpty else { return data }
-                guard var rules = try JSONSerialization.jsonObject(with: data) as? [[String: Any]] else { throw CocoaError(.fileReadCorruptFile) }
-                rules.append(["trigger": ["url-filter": ".*", "if-top-url": patterns], "action": ["type": "ignore-previous-rules"]])
-                return try JSONSerialization.data(withJSONObject: rules, options: [.sortedKeys])
-            }
-        }.value
+        let paths = basePaths
         let store = WKContentRuleListStore.default()!
         var next: [WKContentRuleList] = []
         var nextIdentifiers: [String] = []
-        for data in compiledData {
+        for path in paths {
+            let data = try await Task.detached {
+                let data = try Data(contentsOf: path)
+                guard !sortedHosts.isEmpty else { return data }
+                let patterns = sortedHosts.map { "^https?://" + $0.replacingOccurrences(of: ".", with: "\\.") + "[/:?#]" }
+                guard var rules = try JSONSerialization.jsonObject(with: data) as? [[String: Any]] else { throw CocoaError(.fileReadCorruptFile) }
+                rules.append(["trigger": ["url-filter": ".*", "if-top-url": patterns], "action": ["type": "ignore-previous-rules"]])
+                return try JSONSerialization.data(withJSONObject: rules, options: [.sortedKeys])
+            }.value
             let hash = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
             let identifier = "browsercore-" + hash
             nextIdentifiers.append(identifier)

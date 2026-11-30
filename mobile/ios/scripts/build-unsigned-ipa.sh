@@ -11,11 +11,18 @@ if ! xcodebuild -project BrowserCore.xcodeproj -target BrowserCore -configuratio
   grep 'error:' "$STAGE/xcode.log" | head -n 12 | while IFS= read -r line; do printf '::error::%s\n' "$line"; done || true
   exit 1
 fi
+APP="$STAGE/device/BrowserCore.app"
+test ! -d "$APP/Resources"
+/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist"
+EXECUTABLE="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$APP/Info.plist")"
+test -x "$APP/$EXECUTABLE"
+lipo -verify_arch arm64 "$APP/$EXECUTABLE"
+for file in Sources/BrowserCore/Resources/*; do cmp "$file" "$APP/FilterData/$(basename "$file")"; done
 mkdir -p "$STAGE/ipa/Payload"
 cp -R "$STAGE/device/BrowserCore.app" "$STAGE/ipa/Payload/"
 (cd "$STAGE/ipa" && zip -qry "$STAGE/BrowserCore-unsigned.ipa" Payload)
 unzip -Z1 "$STAGE/BrowserCore-unsigned.ipa" > "$STAGE/contents.txt"
-grep -q "^Payload/BrowserCore.app/Resources/blocker-" "$STAGE/contents.txt"
+grep -q "^Payload/BrowserCore.app/FilterData/blocker-" "$STAGE/contents.txt"
 cp "$STAGE/BrowserCore-unsigned.ipa" "$OUT/BrowserCore-unsigned.ipa"
 echo "Unsigned IPA: $OUT/BrowserCore-unsigned.ipa"
 echo "This IPA requires AltStore Classic to sign it. No installation or signing was performed."

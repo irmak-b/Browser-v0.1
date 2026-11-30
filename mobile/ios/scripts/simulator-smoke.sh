@@ -9,6 +9,13 @@ if ! xcodebuild -project BrowserCore.xcodeproj -target BrowserCore -configuratio
   grep 'error:' "$OUT/xcode.log" | head -n 12 | while IFS= read -r line; do printf '::error::%s\n' "$line"; done || true
   exit 1
 fi
+APP="$OUT/BrowserCore.app"
+test ! -d "$APP/Resources"
+/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist"
+EXECUTABLE="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$APP/Info.plist")"
+test -x "$APP/$EXECUTABLE"
+lipo -info "$APP/$EXECUTABLE"
+for file in Sources/BrowserCore/Resources/*; do cmp "$file" "$APP/FilterData/$(basename "$file")"; done
 DEVICE="$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin); print(next(x["udid"] for group in d["devices"].values() for x in group if x["name"].startswith("iPhone")))')"
 xcrun simctl boot "$DEVICE" || true
 xcrun simctl bootstatus "$DEVICE" -b
@@ -19,7 +26,7 @@ CONTAINER="$(xcrun simctl get_app_container "$DEVICE" com.browsercore.mobile dat
 PLIST="$CONTAINER/Library/Preferences/com.browsercore.mobile.plist"
 for attempt in $(seq 1 90); do
   if [ -f "$PLIST" ] && [ "$(/usr/libexec/PlistBuddy -c 'Print :filterSmokeReady' "$PLIST" 2>/dev/null || true)" = true ]; then
-    echo "Filter list compilation smoke check passed"
+    echo "WebKit CSS filter and site exception smoke check passed"
     exit 0
   fi
   sleep 2
