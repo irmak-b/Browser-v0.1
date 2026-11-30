@@ -2,9 +2,11 @@
 
 **iOS sürümü: 1.0.18 (derleme 1)** · **Hedef: iOS 16 ve üzeri** · SwiftUI ve WKWebView tabanlı test uygulaması.
 
-Adres/arama, sekmeler, yer imleri ve reklam filtresi için [iOS kullanım ve kurulum rehberine](mobile/ios/README_TR.md) bakın. Kişisel deneme için [imzalanmamış Actions IPA artifact'ını](https://github.com/irmak-b/Browser-v0.1/actions/runs/46424720376/artifacts/15380721111) indirin ve rehberdeki AltStore Classic adımlarını izleyin. GitHub oturumu ve artifact erişimi gerekir; artifact'ların saklama süresi sınırlıdır.
+## iPhone'a ilk kurulum
 
-Uygulama iOS 18.5 simülatöründe filtre testlerini geçti; gerçek iPhone kurulumu ve kullanım kabulü henüz yapılmadı. iOS sürümü masaüstünün özellikleriyle tamamen eşdeğer değildir. [Mobil kaynak envanteri](mobile/INVENTORY_TR.md)
+Windows ve USB ile: GitHub'da oturum açın, [başarılı Actions çalışmasının](https://github.com/irmak-b/Browser-v0.1/actions/runs/46424720376) **Artifacts → BrowserCore-iOS-unsigned** dosyasını indirin ve ZIP'i çıkarın. AltServer çalışırken bildirim alanındaki simgesine **Shift basılıyken tıklayın**, **Sideload .ipa…** ile iPhone'unuzu ve çıkarılan `BrowserCore-unsigned.ipa` dosyasını seçin. Artifact erişimi ve kişisel Apple hesabı gerekir; artifact saklama süresi sınırlıdır.
+
+İlk kurulum, cihaz güveni, Geliştirici Modu, yenileme ve AltStore alternatifi için [adım adım iOS rehberini](mobile/ios/README_TR.md) izleyin. Gerçek iPhone'da kurulum ve açılış kullanıcı tarafından doğrulandı; kullanım davranışlarının cihaz kabulü bekliyor. Filtre testleri iOS 18.5 simülatöründe geçti; iOS sürümü masaüstüyle tamamen eşdeğer değildir. [Mobil kaynak envanteri](mobile/INVENTORY_TR.md)
 
 ## Masaüstü sürümü: referans ve geçmiş
 
