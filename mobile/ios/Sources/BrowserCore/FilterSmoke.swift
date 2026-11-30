@@ -17,11 +17,14 @@ import WebKit
         let web = WKWebView(frame: .zero, configuration: config)
         web.navigationDelegate = self
         view = web
+        store.debugStatus("fixture-start")
         web.loadHTMLString(html, baseURL: URL(string: "https://www.donanimhaber.com/")!)
     }
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         webView.evaluateJavaScript("[getComputedStyle(document.getElementById('ctl21_adCstmYorumUstuAlan')).display,getComputedStyle(document.getElementById('ordinary')).display]") { [weak self] result, error in
-            guard let self, error == nil, let values = result as? [String], values.count == 2,
+            guard let self else { return }
+            self.store.debugStatus("fixture-stage-\(self.stage)-result-\(String(describing: result))-error-\(error == nil ? "none" : "present")")
+            guard error == nil, let values = result as? [String], values.count == 2,
                   values[1] != "none" else { return }
             if self.stage == 0 {
                 guard values[0] == "none" else { return }
@@ -34,6 +37,7 @@ import WebKit
                     web.loadHTMLString(self.html, baseURL: URL(string: "https://www.donanimhaber.com/")!)
                 }
             } else if values[0] != "none" {
+                self.store.debugStatus("fixture-success")
                 UserDefaults.standard.set(true, forKey: "filterSmokeReady")
                 UserDefaults.standard.synchronize()
                 webView.navigationDelegate = nil

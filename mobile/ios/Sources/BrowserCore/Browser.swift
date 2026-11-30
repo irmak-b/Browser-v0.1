@@ -18,6 +18,15 @@ struct Visit: Identifiable { let id = UUID(); let title: String; let url: String
     private var smoke: FilterSmoke?
     #endif
 
+    #if DEBUG
+    func debugStatus(_ message: String) {
+        guard ProcessInfo.processInfo.environment["BROWSERCORE_SMOKE"] == "1" else { return }
+        var entries = UserDefaults.standard.stringArray(forKey: "filterSmokeStatus") ?? []
+        entries.append(message)
+        UserDefaults.standard.set(Array(entries.suffix(100)), forKey: "filterSmokeStatus")
+        UserDefaults.standard.synchronize()
+    }
+    #endif
     static func validHost(_ value: String) -> Bool {
         !value.isEmpty && value.count <= 253 && value.utf8.allSatisfy { (97...122).contains($0) || (48...57).contains($0) || $0 == 45 || $0 == 46 }
     }
@@ -25,10 +34,20 @@ struct Visit: Identifiable { let id = UUID(); let title: String; let url: String
         guard !ready, !preparing else { return }
         preparing = true
         defer { preparing = false }
+        #if DEBUG
+        if ProcessInfo.processInfo.environment["BROWSERCORE_SMOKE"] == "1" {
+            UserDefaults.standard.set([], forKey: "filterSmokeStatus")
+            UserDefaults.standard.synchronize()
+            debugStatus("prepare-start")
+        }
+        #endif
         do {
             let urls = (Bundle.module.urls(forResourcesWithExtension: "json", subdirectory: nil) ?? []) + (Bundle.module.urls(forResourcesWithExtension: "json", subdirectory: "FilterData") ?? [])
             let paths = urls.filter { $0.lastPathComponent.hasPrefix("blocker-") }.sorted { $0.lastPathComponent < $1.lastPathComponent }
             guard !paths.isEmpty, let youtube = urls.first(where: { $0.lastPathComponent == "youtube-early.json" }) else { throw CocoaError(.fileReadNoSuchFile) }
+            #if DEBUG
+            debugStatus("resources-\(paths.count)")
+            #endif
             basePaths = paths
             let youtubeData = try await Task.detached { try Data(contentsOf: youtube) }.value
             youtubeScripts = try JSONDecoder().decode([String].self, from: youtubeData)
@@ -42,13 +61,25 @@ struct Visit: Identifiable { let id = UUID(); let title: String; let url: String
                 smoke?.start()
             }
             #endif
-        } catch { self.error = "Reklam filtreleri hazırlanamadı. Sayfa yüklemesi durduruldu." }
+        } catch {
+            #if DEBUG
+            let ns = error as NSError
+            debugStatus("prepare-error \(ns.domain) \(ns.code)")
+            #endif
+            self.error = "Reklam filtreleri hazırlanamadı. Sayfa yüklemesi durduruldu."
+        }
     }
     func rebuild(hosts: Set<String>) async -> Bool {
         guard ready, !preparing, hosts.count <= 32, hosts.allSatisfy(Self.validHost) else { return false }
         preparing = true
         defer { preparing = false }
-        do { try await compile(hosts: hosts); return true } catch { return false }
+        do { try await compile(hosts: hosts); return true } catch {
+            #if DEBUG
+            let ns = error as NSError
+            debugStatus("rebuild-error \(ns.domain) \(ns.code)")
+            #endif
+            return false
+        }
     }
     private func compile(hosts: Set<String>) async throws {
         let sortedHosts = hosts.sorted()
@@ -56,7 +87,11 @@ struct Visit: Identifiable { let id = UUID(); let title: String; let url: String
         let store = WKContentRuleListStore.default()!
         var next: [WKContentRuleList] = []
         var nextIdentifiers: [String] = []
-        for path in paths {
+        for (index, path) in paths.enumerated() {
+            #if DEBUG
+            let started = Date()
+            debugStatus("chunk-\(index + 1)-start")
+            #endif
             let data = try await Task.detached {
                 let data = try Data(contentsOf: path)
                 guard !sortedHosts.isEmpty else { return data }
@@ -71,7 +106,13 @@ struct Visit: Identifiable { let id = UUID(); let title: String; let url: String
             let existing: WKContentRuleList? = await withCheckedContinuation { continuation in
                 store.lookUpContentRuleList(forIdentifier: identifier) { list, _ in continuation.resume(returning: list) }
             }
-            if let existing { next.append(existing); continue }
+            if let existing {
+                next.append(existing)
+                #if DEBUG
+                debugStatus("chunk-\(index + 1)-cached \(Int(Date().timeIntervalSince(started) * 1000))ms")
+                #endif
+                continue
+            }
             guard let json = String(data: data, encoding: .utf8) else { throw CocoaError(.fileReadInapplicableStringEncoding) }
             let list: WKContentRuleList = try await withCheckedThrowingContinuation { continuation in
                 store.compileContentRuleList(forIdentifier: identifier, encodedContentRuleList: json) { list, error in
@@ -79,6 +120,9 @@ struct Visit: Identifiable { let id = UUID(); let title: String; let url: String
                 }
             }
             next.append(list)
+            #if DEBUG
+            debugStatus("chunk-\(index + 1)-compiled \(Int(Date().timeIntervalSince(started) * 1000))ms")
+            #endif
         }
         let hostJSON = String(data: try JSONEncoder().encode(sortedHosts), encoding: .utf8)!
         let wrapped = youtubeScripts.map { "try{((scriptletGlobals)=>{\($0)\n})(shared);}catch{}" }.joined(separator: "\n")

@@ -14,7 +14,9 @@ test ! -d "$APP/Resources"
 /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist"
 EXECUTABLE="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$APP/Info.plist")"
 test -x "$APP/$EXECUTABLE"
-lipo -info "$APP/$EXECUTABLE"
+SIM_ARCHS="$(xcrun lipo -archs "$APP/$EXECUTABLE")"
+echo "Simulator architectures: $SIM_ARCHS"
+case " $SIM_ARCHS " in *" $(uname -m) "*) ;; *) echo "Simulator executable missing host architecture" >&2; exit 1 ;; esac
 for file in Sources/BrowserCore/Resources/*; do cmp "$file" "$APP/FilterData/$(basename "$file")"; done
 DEVICE="$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin); print(next(x["udid"] for group in d["devices"].values() for x in group if x["name"].startswith("iPhone")))')"
 xcrun simctl boot "$DEVICE" || true
@@ -26,10 +28,12 @@ CONTAINER="$(xcrun simctl get_app_container "$DEVICE" com.browsercore.mobile dat
 PLIST="$CONTAINER/Library/Preferences/com.browsercore.mobile.plist"
 for attempt in $(seq 1 90); do
   if [ -f "$PLIST" ] && [ "$(/usr/libexec/PlistBuddy -c 'Print :filterSmokeReady' "$PLIST" 2>/dev/null || true)" = true ]; then
+    xcrun simctl spawn "$DEVICE" defaults read com.browsercore.mobile filterSmokeStatus || true
     echo "WebKit CSS filter and site exception smoke check passed"
     exit 0
   fi
   sleep 2
 done
-echo "Filter compilation did not complete successfully" >&2
+xcrun simctl spawn "$DEVICE" defaults read com.browsercore.mobile filterSmokeStatus || true
+echo "WebKit filter fixture did not complete successfully" >&2
 exit 1
