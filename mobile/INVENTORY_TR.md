@@ -24,7 +24,7 @@ Bu envanter yalnız yerel mobil uygulama kaynaklarını ve dağıtıma giren fil
 
 ## İsteğe bağlı iOS iş akışı
 
-iOS prototipi ayrı `codex/mobile-ios` yerel dalında tutulur. Dal birleştirilince `ios/Package.swift`, `ios/Sources/BrowserCore/`, `ios/Tests/`, `ios/README_TR.md` ve `ios/Sources/BrowserCore/Resources/blocker-*.json` kaynak/varlıkları iOS kapsamına girer. Komut `node mobile/shared/compile-filters.mjs ios` olup Android assets'ini değiştirmez. iOS SDK/DerivedData, Xcode proje kullanıcı durumu ve imzalama anahtarı kaynak envanterine girmez.
+iOS prototipi ayrı `ios` dalında tutulur; bu dal zaten `mobile/ios/` altındadır ve birleştirme ya da yol taşıma gerekmez. `mobile/ios/Package.swift`, `mobile/ios/Sources/BrowserCore/`, `mobile/ios/Tests/`, `mobile/ios/README_TR.md` ve `mobile/ios/Sources/BrowserCore/Resources/blocker-*.json` iOS kaynak/varlıklarıdır. Ortak derleyici komutu `node mobile/shared/compile-filters.mjs ios` olup Android assets'ini değiştirmez. iOS SDK/DerivedData, Xcode proje kullanıcı durumu ve imzalama anahtarı kaynak envanterine girmez.
 
 ## Dışlanan yerel veriler
 

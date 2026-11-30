@@ -1,5 +1,7 @@
 # Browser Core Android
 
+Android kaynakları GitHub'daki `android` dalında (`mobile/android/`) tutulur.
+
 Android 10 ve üzeri için yerel Java arayüzü ve cihazdaki Android System WebView kullanılır. Görünür sürüm **V1.0.18.0**. WebView motoru APK ile dağıtılmaz. İlk boş sekme Android görünümüdür ve bu aşamada WebView oluşturulmaz.
 
 ## Komut satırından derleme
