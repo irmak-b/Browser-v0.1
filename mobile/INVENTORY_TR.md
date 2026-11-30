@@ -19,7 +19,7 @@ Bu envanter `.github/workflows/mobile-ios.yml` ve `mobile/ios/` prototipi için 
 
 ## Yeniden üretim ve iOS CI
 
-Repo kökünden `node --test mobile/shared/compile-filters.test.mjs` ile ortak derleyici doğrulanır; `node mobile/shared/compile-filters.mjs ios` yalnız iOS `Resources/blocker-*.json` dosyalarını ve ilgili lisans/atfı yeniler. Workflow dosyası kaynak repoda izlenir; yalnız seçilen iOS dalında çalıştırılacak biçimde sınırlandırılmıştır. Android kaynağı ve Android asset'i bu iOS iş ağacında bulunmaz; isteğe bağlı kardeş iş akışı Android dalında tutulur.
+Repo kökünden `node --test mobile/shared/compile-filters.test.mjs` ile ortak derleyici doğrulanır; `node mobile/shared/compile-filters.mjs ios` yalnız iOS `Resources/blocker-*.json` dosyalarını ve ilgili lisans/atfı yeniler. Workflow dosyası kaynak repoda izlenir; yalnız `ios` dalında çalıştırılacak biçimde sınırlandırılmıştır. Android kaynağı ve Android asset'i bu iOS iş ağacında bulunmaz; isteğe bağlı kardeş iş akışı `android` dalında tutulur.
 
 ## Kaynağa alınmayan makine/üretilmiş içerik
 

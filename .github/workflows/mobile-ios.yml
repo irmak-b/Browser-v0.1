@@ -2,7 +2,7 @@ name: iOS build
 on:
   workflow_dispatch:
   push:
-    branches: [codex/mobile-ios]
+    branches: [ios]
     paths:
       - 'mobile/ios/**'
       - 'mobile/shared/**'
