@@ -1,41 +1,87 @@
 # Browser Core Android
 
-Android kaynakları GitHub'daki `android` dalında (`mobile/android/`) tutulur.
+Android kaynakları GitHub'daki `android` dalında, `mobile/android/` altında. **V1.0.18.0** yerel Java arayüzünü ve cihazdaki Android System WebView sağlayıcısını kullanır. Telefon veya emülatör için alt sınır Android 10 (API 29). WebView, ilk web sayfası açıldığında oluşturulur.
 
-Android 10 ve üzeri için yerel Java arayüzü ve cihazdaki Android System WebView kullanılır. Görünür sürüm **V1.0.18.0**. WebView motoru APK ile dağıtılmaz. İlk boş sekme Android görünümüdür ve bu aşamada WebView oluşturulmaz.
+## Telefona kur
 
-## Komut satırından derleme
+1. Ekipten **Browser Core debug APK’sını** al veya aşağıdaki adımlarla üret.
+2. APK’yı telefona aktar ve dosya yöneticisinden aç. Android izin isterse APK’yı açtığın uygulama için yükleme iznini onayla.
+3. Kurulumdan sonra uygulama listesinden **Browser Core**’u aç. Mevcut kurulumun üzerine güncellemek için aynı imzayı taşıyan APK’yı kullan.
 
-- JDK 17, Gradle **9.1.0**, Android Gradle Plugin **9.0.0**, Android SDK Platform **36** ve Build Tools **36.0.0** kullan.
-- AndroidX WebKit **1.12.1**, sistemin desteklediği belge başlangıcı ve yerel sekme sesi özelliklerine erişir.
-- `JAVA_HOME` ve `ANDROID_HOME` kurulu JDK ile SDK köklerini göstermelidir. Özel imzalama anahtarı gerekmez. Kaynak ağacındaki `blocker.json` ve lisanslar APK içine paketlenir. Bağımlılıklar önbellekte varsa `--offline` eklenebilir.
+İstersen SDK Platform-Tools içindeki ADB’yi kullan. Telefonda USB hata ayıklamayı aç, bilgisayarı telefondaki istemden onayla ve aşağıdaki komutları `mobile/android/` dizininden çalıştır. Ekipten aldığın APK için son komuttaki yolu kendi dosya yolunla değiştir. [ADB belgeleri](https://developer.android.com/tools/adb)
 
 ```powershell
-Set-Location mobile/android
-gradle :app:assembleDebug :app:assembleDebugAndroidTest
+adb devices
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+## Temiz kaynaktan debug APK üret
+
+| Araç | Gereklilik |
+| --- | --- |
+| Java | JDK 17. `JAVA_HOME` JDK kökünü göstermeli. [Temurin JDK 17](https://adoptium.net/temurin/releases/?version=17) |
+| Gradle | **9.1.0**. Dağıtımın `bin` dizinini `PATH`’e ekle. Proje Android Gradle Plugin **9.0.0** ve AndroidX WebKit **1.12.1** kullanır. [Gradle 9.1.0](https://docs.gradle.org/9.1.0/release-notes.html) |
+| Android SDK | SDK Manager’dan Platform **36** ve Build Tools **36.0.0** kur. ADB kullanacaksan Platform-Tools’u da seç. `ANDROID_HOME` SDK kökünü göstermeli. [SDK Manager](https://developer.android.com/studio/intro/update#sdk-manager) |
+| Git ve Node.js | Git kaynakları almak için kullanılır. Filtreleri yeniden üretmek ve JavaScript testleri için Node.js 20 veya üzeri gerekir. |
+
+```shell
+git clone --branch android --single-branch --config core.autocrlf=false https://github.com/irmak-b/Browser-v0.1.git
+cd Browser-v0.1/mobile/android
+gradle :app:assembleDebug
+```
+
+Klon ayarı, filtre kaynaklarının hash değerlerini doğrulamak için satır sonlarını korur. İlk Gradle derlemesi sabitlenmiş bağımlılıkları indirir. Önbellek hazırsa `--offline` kullanabilirsin. Gradle standart debug anahtarıyla imzalar ve `app/build/outputs/apk/debug/app-debug.apk` dosyasını üretir.
+
+Yüklü Unity Android araç takımında Gradle 9.1.0 bulunuyorsa ve `gradle.bat` kullanılabilir değilse, `BROWSERCORE_GRADLE_HOME` ile Gradle dağıtım kökünü belirtip başlatıcı JAR’ı çağırabilirsin.
+
+```powershell
+& "$env:JAVA_HOME/bin/java.exe" -classpath "$env:BROWSERCORE_GRADLE_HOME/lib/gradle-launcher-9.1.0.jar" org.gradle.launcher.GradleMain --no-daemon :app:assembleDebug
+```
+
+### Filtreleri yeniden üret
+
+`blocker.json`, YouTube kuralları ve lisans bildirimleri dalda hazır gelir. Ağ ve CSS kurallarını yeniden üretmek için aşağıdaki komutları **depo kökünden** çalıştır. Derleyici, repodaki 28 Ekim 2026 filtre listelerinin boyut ve SHA-256 değerlerini kontrol eder ve Android varlıklarını yerelde yazar. [Mobil filtre derleyicisi](../shared/README_TR.md)
+
+```shell
+node --test mobile/shared/compile-filters.test.mjs
+node mobile/shared/compile-filters.mjs android
+```
+
+## Günlük kullanım
+
+| İşlem | Nereden yapılır |
+| --- | --- |
+| Gezinme | Üstteki **Adres veya arama** alanına adres veya arama yazıp klavyedeki git düğmesine bas. Üst sağdaki **↻** yeniler. Yükleme sürerken aynı düğme **×** olur ve yüklemeyi durdurur. Alttaki **‹** / **›** geri ve ileri gider. |
+| Sekmeler | Alttaki **+** yeni sekme açar. Açık sekme sayısını gösteren düğmeden sekme seç veya yanındaki **×** ile kapat. **Son kapatılan sekmeyi aç** sekme listesinden ve **⋯** menüsünden açılır. |
+| Bağlantı veya görsel | Desteklenen bağlantı veya görsele uzun basınca **Yeni sekmede aç**, **Adresi kopyala** ve **Paylaş** seçenekleri görünür. |
+| Yer imleri | **⋯ → Bu sayfayı yer imine ekle** ile başlığı ve adresi kaydet. **⋯ → Yer imleri** listesinden bir kaydı yeni sekmede aç. Kaydın yanındaki **⋯** ile **Düzenle** veya **Sil** işlemini yap. |
+| Geçmiş | **⋯ → Geçmiş** üzerinden oturum ziyaretlerini aç veya temizle. Yer imleri cihazda kalır, geçmiş oturum belleğinde tutulur. |
+| Sayfa ve video araçları | İki parmakla yakınlaştır. **⋯ → Sayfada bul** eşleşmeler arasında gezinir, **⋯ → Metin boyutu** yazıyı ayarlar. Aynı menüden **Sayfa medyasının sesini kapat** seçilebilir. Video tam ekranından **×** veya Android’in geri düğmesiyle çık. |
+| İndirme | Uygun dosya için boyut görünen istemden **İndir**’i seç. **⋯ → İndirmeler** bölümünde ilerlemeyi izle, **İptal et** veya dosya hazır olduğunda **Hedef seç**. |
+| Site ve görünüm | Adresin solundaki **Site bilgisi** düğmesinden filtreyi kontrol et. **⋯ → Ayarlar → Tema** yolunda **Creational**, **Security** ve **Developer** var. **Sekmeyi bellekte tut** ayarı açık bir web sekmesine uygulanabilir. |
+| Parolalar, Eklentiler ve Veritabanı | **Parolalar** ekranında kurgusal, maskeli örnek var. **Veritabanını gör** bağlantısız örnek veri formunu açar. **Eklentiler** Android System WebView kapsamını gösterir. Chrome Web Mağazası kurulumu destek dışı. |
+
+## Reklam filtresini dene
+
+1. Filtre açıkken adres alanına `https://doubleclick.com/` yaz. Beklenen durum **Adres reklam filtresi tarafından engellendi.** iletisidir. Yerel Android smoke testi aynı engelli hedefi sınar.
+2. Normal bir sitede **Site bilgisi → Bu sitede reklam filtresini kapat** adımını dene. **Site bilgisi** panelinde filtre durumu ve engellenen istek sayısı görünür. Denemeden sonra **Bu sitede reklam filtresini aç** ile tercihi geri al.
+
+Uygulamayla gelen filtreler alan adı son eki, alan adına özel CSS ve üç YouTube HTTPS alan adına özel oynatıcı kurallarını kapsar. Alt kaynak yönlendirmelerinin sonraki adımları ile service worker, WebSocket ve blob isteklerinin tamamı WebView filtresinin kapsamı dışındadır. Canlı YouTube oynatma ve reklam sonucu WebView sürümü, site ve oturuma göre değişebilir. [Android doğrulama kaydı](VALIDATION_TR.md)
+
+## Model ve WebView testleri
+
+Komutları `mobile/android/` dizininden çalıştır. WebView smoke testi için test APK’sı da derlenip kurulur. Test, emülatör veya telefonda yerel bir HTTP sunucusu ve test verileri kullanır.
+
+```powershell
+gradle :app:assembleDebug :app:assembleDebugAndroidTest :app:lintDebug
 & .\tests\model.ps1 -JavaHome $env:JAVA_HOME
 node tests/youtube.cjs
-```
-
-Yüklü Unity Android araç takımında `gradle.bat` yoksa Gradle 9.1.0 başlatıcı JAR'ı JDK ile çalıştırılabilir.
-
-```powershell
-& "$env:JAVA_HOME/bin/java.exe" -classpath "$env:BROWSERCORE_GRADLE_HOME/lib/gradle-launcher-9.1.0.jar" org.gradle.launcher.GradleMain --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest
-```
-
-İlk komut imzalı **debug APK** dosyasını `app/build/outputs/apk/debug/app-debug.apk` ve test APK'sını `app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk` konumuna yazar. Test APK'sı ayrı yüklenir. İmzalı mağaza paketi ayrı bir dağıtım adımıdır.
-
-### Telefon veya emülatör
-
-Tarayıcı smoke testi yalnız test kurulumunda ve uygulamanın kendi loopback HTTP sunucusuyla çalışır.
-
-```powershell
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb install -t -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 adb shell am instrument -w dev.browsercore.mobile.test/dev.browsercore.mobile.SmokeInstrumentation
 ```
 
-Elle kabulde küçük ekran ve ekran döndürme, normal arama ve bağlantılar, reklam filtresi aç/kapa, YouTube oynatma ve tam ekran, kamera/mikrofon/konum istemi, boyutu bilinen güvenilir bir HTTP(S) dosyası ve indirme iptali denenir.
+Elle kabulde küçük ekran ve ekran döndürme, normal arama ve bağlantılar, reklam filtresi açma ve kapama, YouTube oynatma ve tam ekran, kamera/mikrofon/konum istemi ve desteklenen bir dosyanın indirilmesi denenir.
 
 ## Masaüstü kapsamı ve Android karşılığı
 

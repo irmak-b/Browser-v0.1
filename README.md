@@ -1,38 +1,65 @@
-# Browser Core
+# Browser Core Android
 
-Electron, React ve TypeScript tabanlı masaüstü tarayıcı çekirdeği. Chromium sayfaları ayrı `WebContentsView` içinde çalışır.
+`android` dalının odağı Android için yerel Browser Core istemcisi **V1.0.18.0**. Uygulama Android 10 (API 29) ve üzerindeki cihazlarda Android System WebView ile çalışır. Android kaynakları `mobile/android/` altında.
 
-**Sürüm:** V1.0.17.0 · **Temel plan:** BrowserPlan V1.0.1.0
+## Android'de öne çıkanlar
 
-## V1.0.17.0 — Yer imleri
+- Dokunmaya uygun adres ve arama alanı, çoklu sekme, geri/ileri, sayfada bul, iki parmakla yakınlaştırma ve yerel video tam ekranı.
+- Yerel ve kalıcı yer imleri, oturumluk geçmiş, son kapatılan sekmeyi yeniden açma ve onaylı indirme.
+- Uygulamayla gelen ağ ve CSS reklam kuralları, siteye özel açma ve kapama, üç YouTube alan adına özel oynatıcı kuralları.
+- Boş sekmelerde yerel Android görünümü, en çok dört sayfa WebView'ı ve en çok üç sekme için isteğe bağlı bellekte tutma.
+
+## Android'e kur
+
+Ekipten aldığın **Browser Core debug APK’sını** telefona aktar ve dosya yöneticisinden aç. Android yükleme izni isterse APK’yı açtığın uygulama için onay ver. Kurulumdan sonra uygulama listesinden **Browser Core**’u aç.
+
+Kaynaklardan APK üretmek için JDK 17, Gradle 9.1.0, Android SDK Platform 36 ve Build Tools 36.0.0 gerekir. Filtre dosyaları dalda hazır. SDK ayarı, filtreleri yeniden üretme ve ADB ile kurulum Android rehberinde. [Android derleme ve kurulum rehberi](mobile/android/README_TR.md)
+
+```shell
+git clone --branch android --single-branch --config core.autocrlf=false https://github.com/irmak-b/Browser-v0.1.git
+cd Browser-v0.1/mobile/android
+gradle :app:assembleDebug
+```
+
+Derlenen debug APK, komutu çalıştırdığın dizinde `app/build/outputs/apk/debug/app-debug.apk` yoluna çıkar.
+
+## Android'de ilk kullanım
+
+Üstteki **Adres veya arama** alanından gezin. Alt çubukta **+** yeni sekme açar, sayı düğmesi açık sekmeleri gösterir ve **⋯** tarayıcı menüsünü açar. Reklam filtresini ve engellenen istek sayısını adresin solundaki **Site bilgisi** düğmesinden kontrol et. Yer imi eklemek için **⋯ → Bu sayfayı yer imine ekle** yolunu kullan.
+
+Android 14 emülatöründeki yerel WebView testi reklam hedefinin engellenmesini, gezinme ve sekme davranışını ve yer imi işlemlerini doğruladı. Canlı YouTube oynatma ve fiziksel cihaz kabulü bekliyor. Android’de Chrome Web Mağazası kurulumu destek dışı. [Reklam filtresi denemesi](mobile/android/README_TR.md#reklam-filtresini-dene) · [Android doğrulaması](mobile/android/VALIDATION_TR.md) · [Mobil kaynak envanteri](mobile/INVENTORY_TR.md)
+
+## Masaüstü Browser Core
+
+Masaüstü uygulaması Electron, React ve TypeScript tabanlıdır. Chromium sayfaları ayrı `WebContentsView` içinde çalışır.
+
+**Masaüstü sürümü** V1.0.17.0 · **Temel plan** BrowserPlan V1.0.1.0
+
+### V1.0.17.0 — Yer imleri
 
 **☰ → Yer imleri → Yer imi ekle** açık sayfanın başlığını ve adresini forma doldurur. Boş sekmede adres elle girilebilir. Listeden yer imini açabilir, başlığını ve adresini değiştirebilir veya silmeyi onaylayabilirsiniz. Kayıtlar bu kurulumda uygulama yeniden başlatıldığında korunur. [Doğrulama](docs/validation/V1.0.17.0.md)
 
-## Android önizlemesi
-
-Ayrı Android WebView prototipi ve pinned native filtre alt kümesi için [Android rehberine](mobile/android/README_TR.md), izlenen mobil kaynak listesi için [mobil envantere](mobile/INVENTORY_TR.md) bakın. Bu önizleme Electron masaüstü uygulamasının eşdeğeri değildir.
-
-## V1.0.16.0 — Tarayıcı menüsü
+### V1.0.16.0 — Tarayıcı menüsü
 
 Adres çubuğunun sağındaki **☰** üzerinden Ayarlar, Geçmiş, İndirmeler, Parolalar, Eklentiler ve Veritabanını gör açılır. Ayarlar etkin sekmenin izinlerine, reklam engeline ve uyutma tercihine erişir. Geçmişteki ziyaretler yeni sekmede açılabilir. **ⓘ** mevcut Bilgi panelini açar.
 
 **Veritabanını gör** ekranında veri getirme ve ekleme için bağlantı noktaları vardır. Servis bağlanana kadar işlemler bağlantı durumunu bildirir. Göz simgesi yalnız sunum için kullanılan örnek değeri gösterir. Parola kasası ve eklenti kurulumu bekleyen işlerdir.
 
-## V1.0.15.2 — Yahoo arama uyumluluğu
+### V1.0.15.2 — Yahoo arama uyumluluğu
 
 JavaScript ile başka bir arama hizmetine geçen, `action` adresi belirtmeyen GET arama kontrolleri tanınır. Yahoo ana sayfasından sonuçlara geçiş taze oturumda popup izni vermeden doğrulandı. Native etkileşim, tek açılış, reklam hedefi ve yönlendirme denetimleri korunur; siteye genel popup izni verilmez. [Neden ve testler](docs/validation/V1.0.15.2.md).
 
-## V1.0.15.1 — ilk yükleme uyumluluğu
+### V1.0.15.1 — ilk yükleme uyumluluğu
 
 İlk yüklemedeki gereksiz popup engelleri azaltıldı; Yandex aramasının ilk açılışta yeni sekmeye geçişi elle doğrulandı. Gerçek JavaScript düğmeleri ve küçük fare hareketleri de desteklenir. Reklam hedefi filtresi ve tek etkileşimde tek açılış korunur. **Bilinen eksik:** Yahoo araması hâlâ popup olarak bekletilip sağ panelden izin gerektirebiliyor; bu akış için uyumluluk işi açık. [Kapsam ve testler](docs/validation/V1.0.15.1.md).
 
-## V1.0.15.0 — popup denetimi
+### V1.0.15.0 — popup denetimi
 
 Yeni sekme hedefleri ve ilk HTTP yönlendirmeleri reklam filtresinden geçirilir. Normal bağlantılar ve GET arama formları açılır; bağlantıyla ilgisiz veya otomatik açılışlar inceleme için bekletilir. Adres alanındaki **Popup ayarları** simgesi üzerinden hedef origin görülebilir, bir kez açılabilir veya o siteye bu oturumda tıklamayla açılış izni verilebilir. İzin aynı panelden kaldırılır; reklam filtresi ayrı kalır.
 
 Mevcut sabit listelerdeki popup kuralları kullanılır; ek indirme veya bağımlılık yoktur. Denetim yalnız açılış isteğinde yapılır, sürekli sayfa taraması eklenmez. Sayfa içine çizilmiş reklam katmanları mevcut kozmetik kurallara bağlıdır. [Kapsam ve doğrulama](docs/validation/V1.0.15.0.md).
 
-## V1.0.14.1 değişikliği
+### V1.0.14.1 değişikliği
 
 Yandex sonuçları ve Yahoo araması gibi başka bir alan adına yeni sekme açan bağlantılardaki gereksiz aynı kaynak kısıtı kaldırıldı. Kullanıcı tıklaması veya Enter ile açılan HTTP(S) GET hedefleri kontrollü sekmelerde açılır; orta tuş arka plan sekmesini korur. Otomatik popup engeli, tek etkileşimde tek açılış ve site izolasyonu devam eder. Arayüzdeki mevcut karakter/tema eklemeleri korunur; yeni bağımlılık veya sürekli arka plan kontrolü eklenmez.
 
@@ -40,9 +67,9 @@ Tip kontrolü, üretim derlemesi, beş yeni popup senaryosu, üç mevcut güvenl
 
 ## Hızlı başlangıç
 
-### Gereklilikler
+Bu bölüm, masaüstü Browser Core’u Windows x64’te kurup çalıştırmak içindir.
 
-Bu rehberde doğrulanan hedef **Windows x64**'tür.
+### Gereklilikler
 
 | Araç | Gereklilik |
 | --- | --- |
@@ -96,7 +123,7 @@ Proje klasöründe `npm run dev` yeterlidir. Git ile klonlanan kopyayı güncell
 
 Modül çalışmaları için ayrı Git dalları kullanılması önerilir. Başlangıç sözleşmesi: [`src/shared/contracts.ts`](src/shared/contracts.ts). Ayrıntılı [modül ve değiştirme noktaları](docs/GITHUB_DEVIR_TR.md) rehberde açıklanır. Ortak DB parolası veya kasa sırları renderer'a eklenmez.
 
-## Mevcut özellikler
+## Masaüstündeki mevcut özellikler
 
 - Çoklu sekme; adres ve Google araması; geri/ileri, yenileme ve durdurma.
 - Kapatılan sekmeyi geri açma, sekme sesi ve susturma.
