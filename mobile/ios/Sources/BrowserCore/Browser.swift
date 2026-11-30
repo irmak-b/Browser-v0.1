@@ -1,6 +1,9 @@
 import SwiftUI
 import WebKit
 import CryptoKit
+#if DEBUG
+import os
+#endif
 
 struct Bookmark: Codable, Identifiable { var id = UUID(); var title: String; var url: String }
 struct Visit: Identifiable { let id = UUID(); let title: String; let url: String }
@@ -32,6 +35,9 @@ struct Visit: Identifiable { let id = UUID(); let title: String; let url: String
         !value.isEmpty && value.count <= 253 && value.utf8.allSatisfy { (97...122).contains($0) || (48...57).contains($0) || $0 == 45 || $0 == 46 }
     }
     func prepare() async {
+        #if DEBUG
+        os_log("BrowserCore filter preparation entered", log: OSLog(subsystem: "com.browsercore.mobile", category: "startup"), type: .default)
+        #endif
         guard !ready, !preparing else { return }
         preparing = true
         defer { preparing = false }
@@ -57,6 +63,7 @@ struct Visit: Identifiable { let id = UUID(); let title: String; let url: String
             try await compile(hosts: hosts)
             ready = true
             #if DEBUG
+            os_log("BrowserCore filter preparation finished", log: OSLog(subsystem: "com.browsercore.mobile", category: "startup"), type: .default)
             if DebugProbe.enabled {
                 smoke = FilterSmoke(store: self)
                 smoke?.start()
@@ -64,6 +71,7 @@ struct Visit: Identifiable { let id = UUID(); let title: String; let url: String
             #endif
         } catch {
             #if DEBUG
+            os_log("BrowserCore filter preparation failed", log: OSLog(subsystem: "com.browsercore.mobile", category: "startup"), type: .error)
             let ns = error as NSError
             debugStatus("prepare-error \(ns.domain) \(ns.code)")
             #endif

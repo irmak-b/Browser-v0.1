@@ -1,10 +1,14 @@
 import SwiftUI
 import WebKit
+#if DEBUG
+import os
+#endif
 
 @main struct BrowserCoreApp: App {
     @StateObject private var browser = Browser()
     #if DEBUG
     init() {
+        os_log("BrowserCore app initializer reached", log: OSLog(subsystem: "com.browsercore.mobile", category: "startup"), type: .default)
         DebugProbe.reset()
         UserDefaults.standard.set(DebugProbe.enabled ? "smoke-present" : "smoke-absent", forKey: "filterSmokeStartup")
         UserDefaults.standard.synchronize()
