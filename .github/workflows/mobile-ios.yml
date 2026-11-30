@@ -39,7 +39,7 @@ jobs:
           test -z "$(git status --porcelain --untracked-files=all -- mobile/ios/Sources/BrowserCore/Resources)"
       - name: Test YouTube scriptlets
         run: node mobile/ios/Tests/youtube-host.cjs
-      - name: Test address policy
+      - name: Test address and tab lifecycle policies
         run: bash mobile/ios/scripts/test-host.sh
       - name: Build unsigned device IPA
         run: bash mobile/ios/scripts/build-unsigned-ipa.sh "$RUNNER_TEMP/browsercore-ios"

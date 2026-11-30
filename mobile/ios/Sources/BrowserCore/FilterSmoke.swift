@@ -2,6 +2,19 @@
 import Foundation
 import WebKit
 
+@MainActor enum DebugProbe {
+    static var enabled: Bool { ProcessInfo.processInfo.arguments.contains("--browsercore-smoke") || ProcessInfo.processInfo.environment["BROWSERCORE_SMOKE"] == "1" }
+    private static var url: URL { FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("filter-smoke-status.txt") }
+    static func reset() { guard enabled else { return }; try? FileManager.default.removeItem(at: url); log("app-init") }
+    static func log(_ text: String) {
+        guard enabled else { return }
+        try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        let old = (try? Data(contentsOf: url)) ?? Data()
+        guard old.count < 100_000 else { return }
+        var data = old; data.append(Data((text + "\n").utf8))
+        try? data.write(to: url, options: .atomic)
+    }
+}
 /// Runs only on an explicitly opted-in simulator. No page messages or network access.
 @MainActor final class FilterSmoke: NSObject, WKNavigationDelegate {
     private let store: FilterStore

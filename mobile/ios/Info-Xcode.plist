@@ -9,6 +9,8 @@
 <key>NSMicrophoneUsageDescription</key><string>İzin verdiğiniz web sitelerinde mikrofon kullanımı için.</string>
 <key>UIFileSharingEnabled</key><true/>
 <key>LSSupportsOpeningDocumentsInPlace</key><true/>
+<key>UIApplicationSceneManifest</key><dict><key>UIApplicationSupportsMultipleScenes</key><false/></dict>
+<key>UILaunchScreen</key><dict/>
 <key>CFBundleDisplayName</key><string>Browser Core</string>
 <key>CFBundleShortVersionString</key><string>1.0.18</string>
 <key>CFBundleVersion</key><string>1</string>
