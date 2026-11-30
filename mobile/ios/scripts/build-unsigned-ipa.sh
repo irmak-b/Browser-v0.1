@@ -16,7 +16,11 @@ test ! -d "$APP/Resources"
 /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist"
 EXECUTABLE="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$APP/Info.plist")"
 test -x "$APP/$EXECUTABLE"
-lipo -verify_arch arm64 "$APP/$EXECUTABLE"
+ARCHS="$(xcrun lipo -archs "$APP/$EXECUTABLE")"
+case " $ARCHS " in
+  *" arm64 "*) ;;
+  *) echo "Expected an arm64 device executable; found: $ARCHS" >&2; exit 1 ;;
+esac
 for file in Sources/BrowserCore/Resources/*; do cmp "$file" "$APP/FilterData/$(basename "$file")"; done
 mkdir -p "$STAGE/ipa/Payload"
 cp -R "$STAGE/device/BrowserCore.app" "$STAGE/ipa/Payload/"
