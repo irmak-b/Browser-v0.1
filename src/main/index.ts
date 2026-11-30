@@ -8,8 +8,8 @@ import { isTrustedUiUrl } from './browser/policy';
 import { registerBrowserIpc } from './ipc';
 import { registerUiProtocol } from './ui-protocol';
 import { denyPermissions } from './browser/permission-policy';
-import { instanceDirectory } from './browser/instance-key';
-import version from '../../app-version.json';
+import { instancePaths } from './browser/instance-key';
+import { LocalBookmarkStore } from './browser/bookmarks';
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
 app.setName('Browser Core');
@@ -20,10 +20,11 @@ app.commandLine.appendSwitch('force-gpu-mem-discardable-limit-mb', '64');
 // Acquire the native lock in a stable, app-owned namespace before the PID-only
 // disposable profile is selected. A secondary must not create views/sessions.
 let primary = false;
+const paths = instancePaths(app.getPath('temp'), app.getPath('appData'), app.getAppPath(), process.env.BROWSER_CORE_INSTANCE_SCOPE);
+const bookmarks = new LocalBookmarkStore(paths.bookmarks);
 try {
-  const lockRoot = instanceDirectory(app.getPath('temp'), app.getAppPath(), version.display, process.env.BROWSER_CORE_INSTANCE_SCOPE);
-  mkdirSync(lockRoot, { recursive: true });
-  app.setPath('userData', lockRoot);
+  mkdirSync(paths.lockRoot, { recursive: true });
+  app.setPath('userData', paths.lockRoot);
   primary = app.requestSingleInstanceLock();
   if (primary) {
     const runtimeRoot = join(app.getPath('temp'), `BrowserCore-${process.pid}`);
@@ -70,7 +71,7 @@ async function createWindow() {
   window = win;
   win.setMenu(null);
   const controller = new BrowserController(win, fixture!.url);
-  const removeIpc = registerBrowserIpc(win, controller, development);
+  const removeIpc = registerBrowserIpc(win, controller, development, bookmarks);
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-frame-navigate', (details) => {
     if (!details.isMainFrame || !isTrustedUiUrl(details.url, development)) details.preventDefault();
@@ -88,11 +89,15 @@ async function createWindow() {
   let allowClose = false;
   let closing = false;
   win.on('close', (event) => {
-    if (allowClose) { removeIpc(); controller.dispose(); return; }
+    if (allowClose) { controller.dispose(); return; }
     event.preventDefault();
     if (closing) return;
     closing = true;
-    void controller.closeAllForWindow().then((closed) => {
+    void controller.closeAllForWindow().then(async (closed) => {
+      if (closed) {
+        removeIpc();
+        await bookmarks.flush();
+      }
       closing = false;
       if (closed && !win.isDestroyed()) { allowClose = true; win.close(); }
     });

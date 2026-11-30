@@ -1,10 +1,12 @@
 import { useLayoutEffect, useRef } from 'react';
 import type { BrowserSnapshot, CommandResult, TabSnapshot } from '../../shared/contracts';
 import { DatabasePanel, DemoPassword } from './DatabasePanel';
+import { BookmarksPanel } from './BookmarksPanel';
 
 const sections = [
   ['settings', 'Ayarlar'],
   ['history', 'Geçmiş'],
+  ['bookmarks', 'Yer imleri'],
   ['downloads', 'İndirmeler'],
   ['passwords', 'Parolalar'],
   ['extensions', 'Eklentiler'],
@@ -20,11 +22,11 @@ interface Props {
   tab: TabSnapshot | undefined;
   selectPage(page: BrowserToolsPage): void;
   close(): void;
-  openHistory(url: string): void;
+  openPage(url: string): void;
   command(action: () => Promise<CommandResult<unknown>>): Promise<void>;
 }
 
-export function BrowserToolsPanel({ page, state, tab, selectPage, close, openHistory, command }: Props) {
+export function BrowserToolsPanel({ page, state, tab, selectPage, close, openPage, command }: Props) {
   const panel = useRef<HTMLElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const pageTitle = page === 'menu' ? 'Tarayıcı menüsü' : sections.find(([id]) => id === page)?.[1];
@@ -64,12 +66,13 @@ export function BrowserToolsPanel({ page, state, tab, selectPage, close, openHis
       <p>Bu oturumdaki ziyaretler. Uygulama kapanınca silinir.</p>
       {state?.history.entries.length ? <ol className="tools-list">
         {state.history.entries.map(entry => <li key={entry.eventId}>
-          <button type="button" onClick={() => openHistory(entry.url)}>
+          <button type="button" onClick={() => openPage(entry.url)}>
             <strong>{entry.title}</strong><span>{entry.url}</span>
           </button>
         </li>)}
       </ol> : <p>Henüz ziyaret kaydı yok.</p>}
     </>}
+    {page === 'bookmarks' && state && <BookmarksPanel contextEpoch={state.contextEpoch} tab={tab} openPage={openPage} />}
     {page === 'passwords' && <>
       <p>Parola kasası henüz bağlı değil. Aşağıdaki değer yalnızca bir örnektir.</p>
       <DemoPassword />

@@ -2,6 +2,9 @@ export const CHANNEL = {
   getState: 'browser:get-state',
   openTab: 'browser:open-tab',
   restoreClosedTab: 'browser:restore-closed-tab',
+  listBookmarks: 'browser:list-bookmarks',
+  saveBookmark: 'browser:save-bookmark',
+  removeBookmark: 'browser:remove-bookmark',
   tabMuted: 'browser:tab-muted',
   resolvePopup: 'browser:resolve-popup',
   resetPopupPermission: 'browser:reset-popup-permission',
@@ -48,6 +51,9 @@ export type CommandResult<T> = { requestId: string; contextEpoch: string; ok: tr
 
 export type DevelopmentIdentity = 'test-a' | 'test-b';
 export type DevelopmentTheme = 'light' | 'dark';
+export const BOOKMARK_LIMITS = { title: 256, url: 8192 } as const;
+export interface BookmarkDraft { title: string; url: string }
+export interface Bookmark extends BookmarkDraft { id: string }
 export type HistorySource = 'navigate' | 'back' | 'forward' | 'reload';
 export type DevelopmentHistoryMode = 'normal' | 'offline' | 'timeout' | 'unauthorized' | 'forbidden';
 export interface HistoryEntry {
@@ -125,6 +131,9 @@ export interface ViewportRequest {
 }
 export interface Bounds { x: number; y: number; width: number; height: number }
 export interface BrowserApi {
+  listBookmarks(contextEpoch: string): Promise<CommandResult<Bookmark[]>>;
+  saveBookmark(contextEpoch: string, draft: BookmarkDraft, id?: string): Promise<CommandResult<Bookmark[]>>;
+  removeBookmark(contextEpoch: string, id: string): Promise<CommandResult<Bookmark[]>>;
   resolvePopup(tabId: string, requestId: string, action: 'open-once' | 'allow-site' | 'dismiss'): Promise<CommandResult<null>>;
   resetPopupPermission(tabId: string): Promise<CommandResult<null>>;
   setTabMuted(tabId: string, muted: boolean): Promise<CommandResult<null>>;

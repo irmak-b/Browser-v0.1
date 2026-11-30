@@ -50,3 +50,5 @@ V1.0.15.1; ilk yüklemede yanıt vermeyen/değişen DOM, GET araması, gerçek s
 V1.0.15.2; action'sız role=search GET başlatıcısını, sorgusuz hizmet açılışını, Enter/düğme gönderimini ve bu formdaki reklam hedefi reddini kapsar. Açık farklı action, sıradan metin formu ve POST yöntemi kapsamı genişletmez. [Doğrulama](../validation/V1.0.15.2.md).
 
 V1.0.16.0 menü yerleşimini, mevcut komutlara erişimi, bağlantısız veritabanı ekranını ve örnek parolanın gösterme/gizleme akışını kapsar. [Doğrulama](../validation/V1.0.16.0.md).
+
+V1.0.17.0 menüden yer imi işlemlerini, yeniden başlatmada kalıcılığı, profil ve eski bağlam reddini, geçersiz adresleri ve bozuk dosyanın korunmasını kapsar. [Doğrulama](../validation/V1.0.17.0.md).

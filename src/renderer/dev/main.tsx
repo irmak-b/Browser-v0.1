@@ -252,7 +252,7 @@ function App() {
       <p className="footnote">Geçici DevShell · Nihai arayüz ayrı ekipte</p>
     </aside>
     {!state?.fullscreen && panel && panel !== 'info' && panel !== 'downloads' && <BrowserToolsPanel key={contextEpoch} page={panel}
-      state={state} tab={tab} selectPage={setPanel} close={closePanel} command={command} openHistory={url => {
+      state={state} tab={tab} selectPage={setPanel} close={closePanel} command={command} openPage={url => {
         closePanel();
         void command(() => window.browser.openTab(url));
       }} />}

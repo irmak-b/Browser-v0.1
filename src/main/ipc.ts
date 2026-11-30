@@ -2,13 +2,15 @@ import { randomUUID } from 'node:crypto';
 import { ipcMain, type BrowserWindow, type IpcMainInvokeEvent } from 'electron';
 import { BrowserFault, CHANNEL, exactObject, parseInput, parseViewport, parseFindRequest, type CommandResult } from '../shared/contracts';
 import { BrowserController } from './browser/controller';
+import { parseBookmarkDraft, parseBookmarkId, type BookmarkStore } from './browser/bookmarks';
 import { isTrustedCaller } from './browser/policy';
 
-export function registerBrowserIpc(window: BrowserWindow, controller: BrowserController, development: boolean) {
+export function registerBrowserIpc(window: BrowserWindow, controller: BrowserController, development: boolean, bookmarks: BookmarkStore) {
   const handles = [CHANNEL.getState, CHANNEL.openTab, CHANNEL.navigate, CHANNEL.viewport,
     CHANNEL.activateTab, CHANNEL.closeTab, CHANNEL.goBack, CHANNEL.goForward, CHANNEL.reload, CHANNEL.stop,
     CHANNEL.switchIdentity, CHANNEL.theme, CHANNEL.approveDownload, CHANNEL.cancelDownload, CHANNEL.historyMode, CHANNEL.retryHistory, CHANNEL.keepAwake,CHANNEL.adBlocking,CHANNEL.resources,CHANNEL.exitFullscreen,CHANNEL.resetSitePermissions,
-    CHANNEL.openFind, CHANNEL.findInPage, CHANNEL.closeFind, CHANNEL.zoom, CHANNEL.forceCloseUnresponsive, CHANNEL.restoreClosedTab, CHANNEL.tabMuted, CHANNEL.resolvePopup, CHANNEL.resetPopupPermission];
+    CHANNEL.openFind, CHANNEL.findInPage, CHANNEL.closeFind, CHANNEL.zoom, CHANNEL.forceCloseUnresponsive, CHANNEL.restoreClosedTab, CHANNEL.tabMuted, CHANNEL.resolvePopup, CHANNEL.resetPopupPermission,
+    CHANNEL.listBookmarks, CHANNEL.saveBookmark, CHANNEL.removeBookmark];
   function authorize(event: IpcMainInvokeEvent) {
     const frame = event.senderFrame;
     if (!frame || window.isDestroyed() || event.sender.isDestroyed()
@@ -53,6 +55,18 @@ export function registerBrowserIpc(window: BrowserWindow, controller: BrowserCon
   handle(CHANNEL.restoreClosedTab, value => {
     if (value !== undefined) throw new BrowserFault('INVALID_INPUT', 'Bu komut girdi almaz.');
     return controller.restoreClosedTab();
+  });
+  handle(CHANNEL.listBookmarks, value => {
+    const { contextEpoch } = exactObject(value, ['contextEpoch']);
+    return bookmarks.list(controller.bookmarkIdentity(contextEpoch));
+  });
+  handle(CHANNEL.saveBookmark, value => {
+    const { contextEpoch, draft, id } = exactObject(value, ['contextEpoch', 'draft', 'id']);
+    return bookmarks.save(controller.bookmarkIdentity(contextEpoch), parseBookmarkDraft(draft), id === undefined ? undefined : parseBookmarkId(id));
+  });
+  handle(CHANNEL.removeBookmark, value => {
+    const { contextEpoch, id } = exactObject(value, ['contextEpoch', 'id']);
+    return bookmarks.remove(controller.bookmarkIdentity(contextEpoch), parseBookmarkId(id));
   });
   handle(CHANNEL.navigate, (value) => {
     const args = exactObject(value, ['tabId', 'input']);

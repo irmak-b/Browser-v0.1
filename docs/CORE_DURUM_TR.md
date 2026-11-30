@@ -1,6 +1,6 @@
 # Özellikler ve eksikler
 
-**Uygulama:** V1.0.16.0
+**Uygulama:** V1.0.17.0
 
 | Alan | Mevcut kapsam |
 | --- | --- |
@@ -18,13 +18,14 @@
 | Arayüz | 84DIP sekme/adres alanı, isteğe bağlı 272DIP Bilgi paneli ve tarayıcı menüsü |
 | Veritabanı ekranı | Listeleme ve ekleme için bağlantısız servis fonksiyonları; maskeli örnek parola |
 | Geçmiş | Gerçek main-frame olayları, eventId tekilleştirme ve bellek servisi |
+| Yer imleri | Menüde ekleme, düzenleme, silme ve yeni sekmede açma; yerel JSON ile yeniden açılışta kalıcı |
 | Dağıtım | Ayrı Windows klasör/ZIP paketi ve yerel paket testleri |
 
 ## Tamamlanmamış entegrasyonlar
 
 - Nihai React/Tailwind arayüzü ve persona sunumu.
 - Gerçek auth, backend API ve Neon PostgreSQL bağlantısı.
-- Kalıcı geçmiş ve yer imi veri işlemleri.
+- Kalıcı geçmiş ve cihazlar arasında yer imi eşitleme.
 - TOTP/kasa modülü ve uyumlu eklentiler için yükleme akışı.
 - Farklı Windows/gerçek DPI ortamlarında doğrulama.
 - Kontrollü ön plan video CPU/RAM karşılaştırması.
@@ -37,4 +38,4 @@ Bellek geçmişi uygulama kapanınca silinir. Geliştirme A/B ayrımı gerçek a
 
 Aralıklı YouTube oynatıcı durmasının nedeni kesinleşmemiştir; sonraki sınırlı denemelerde tekrarlanmaması genel çözüm kanıtı değildir. Sabit yükteki GPU bellek platosu da bütün sitelerde sızıntısızlık garantisi vermez. V1.0.14.0 için genel CPU/RAM üstünlüğü ölçülmemiştir.
 
-[Modül ve genişletme rehberi](GITHUB_DEVIR_TR.md) · [Plan](browser-plan/PLAN.md) · [Sürüm doğrulaması](validation/V1.0.16.0.md)
+[Modül ve genişletme rehberi](GITHUB_DEVIR_TR.md) · [Plan](browser-plan/PLAN.md) · [Sürüm doğrulaması](validation/V1.0.17.0.md)

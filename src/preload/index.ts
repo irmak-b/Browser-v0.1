@@ -1,7 +1,10 @@
 import { contextBridge, ipcRenderer } from 'electron';
-import { CHANNEL, type BrowserApi, type BrowserSnapshot, type DevelopmentHistoryMode, type DevelopmentIdentity, type DevelopmentTheme, type DownloadEvent, type ViewportRequest } from '../shared/contracts';
+import { CHANNEL, type BookmarkDraft, type BrowserApi, type BrowserSnapshot, type DevelopmentHistoryMode, type DevelopmentIdentity, type DevelopmentTheme, type DownloadEvent, type ViewportRequest } from '../shared/contracts';
 
 const api: BrowserApi = Object.freeze({
+  listBookmarks: (contextEpoch: string) => ipcRenderer.invoke(CHANNEL.listBookmarks, { contextEpoch }),
+  saveBookmark: (contextEpoch: string, draft: BookmarkDraft, id?: string) => ipcRenderer.invoke(CHANNEL.saveBookmark, { contextEpoch, draft, id }),
+  removeBookmark: (contextEpoch: string, id: string) => ipcRenderer.invoke(CHANNEL.removeBookmark, { contextEpoch, id }),
   resolvePopup: (tabId: string, requestId: string, action: 'open-once' | 'allow-site' | 'dismiss') => ipcRenderer.invoke(CHANNEL.resolvePopup, { tabId, requestId, action }),
   resetPopupPermission: (tabId: string) => ipcRenderer.invoke(CHANNEL.resetPopupPermission, { tabId }),
   setTabMuted: (tabId: string, muted: boolean) => ipcRenderer.invoke(CHANNEL.tabMuted, { tabId, muted }),

@@ -76,6 +76,11 @@ export class BrowserController {
     this.tabs.open();
   }
   get epoch() { return this.contextEpoch; }
+  bookmarkIdentity(expectedEpoch: unknown) {
+    this.available();
+    if (expectedEpoch !== this.contextEpoch) throw new BrowserFault('OPERATION_CANCELLED', 'Yer imi isteği eski bir oturuma ait.');
+    return this.identity;
+  }
   private setModal(open: boolean) {
     if (open) this.fullscreen.exit();
     this.modalDepth = Math.max(0, this.modalDepth + (open ? 1 : -1)); this.resize();

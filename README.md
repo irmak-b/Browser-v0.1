@@ -2,7 +2,11 @@
 
 Electron, React ve TypeScript tabanlı masaüstü tarayıcı çekirdeği. Chromium sayfaları ayrı `WebContentsView` içinde çalışır.
 
-**Sürüm:** V1.0.16.0 · **Temel plan:** BrowserPlan V1.0.1.0
+**Sürüm:** V1.0.17.0 · **Temel plan:** BrowserPlan V1.0.1.0
+
+## V1.0.17.0 — Yer imleri
+
+**☰ → Yer imleri → Yer imi ekle** açık sayfanın başlığını ve adresini forma doldurur. Boş sekmede adres elle girilebilir. Listeden yer imini açabilir, başlığını ve adresini değiştirebilir veya silmeyi onaylayabilirsiniz. Kayıtlar bu kurulumda uygulama yeniden başlatıldığında korunur. [Doğrulama](docs/validation/V1.0.17.0.md)
 
 ## V1.0.16.0 — Tarayıcı menüsü
 
@@ -98,6 +102,7 @@ Modül çalışmaları için ayrı Git dalları kullanılması önerilir. Başla
 - Hafif boş sekmeler, korumalı uyutma/dondurma ve önbellek.
 - Kompakt sekme/adres alanı ve açılıp kapanabilen Bilgi paneli.
 - Tarayıcı menüsü, oturum geçmişi ve mevcut indirmelere erişim.
+- Yerelde kalıcı yer imleri ve ekleme, düzenleme, silme işlemleri.
 
 ## Proje durumu
 
@@ -116,9 +121,13 @@ Browser Core ve geçici DevShell çalışır. Geçmiş servisi bellekte tutulur.
 
 Backend ekibi API sözleşmesini, oturum doğrulamasını, kayıt sahipliğini, Neon şemasını ve sunucudaki PostgreSQL bağlantısını hazırlar. UI ekibi bu paneli nihai arayüze taşır ve form alanlarını API sözleşmesine göre düzenler. Tarayıcı ekibi, gerekiyorsa API'yi dar bir main/preload adaptöründen çağırır. Ziyaretlerin yazılması için [`HistorySink`](src/main/browser/history.ts) kullanılır. [Mimari plan](docs/browser-plan/ARCH.md)
 
+### Yer imlerini backend'e bağlama
+
+[`BookmarkStore`](src/main/browser/bookmarks.ts), yer imlerinin listelenmesi, eklenmesi, düzenlenmesi ve silinmesi için bağlantı noktasıdır. Şimdiki uygulama kayıtları profil başına yerel JSON dosyasında saklar. Backend ekibi aynı işlemleri gerçek oturumla yetkilendiren bir API adaptörü sağlayabilir. Kayıt sahipliği sunucuda doğrulanmalı ve mevcut yerel kayıtların hesaba aktarımı için ayrı bir akış tanımlanmalıdır. Menü mevcut `window.browser` sözleşmesini kullanmaya devam edebilir. [UI–Core sözleşmesi](docs/browser-plan/SOZLESME.md)
+
 ### Sonraki özellikler
 
-- **Sunum akışı:** Yer imi güncelleme ve silme, ardından aynı hesabın iki cihazında değişikliği doğrulama.
+- **Sunum akışı:** Yer imlerini API'ye bağladıktan sonra aynı hesabın iki cihazında ekleme, güncelleme ve silmeyi doğrulama.
 - **Geçmiş:** Arama, tarih filtresi ve kullanıcı tercihine bağlı eşitleme.
 - **Parolalar:** Güvenlik ekibinin kasası üzerinden, kilit açıldıktan sonra tek kaydı gösterme. Genel veritabanı liste API'si yalnız hassas olmayan alanları döndürür.
 - **Eklentiler:** Uyumlu açılmış eklentileri ayrı bir kalıcı oturumda incele. Mevcut site oturumları bellektedir. Electron Chrome eklenti API'lerinin bir alt kümesini destekler. Web Mağazası'ndan kurulum bu kapsamda kullanılamaz. [Electron eklenti desteği](https://www.electronjs.org/docs/latest/api/extensions)
@@ -131,7 +140,7 @@ Backend ekibi API sözleşmesini, oturum doğrulamasını, kayıt sahipliğini, 
 - [Mimari](docs/browser-plan/ARCH.md)
 - [UI–Core sözleşmesi](docs/browser-plan/SOZLESME.md)
 - [Geliştirme ve çalıştırma](README_TR.md)
-- [Test planı](docs/browser-plan/TEST.md) · [Sürüm doğrulaması](docs/validation/V1.0.16.0.md)
+- [Test planı](docs/browser-plan/TEST.md) · [Sürüm doğrulaması](docs/validation/V1.0.17.0.md)
 
 ## Teknik sınırlar
 
