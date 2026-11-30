@@ -9,3 +9,4 @@ swiftc Sources/BrowserCore/Address.swift Tests/Host/main.swift -o "$TEST_BIN/add
 swiftc Sources/BrowserCore/TabLifecycle.swift Tests/LifecycleHost/main.swift -o "$TEST_BIN/lifecycle-tests"
 "$TEST_BIN/lifecycle-tests"
 node Tests/lifecycle.cjs
+node Tests/fixture-server.cjs

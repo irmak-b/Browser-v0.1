@@ -128,7 +128,7 @@ struct TabScreen: View {
             }.padding(10).background(.thinMaterial)
             if showFind { HStack { TextField("Sayfada bul", text: $find).onSubmit { search(false) }; Button("Önceki") { search(true) }; Button("Sonraki") { search(false) }; Button("Kapat") { showFind = false } }.font(.caption).padding(8) }
             if let web = tab.view { WebContainer(webView: web).id(ObjectIdentifier(web)) }
-            else { Spacer(); VStack(spacing: 12) { PersonaImage(name: persona); Text(filters.error ?? (filters.ready ? "Adres veya arama girin" : "Reklam filtreleri hazırlanıyor…")) }.padding(); Spacer() }
+            else { Spacer(); VStack(spacing: 12) { PersonaImage(name: persona); Text(filters.error ?? (filters.ready ? "Adres veya arama girin" : (tab.pendingURL == nil ? "Reklam filtreleri hazırlanıyor…" : "Filtreler hazırlanıyor; adresiniz ardından açılacak."))) }.padding(); Spacer() }
         }
         .confirmationDialog(tab.downloadPrompt ?? "İndirme", isPresented: Binding(get: { tab.downloadPrompt != nil }, set: { if !$0 && tab.downloadPrompt != nil { tab.respondToDownload(false) } }), titleVisibility: .visible) {
             Button("İndir") { tab.respondToDownload(true) }
@@ -138,7 +138,8 @@ struct TabScreen: View {
             Button("İzin ver") { tab.respondToMedia(true) }
             Button("Reddet", role: .cancel) { tab.respondToMedia(false) }
         }
-        .onAppear { input = tab.address }
+        .onAppear { input = tab.address; tab.loadPendingIfActive() }
+        .onChange(of: filters.ready) { if $0 { tab.loadPendingIfActive() } }
         .onChange(of: tab.address) { if !addressFocused { input = $0 } }
         .alert("Browser Core", isPresented: Binding(get: { tab.message != nil }, set: { if !$0 { tab.message = nil } })) { Button("Tamam") { tab.message = nil } } message: { Text(tab.message ?? "") }
     }

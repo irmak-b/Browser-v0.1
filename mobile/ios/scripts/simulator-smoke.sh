@@ -27,6 +27,23 @@ vtool -show-build "$APP/$EXECUTABLE" > "$DIAGNOSTICS/executable-build.txt" 2>&1 
 nm "$APP/$EXECUTABLE" | grep ' _main$' > "$DIAGNOSTICS/executable-main.txt" || true
 otool -L "$APP/$EXECUTABLE" > "$DIAGNOSTICS/executable-libraries.txt" 2>&1 || true
 otool -l "$APP/$EXECUTABLE" | grep -A 4 'cmd LC_RPATH' > "$DIAGNOSTICS/executable-rpaths.txt" || true
+FIXTURE_LOG="$DIAGNOSTICS/fixture-server.log"
+node scripts/fixture-server.mjs > "$FIXTURE_LOG" 2>&1 &
+FIXTURE_PID=$!
+cleanup_fixture_server() {
+  kill "$FIXTURE_PID" 2>/dev/null || true
+  wait "$FIXTURE_PID" 2>/dev/null || true
+}
+trap cleanup_fixture_server EXIT
+for attempt in $(seq 1 40); do
+  if grep -q '^READY [0-9][0-9]*$' "$FIXTURE_LOG"; then break; fi
+  if ! kill -0 "$FIXTURE_PID" 2>/dev/null; then cat "$FIXTURE_LOG"; exit 1; fi
+  sleep 0.25
+done
+PORT="$(sed -n 's/^READY \([0-9][0-9]*\)$/\1/p' "$FIXTURE_LOG" | head -n 1)"
+if [ -z "$PORT" ]; then echo "Loopback fixture server failed to start" >&2; cat "$FIXTURE_LOG"; exit 1; fi
+SMOKE_URL="http://localhost:$PORT/fixture?stage=initial"
+printf 'Loopback WebKit fixture: %s\n' "$SMOKE_URL" | tee "$DIAGNOSTICS/fixture-url.txt"
 SIMULATOR_INFO="$(python3 - <<'PY'
 import json
 import subprocess
@@ -52,9 +69,9 @@ xcrun simctl terminate "$DEVICE" com.browsercore.mobile || true
 xcrun simctl spawn "$DEVICE" defaults write com.browsercore.mobile filterSmokeReady -bool NO
 SWIFT_FALLBACK="$SIMULATOR_RUNTIME_PATH/Contents/Resources/RuntimeRoot/System/Cryptexes/OS/usr/lib/swift"
 if [ "$SIMULATOR_VERSION" = "18.5" ] && [ -f "$SWIFT_FALLBACK/libswiftWebKit.dylib" ]; then
-  LAUNCH_OUTPUT="$(SIMCTL_CHILD_DYLD_FALLBACK_LIBRARY_PATH="$SWIFT_FALLBACK" SIMCTL_CHILD_BROWSERCORE_SMOKE=1 xcrun simctl launch "$DEVICE" com.browsercore.mobile --browsercore-smoke 2> "$DIAGNOSTICS/launch.stderr")"
+  LAUNCH_OUTPUT="$(SIMCTL_CHILD_DYLD_FALLBACK_LIBRARY_PATH="$SWIFT_FALLBACK" SIMCTL_CHILD_BROWSERCORE_SMOKE=1 SIMCTL_CHILD_BROWSERCORE_SMOKE_URL="$SMOKE_URL" xcrun simctl launch "$DEVICE" com.browsercore.mobile --browsercore-smoke "$SMOKE_URL" 2> "$DIAGNOSTICS/launch.stderr")"
 else
-  LAUNCH_OUTPUT="$(SIMCTL_CHILD_BROWSERCORE_SMOKE=1 xcrun simctl launch "$DEVICE" com.browsercore.mobile --browsercore-smoke 2> "$DIAGNOSTICS/launch.stderr")"
+  LAUNCH_OUTPUT="$(SIMCTL_CHILD_BROWSERCORE_SMOKE=1 SIMCTL_CHILD_BROWSERCORE_SMOKE_URL="$SMOKE_URL" xcrun simctl launch "$DEVICE" com.browsercore.mobile --browsercore-smoke "$SMOKE_URL" 2> "$DIAGNOSTICS/launch.stderr")"
 fi
 printf '%s\n' "$LAUNCH_OUTPUT" | tee "$DIAGNOSTICS/launch.stdout"
 APP_PID="$(printf '%s\n' "$LAUNCH_OUTPUT" | sed -n 's/.*: \([0-9][0-9]*\)$/\1/p' | tail -n 1)"
@@ -80,6 +97,9 @@ fi
 for attempt in $(seq 1 90); do
   if [ -f "$STATUS" ] && grep -qx "fixture-success" "$STATUS"; then
     cat "$STATUS"
+    STATS="$(curl --max-time 5 -fsS "http://127.0.0.1:$PORT/stats")"
+    printf '%s\n' "$STATS" | tee "$DIAGNOSTICS/fixture-stats.json"
+    printf '%s\n' "$STATS" | python3 -c 'import json,sys; s=json.load(sys.stdin); assert s == {"fixtureInitialGets":1,"fixtureAllowedGets":1,"blockedInitialGets":0,"blockedAllowedGets":1,"allowedInitialGets":1,"allowedAllowedGets":1}, s'
     echo "WebKit CSS filter and site exception smoke check passed"
     exit 0
   fi
@@ -89,6 +109,7 @@ xcrun simctl spawn "$DEVICE" defaults read com.browsercore.mobile filterSmokeSta
 echo "Fixture status file:"
 if [ -f "$STATUS" ]; then cat "$STATUS"; else echo "No app status file"; fi
 if [ -f "$STATUS" ]; then cp "$STATUS" "$DIAGNOSTICS/filter-smoke-status.txt"; fi
+curl --max-time 5 -fsS "http://127.0.0.1:$PORT/stats" | tee "$DIAGNOSTICS/fixture-stats.json" || true
 echo "Simulator app process state:"
 xcrun simctl spawn "$DEVICE" launchctl list | grep -F 'com.browsercore.mobile' | tee "$DIAGNOSTICS/launchctl.txt" || true
 echo "App debug startup/status keys:"

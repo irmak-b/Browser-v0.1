@@ -10,8 +10,9 @@ Bu envanter `.github/workflows/mobile-ios.yml` ve `mobile/ios/` prototipi için 
 - `mobile/ios/Sources/BrowserCore/Resources/blocker-network-NNN.json`, `blocker-cosmetics-NNN.json`: 8.000 kural/dosya altında WKContentRuleList girdileri
 - Aynı `Resources/` dizinindeki `FILTER-SOURCES.txt`, EasyList/uAssets/AdGuard ve Ghostery scriptlet lisansları, pinned `youtube-early.json` ve üç persona PNG'si
 - IPA/simülatör betikleri `Resources/` içindeki her dosyayı app bundle kopyasıyla byte-byte karşılaştırır
-- `FilterSmoke.swift`: yalnız açıkça işaretli Debug simülatöründe çalışan gerçek WebKit CSS/domain istisna smoke testi; `TabLifecycle.swift` ve `Tests/lifecycle.cjs` güvenli arka plan bırakma/sessize alma davranışlarını sınar
-- `mobile/ios/Tests/`, `mobile/ios/scripts/`: host/fixture testleri ve imzasız derleme/simulator araçları; workflow adres, yaşam döngüsü, derleyici ve YouTube fixture testlerini çalıştırır
+- `FilterSmoke.swift`: yalnız açıkça işaretli Debug simülatöründe çalışan gerçek localhost navigasyonu, üretim DonanımHaber CSS kuralı/istisnası ve ağ kuralı smoke testi; `scripts/fixture-server.mjs` yalnız döngüsel test içeriğini yerel olarak sunar ve istek sayaçlarıyla doğrulanır
+- `TabLifecycle.swift` ve `Tests/lifecycle.cjs` güvenli arka plan bırakma/sessize alma davranışlarını sınar
+- `mobile/ios/Tests/`, `mobile/ios/scripts/`: host/fixture testleri ve imzasız derleme/simulator araçları; workflow adres, yaşam döngüsü, localhost fixture server, derleyici ve YouTube fixture testlerini çalıştırır
 - `mobile/ios/README_TR.md`, `mobile/shared/README_TR.md`, `mobile/INVENTORY_TR.md`
 - `mobile/shared/compile-filters.mjs`, `compile-filters.test.mjs`: platform argümanlı çevrimdışı derleyici ve regresyon testleri
 - `mobile/ios/third-party/adblock/`: kaynak dağıtımı için lisans/NOTICE kayıtları; Xcode resource bundle'a kopyalanmaz

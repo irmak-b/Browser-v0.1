@@ -101,12 +101,38 @@ struct Visit: Identifiable { let id = UUID(); let title: String; let url: String
             let started = Date()
             debugStatus("chunk-\(index + 1)-start")
             #endif
+            #if DEBUG
+            let addFixtureRule = DebugProbe.enabled && path.lastPathComponent == "blocker-cosmetics-000.json"
+            let addFixtureNetworkRule = DebugProbe.enabled && path.lastPathComponent == "blocker-network-000.json"
+            #else
+            let addFixtureRule = false
+            let addFixtureNetworkRule = false
+            #endif
             let data = try await Task.detached {
                 let data = try Data(contentsOf: path)
-                guard !sortedHosts.isEmpty else { return data }
-                let patterns = sortedHosts.map { "^https?://" + $0.replacingOccurrences(of: ".", with: "\\.") + "[/:?#]" }
+                guard !sortedHosts.isEmpty || addFixtureRule || addFixtureNetworkRule else { return data }
                 guard var rules = try JSONSerialization.jsonObject(with: data) as? [[String: Any]] else { throw CocoaError(.fileReadCorruptFile) }
-                rules.append(["trigger": ["url-filter": ".*", "if-top-url": patterns], "action": ["type": "ignore-previous-rules"]])
+                if addFixtureRule {
+                    // Match the exact shipped DonanımHaber rule; clone it only for this loopback fixture.
+                    guard let source = rules.first(where: { rule in
+                        guard let trigger = rule["trigger"] as? [String: Any],
+                              let action = rule["action"] as? [String: Any],
+                              let domains = trigger["if-domain"] as? [String] else { return false }
+                        return domains.contains("*donanimhaber.com") && action["type"] as? String == "css-display-none"
+                            && action["selector"] as? String == "#ctl21_adCstmYorumUstuAlan"
+                    }), var trigger = source["trigger"] as? [String: Any] else { throw CocoaError(.fileReadCorruptFile) }
+                    trigger["if-domain"] = ["localhost"]
+                    rules.append(["trigger": trigger, "action": source["action"]!])
+                }
+                if addFixtureNetworkRule {
+                    guard let originalAction = rules.first?["action"] as? [String: Any],
+                          originalAction["type"] as? String == "block" else { throw CocoaError(.fileReadCorruptFile) }
+                    rules.append(["trigger": ["url-filter": "^http://localhost:[0-9]+/blocked\\.png\\?stage="], "action": originalAction])
+                }
+                if !sortedHosts.isEmpty {
+                    let patterns = sortedHosts.map { "^https?://" + $0.replacingOccurrences(of: ".", with: "\\.") + "[/:?#]" }
+                    rules.append(["trigger": ["url-filter": ".*", "if-top-url": patterns], "action": ["type": "ignore-previous-rules"]])
+                }
                 return try JSONSerialization.data(withJSONObject: rules, options: [.sortedKeys])
             }.value
             let hash = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
@@ -146,6 +172,7 @@ struct Visit: Identifiable { let id = UUID(); let title: String; let url: String
     weak var owner: Browser?
     @Published var title = "Yeni sekme"
     @Published var address = ""
+    @Published var pendingURL: URL?
     @Published var loading = false
     @Published var canBack = false
     @Published var canForward = false
@@ -192,7 +219,24 @@ struct Visit: Identifiable { let id = UUID(); let title: String; let url: String
         return v
     }
     func refresh() { guard let v = view else { return }; title = v.title?.isEmpty == false ? v.title! : "Yeni sekme"; address = v.url?.absoluteString ?? ""; loading = v.isLoading; canBack = v.canGoBack; canForward = v.canGoForward }
-    func navigate(_ input: String) { guard let u = Address.webURL(input) else { message = "Geçersiz adres veya desteklenmeyen protokol."; return }; snapshot = nil; restoring = false; guard let v = create(restore: false) else { return }; configure(for: u); currentNavigation = v.load(URLRequest(url: u)) }
+    func navigate(_ input: String) {
+        guard let u = Address.webURL(input) else { message = "Geçersiz adres veya desteklenmeyen protokol."; return }
+        guard owner?.filters.ready == true else {
+            pendingURL = u
+            address = u.absoluteString
+            return
+        }
+        pendingURL = nil
+        snapshot = nil; restoring = false
+        guard let v = create(restore: false) else { return }
+        configure(for: u)
+        currentNavigation = v.load(URLRequest(url: u))
+    }
+    func loadPendingIfActive() {
+        guard owner?.selected == id, owner?.filters.ready == true, let url = pendingURL else { return }
+        pendingURL = nil
+        navigate(url.absoluteString)
+    }
     func configure(for url: URL) {
         guard let owner, let v = view else { return }
         let enabled = true
@@ -201,7 +245,7 @@ struct Visit: Identifiable { let id = UUID(); let title: String; let url: String
         if enabled { for list in owner.filters.lists { v.configuration.userContentController.add(list) } }
         applied = enabled
     }
-    func close() { mediaDecision?(.deny); mediaDecision = nil; mediaPrompt = nil; downloadDecision?(.cancel); downloadDecision = nil; downloadPrompt = nil; for download in downloads { download.cancel(nil) }; downloads.removeAll(); observations.removeAll(); view?.stopLoading(); view?.navigationDelegate = nil; view?.uiDelegate = nil; view?.removeFromSuperview(); view = nil }
+    func close() { pendingURL = nil; mediaDecision?(.deny); mediaDecision = nil; mediaPrompt = nil; downloadDecision?(.cancel); downloadDecision = nil; downloadPrompt = nil; for download in downloads { download.cancel(nil) }; downloads.removeAll(); observations.removeAll(); view?.stopLoading(); view?.navigationDelegate = nil; view?.uiDelegate = nil; view?.removeFromSuperview(); view = nil }
     func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
         guard let u = action.request.url, Address.direct(u.absoluteString) != nil else { decisionHandler(.cancel); return }
         guard action.targetFrame != nil else { if action.navigationType == .linkActivated { owner?.addTab(u.absoluteString) } else { message = "Açılır pencere engellendi." }; decisionHandler(.cancel); return }
