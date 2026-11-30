@@ -1,0 +1,9 @@
+import org.gradle.util.GradleVersion
+
+plugins {
+    id 'com.android.application' version '9.0.0' apply false
+}
+
+if (GradleVersion.current() != GradleVersion.version('9.1.0')) {
+    throw new GradleException('Browser Core Android için Gradle 9.1.0 kullanın.')
+}

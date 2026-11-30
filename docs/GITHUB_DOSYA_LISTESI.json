@@ -245,14 +245,14 @@
     },
     {
       "path": "README_TR.md",
-      "bytes": 2717,
-      "sha256": "39e8ba45ad8dbcb6d88672b8961bc8c80e256cc7021e959d32d0e6ee93569c10",
+      "bytes": 3021,
+      "sha256": "b6cdeaff5bb7f5a7fe4fa0b3457f678b7b263fb36080d6b504ffc4d651fc633c",
       "reviewFlags": []
     },
     {
       "path": "README.md",
-      "bytes": 12288,
-      "sha256": "2616c738bce872da16d49394730e7f597fb3e853aab6959fd9dc8f2463c43645",
+      "bytes": 12593,
+      "sha256": "d4fe4b16dc7ae634a0bc02d8c5acd0f8ad40b960d1b7d150f092e3ba116c99a1",
       "reviewFlags": []
     },
     {
@@ -1397,7 +1397,7 @@
     }
   ],
   "fileCount": 232,
-  "totalBytes": 11353860,
+  "totalBytes": 11354469,
   "reviewFlaggedFiles": 0,
   "excluded": [
     "node_modules/",

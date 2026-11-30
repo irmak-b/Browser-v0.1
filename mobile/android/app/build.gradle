@@ -1,0 +1,49 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace = 'dev.browsercore.mobile'
+    compileSdk = 36
+    buildToolsVersion = '36.0.0'
+
+    defaultConfig {
+        applicationId = 'dev.browsercore.mobile'
+        minSdk = 29
+        targetSdk = 36
+        versionCode = 10018000
+        versionName = '1.0.18.0'
+        testInstrumentationRunner = 'dev.browsercore.mobile.SmokeInstrumentation'
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
+}
+
+dependencyLocking {
+    lockAllConfigurations()
+}
+
+def filterAsset = layout.projectDirectory.file('src/main/assets/blocker.json')
+def filterNotice = layout.projectDirectory.file('src/main/assets/FILTER-SOURCES.txt')
+def youtubeAssets = ['youtube-early.json', 'youtube-wrapper.js', 'Ghostery-Adblocker-LICENSE.txt'].collect {
+    layout.projectDirectory.file("src/main/assets/${it}")
+}
+tasks.register('verifyBundledFilters') {
+    inputs.files(filterAsset, filterNotice, youtubeAssets)
+    doLast {
+        if (!filterAsset.asFile.isFile() || !filterNotice.asFile.isFile()) {
+            throw new GradleException('blocker.json ve FILTER-SOURCES.txt eksik. README_TR.md içindeki çevrimdışı filtre üretim adımını çalıştırın.')
+        }
+        if (!youtubeAssets.every { it.asFile.isFile() }) {
+            throw new GradleException('YouTube filtre kaynakları ve lisansı eksik.')
+        }
+    }
+}
+tasks.named('preBuild').configure { dependsOn('verifyBundledFilters') }

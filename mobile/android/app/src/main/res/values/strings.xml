@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="database_fetch_disconnected">Veritabanı bağlı değil. Veri alınamadı.</string>
+    <string name="database_missing_values">Örnek başlık ve değer girin.</string>
+    <string name="database_add_disconnected">Veritabanı bağlı değil. Kayıt eklenmedi.</string>
+    <string name="database_added">Kayıt eklendi.</string>
+</resources>

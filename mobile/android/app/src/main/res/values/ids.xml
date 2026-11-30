@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="address_bar" type="id" />
+    <item name="tab_switcher" type="id" />
+    <item name="more_menu" type="id" />
+    <item name="page_tools_injected" type="id" />
+</resources>

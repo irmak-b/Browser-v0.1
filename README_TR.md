@@ -1,5 +1,7 @@
 # Geliştirme ve çalıştırma
 
+Android'in ayrı native önizlemesi ve pinned filtre alt kümesi için [Android rehberine](mobile/android/README_TR.md), taşınabilir mobil kaynakların sınırı için [mobil envantere](mobile/INVENTORY_TR.md) bakın. Android prototipi Electron masaüstüyle aynı runtime/özellik kümesi değildir.
+
 ## Teknoloji
 
 Electron45.0.0, React19.3.1 ve TypeScript7.0.2 kullanılır. Node24.16.0 ve npm11.13.0 kayıtlı geliştirme sürümleridir. Bağımlılık sürümleri `package.json` ve `package-lock.json` içinde sabittir.
