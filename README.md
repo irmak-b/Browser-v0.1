@@ -6,10 +6,12 @@
 
 **Android 10 veya üzeri** bir telefona GitHub’daki test APK’sını doğrudan kurabilirsin.
 
-1. Telefonda GitHub hesabına giriş yap. `android` dalına ait yeşil onaylı en yeni **Android APK** çalıştırmasını aç. [Android APK derlemeleri](https://github.com/irmak-b/Browser-v0.1/actions?query=branch%3Aandroid)
-2. Çalıştırma sayfasındaki **Artifacts** bölümünden **BrowserCore-Android-debug** dosyasını indir. **Dosyalar → İndirilenler** bölümünde ZIP’i çıkar ve içindeki `BrowserCore-Android-debug.apk` dosyasına dokun.
+1. Telefonda GitHub hesabına giriş yap. [APK paketini indir](https://github.com/irmak-b/Browser-v0.1/actions/runs/46448599195/artifacts/15393116573) · [Doğrulanmış derleme](https://github.com/irmak-b/Browser-v0.1/actions/runs/46448599195)
+2. **Dosyalar → İndirilenler** bölümünde `BrowserCore-Android-debug.zip` dosyasını çıkar ve içindeki `BrowserCore-Android-debug.apk` dosyasına dokun.
 3. Android izin isterse **Ayarlar → Bu kaynaktan izin ver** seçeneğini APK’yı açan uygulama için etkinleştir. Yükleme ekranına dönüp **Yükle**’ye dokun.
 4. Kurulum bitince **Aç**’a dokun veya uygulama listesinden **Browser Core**’u aç.
+
+İndirme bağlantısının süresi dolarsa `android` dalındaki en yeni başarılı **Android APK** derlemesinin **Artifacts** bölümünü kullan. [Android APK derlemeleri](https://github.com/irmak-b/Browser-v0.1/actions?query=branch%3Aandroid)
 
 Ekipten doğrudan `.apk` dosyası aldıysan dosyaya dokunup 3. adımdan devam et. [Güncelleme ve kurulum ayrıntıları](mobile/android/README_TR.md) · [Windows’ta APK üretme](mobile/android/README_TR.md#windows-bilgisayarda-apk-üret)
 

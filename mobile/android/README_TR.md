@@ -5,12 +5,14 @@ Android kaynakları GitHub'daki `android` dalında, `mobile/android/` altında. 
 ## GitHub’dan APK indir ve telefona kur
 
 1. Android 10 veya üzeri telefonunda GitHub hesabına giriş yap. İndirme için hesabının depoyu okuyabilmesi gerekir.
-2. `android` dalındaki yeşil onaylı en yeni **Android APK** çalıştırmasını aç. Sayfanın altındaki **Artifacts** bölümünde **BrowserCore-Android-debug** öğesine dokun. [Android APK derlemeleri](https://github.com/irmak-b/Browser-v0.1/actions?query=branch%3Aandroid)
+2. APK paketini indir. Aynı paket derleme sayfasının altındaki **Artifacts → BrowserCore-Android-debug** yolundan da indirilebilir. [APK paketini indir](https://github.com/irmak-b/Browser-v0.1/actions/runs/46448599195/artifacts/15393116573) · [Doğrulanmış derleme](https://github.com/irmak-b/Browser-v0.1/actions/runs/46448599195)
 3. Telefonda **Dosyalar → İndirilenler** bölümünde `BrowserCore-Android-debug.zip` dosyasını çıkar. İçindeki `BrowserCore-Android-debug.apk` dosyasına dokun.
 4. Android izin isterse **Ayarlar → Bu kaynaktan izin ver** seçeneğini APK’yı açan uygulama için etkinleştir. Kurulum ekranına dön ve **Yükle**’ye dokun.
 5. **Aç**’a dokun veya uygulama listesinden **Browser Core**’u aç.
 
-Ekipten doğrudan `.apk` dosyası aldıysan dosyaya dokunup 4. adımdan devam et. GitHub indirmesinin süresi dolmuşsa daha yeni başarılı bir çalıştırmayı açabilir veya [Windows’ta APK üretebilirsin](#windows-bilgisayarda-apk-üret).
+Ekipten doğrudan `.apk` dosyası aldıysan dosyaya dokunup 4. adımdan devam et.
+
+İndirme bağlantısının süresi dolarsa `android` dalındaki en yeni başarılı **Android APK** derlemesinin **Artifacts** bölümünü kullan veya Windows’ta APK üret. [Android APK derlemeleri](https://github.com/irmak-b/Browser-v0.1/actions?query=branch%3Aandroid) · [Windows’ta APK üretme](#windows-bilgisayarda-apk-üret)
 
 Kurulu uygulamayı yer imlerini ve ayarları koruyarak güncellemek için aynı imzayı taşıyan APK gerekir. GitHub Actions, her derlemede geçici bir debug anahtarı üretir. Ekipten gelen veya bilgisayarında ürettiğin APK da farklı imzalı olabilir. Android güncellemeyi bu nedenle reddederse eski kurulumu kaldırıp yeni APK’yı kurabilirsin. Uygulamayı kaldırmak cihazdaki yer imlerini ve ayarları siler.
 
@@ -23,7 +25,7 @@ Hazır APK elinde yoksa aşağıdaki araçlarla GitHub’daki `android` dalında
 | Java | JDK 17. `JAVA_HOME` JDK kökünü göstermeli. [Temurin JDK 17](https://adoptium.net/temurin/releases/?version=17) |
 | Gradle | **9.1.0**. Dağıtımın `bin` dizinini `PATH`’e ekle. Proje Android Gradle Plugin **9.0.0** ve AndroidX WebKit **1.12.1** kullanır. [Gradle 9.1.0](https://docs.gradle.org/9.1.0/release-notes.html) |
 | Android SDK | SDK Manager’dan Platform **36** ve Build Tools **36.0.0** kur. ADB kullanacaksan Platform-Tools’u da seç. `ANDROID_HOME` SDK kökünü göstermeli. [SDK Manager](https://developer.android.com/studio/intro/update#sdk-manager) |
-| Git | `android` dalını klonlamak için gerekir. Özel depoya erişiyorsan GitHub hesabına depo okuma erişimi verilmiş olmalı. |
+| Git | `android` dalını klonlamak için gerekir. |
 
 PowerShell’i açıp projeyi saklamak istediğin klasörde şu komutları çalıştır.
 
