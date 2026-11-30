@@ -1,0 +1,11 @@
+Browser Core mobile filter snapshot notices
+Source snapshot recorded: 2026-10-28T08:40:41.824Z
+
+EasyList: https://easylist.to/easylist/easylist.txt (GPL-3.0-or-later OR CC-BY-SA-3.0-or-later; this distribution uses GPL-3.0-or-later). See EasyList-LICENSE.txt.
+Peter Lowe server list: https://pgl.yoyo.org/adservers/ (snapshot header and policy: https://pgl.yoyo.org/adservers/policy.php).
+uBlock Origin filters: https://github.com/uBlockOrigin/uAssets (GPL v3). See uAssets-LICENSE.txt.
+AdGuard Turkish filter: https://filters.adtidy.org/extension/ublock/filters/13.txt and https://github.com/AdguardTeam/AdGuardFilters (GPL v3). See AdGuard-LICENSE.txt.
+The iOS YouTube scriptlet preparation uses @ghostery/adblocker 2.20.1 and @ghostery/adblocker-content 2.20.1 (MPL-2.0). See @ghostery_adblocker-LICENSE.txt and @ghostery_adblocker-content-LICENSE.txt.
+Snapshot URLs and SHA-256 values: src/main/browser/filter-data/20261028/manifest.json in the source repository.
+Generated native blocker JSON contains only host and safe cosmetic rules. It does not compile or execute the desktop scriptlet resource database.
+ios also bundles a separate early YouTube scriptlet JSON and wrapper from the local pinned source. youtube-early.json SHA-256: d71d27c1ec2cdba532b4ce6a72af2e1bc8c9e0437d6f0fe35bc84e89dfd91c08; source snapshot and attribution: https://github.com/uBlockOrigin/uAssets (GPL v3; see uAssets-LICENSE.txt).

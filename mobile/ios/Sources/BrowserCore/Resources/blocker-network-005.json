@@ -1,0 +1,2666 @@
+[
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zoomcflhjpiou\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zoowhausairoun\\.net(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zoowunagraglu\\.net(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zooyviwyuaocd\\.website(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zopeqbtdsyrkm\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zoqalwuvnsxut\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zoqiyoyamvqtl\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zoqneeiqneeac\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zorango\\.com(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zorcxrkpxvbsj\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zordoabsolsooph\\.net(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zorquaaeybckx\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zorseeckoaroa\\.net(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zosdscrdnltbz\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zotqhsyqbetkg\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zouloafi\\.net(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zoureuclubwzy\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zouyfpkgawryi\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zovidree\\.com(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zowcdcnlpcxla\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zowieamid\\.com(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zowjwdmzntmyn\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zowqtrzrgtiyl\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zoxyxrmbk\\.com(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zoyqmdjtfiddp\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zp0o8pii\\.xyz(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zpabpuzuktwo\\.in(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zpddpeansivca\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zpdsdwcfb\\.com(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zpfgcfhjtcowh\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zpgnipitynywq\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zpgqrz8ibtulre\\.cfd(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zpgtcgqdycckj\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zpifugiaprqwn\\.store(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zpjgofagauuku\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zpjivmwnrhiwd\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zplxavnqigfrp\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zpmuyjqwbxidg\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zpnfabznyzmuc\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zppvjakzlptsd\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zpqdgwcusmklx\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zpqexwvudjqmb\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zpqfqxoczrwfq\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zpsmdryujwkoz\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zpuavdcswqnml\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zpv7v3olgl7el9b\\.rest(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zpveapgfsqcty\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zpvihbppfwgzo\\.website(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zpwjgzpuirrez\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zpwomixmgczcy\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zpwvpsefugmwb\\.website(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zpygdezovpdju\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zpyxbftwhanbj\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zpzcahumfmsyi\\.website(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zqbxmcyztwdju\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zqesidsufeygf\\.website(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zqethqturvqgc\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zqfjqsubxsazb\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zqfzcqtzrxgar\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zqikfvpbhofiq\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zqikotkyvpxrk\\.website(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zqklybeaghqhk\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zqmmambgpkdlv\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zqmpenssnrzmc\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zqosmmsnualym\\.com(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zqqxtbygklfan\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zqrctmpxxagnb\\.website(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zqsgcgifjibjr\\.website(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zqtifedwdeyqu\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zqtihttnsknvq\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zqtpmnxctgyqh\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zqtxkjtaghrji\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zqtxtnrlxyliz\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zqvfnrprrodge\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zqvhsojbqezvi\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zqwe\\.ru(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zqxtepiyz\\.com(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zqxuemmabklqq\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zqycdzdckeyuf\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zqyrvtlkimlwo\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zqzcxoqppynlw\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zqzetdtrblqlc\\.website(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zqzgmsuotwkrs\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zqzkwhftsrcol\\.website(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zqzwktfvahzno\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zrdubetejajen\\.website(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zrgzmottznwgk\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zrhcawvkdttmo\\.website(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zrhfiflqlkois\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zrhotsrntvcgp\\.store(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zrimyxvxbn\\.com(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zrjmgniyydzaz\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zrlkfurhitjht\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zrlqm\\.com(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zrmtrm\\.com(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zrouimweexxno\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zrprgcqjqjtkz\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zrqdzenetzkmn\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zrqowxicbhgps\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zrquurrkzvtdn\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zrqzesxyykuqq\\.website(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zrraksfxccuop\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zrtrlgbdhvtwf\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zrvwyyqpkeehx\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zrwmausnhmxkq\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zrygvvxyadvro\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zrzrujresjuqm\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zrzxqjkroukgh\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zsaehoccyukuf\\.website(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zsaiqrqhoqbdo\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zsantgdbbmpmj\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zsbpkschljppo\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zsetbcczbbrfh\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zsfbadlhjmpow\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zsgkxypgptcpk\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zshjukefzjlcs\\.website(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zshmxmqikyzsw\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zshukagtdzstb\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zsiezzoevasxb\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zsleznwqqjcjw\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zslzwwvjceiom\\.website(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zsnlodckthbjz\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zsnrhqltxmsdp\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zsnrkdpoxlfzz\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zsoizzlzhfsas\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zsojxqnwplhim\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zsqsrxnbnnsat\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zsuejpybfctjl\\.website(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zsvgzjokrypla\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zsvtqanqnw\\.com(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zsxkoqtehtagu\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zsxlvqcwdpmto\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?ztbgtublbhlyc\\.website(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?ztbuhwcovpgus\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?ztcpeelqlprfbowg1ii1rmb68wefry\\.cfd(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zteeavqibjsgj\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?ztgktnbuvsmbl\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zticbxigsdhau\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?ztkoujoouepkn\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?ztkyevuemenmj\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?ztmmjpwjmmmyo\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?ztmxyzxqpihml\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?ztnkjzyjamwvj\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?ztnmgxgxompdk\\.website(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?ztojimrafoxt\\.in(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?ztosxitodpymn\\.website(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?ztpsapgmajlex\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?ztqxksahputnq\\.website(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?ztrack\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?ztrhbxepkdzdk\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?ztridklnlfwbo\\.website(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?ztrlvzrdlelze\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?ztsfxujjez\\.com(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?ztsgftfoxqhqz\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?ztsjdthngoeln\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zttsmufvcrvjw\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?ztudfmvgxozex\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?ztuspzjommety\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?ztvsvcuxlyjtz\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?ztwxwaeenxymn\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?ztwynkeinevag\\.website(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?ztyusskzkjvct\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?ztzmrimaxpegw\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zubivu\\.com(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zubvdghmyhajk\\.website(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zubxulmxdrtxy\\.website(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zucftqalgatnf\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zuchhsparxodc\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zucks\\.net(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zudoswamvj\\.in(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zuevczaesmrbg\\.website(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zufasbhzijysh\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zufbfwccixrci\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zufevtaqnvodu\\.website(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zugasezuryjoxo\\.com(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zugedrpjyzgim\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zugo\\.com(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zuhityfzxjhan\\.website(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zuidpnenuegax\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zuidyahjryyff\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zukore\\.com(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zukzevqvnxels\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zuljosrdnilpj\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zumidxxxwcjob\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zumlgprkpoain\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zummnibfearqs\\.store(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zumrieth\\.com(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zumsivonaiss\\.net(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zunianboron\\.cyou(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zunoptjciavj\\.in(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zunpnwwmyufdd\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zuoazupkztbvi\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zuosiitbbbrxd\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zurichmew\\.shop(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zusahgxjjnjyu\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zusgorphsbeny\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zutdhkwkm\\.com(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zutwucwehchzl\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zuujydolvhkzi\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zuvjenxhmiuhj\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zuvwhajyrtkfq\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zuwnqfdzojfzk\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zuxzlneibpenk\\.website(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zuxzvxmibplsk\\.website(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zuykihipzrmv\\.com(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zuyloscnskdiu\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zuzimbnhrfawf\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zuznvlaqsshto\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zuzonmzap\\.com(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zv\\.7vid\\.net(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zvcnbkarazeft\\.website(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zvcrucqetjbbo\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zvdvxrykeaetq\\.website(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zvegrwprjcuja\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zvekujanpxsfq\\.website(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zveqltmojqeyt\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zvetokr2hr8pcng09\\.com(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zvfrawshgpecg\\.website(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zvglmqsgwbfhe\\.website(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zvjbgsqpcnlku\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zvjinchjnsjje\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zvjsiihwctudv\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zvlsctfwctmhe\\.website(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zvltbapralyqi\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zvmzqjrgzxxzz\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zvpmktldiqxdk\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zvrbqypnthhmy\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zvrrzpfobezka\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zvtlzusgtazbm\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zvwhrc\\.com(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zvxcuqfdzf\\.com(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zvypqoedujvod\\.website(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zvyukviiirywi\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zvzpzkqquxasw\\.store(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zwaar\\.net(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zwbrwixdzgxve\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zwcuougbmsdbl\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zwfbkyofoaqlj\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zwfggkynmjymw\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zwghopnylxsyk\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zwgsousozhihm\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zwhuehapqxred\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zwhwovyxxigtn\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zwhxmiesycxku\\.com(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zwiweqftobuvd\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zwjnfbtqwjdei\\.com(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zwkchtvqdhixo\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zwkfzyjtadeuz\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zwkzzudxeaoos\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zwlujcfwmuysf\\.website(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zwmkmbnmsrrks\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zwnbtqsjcopel\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zwnoeqzsuz\\.com(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zwpfjlioidmgg\\.website(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zwqppnlyspiau\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zwqzxh\\.com(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zwtpmjjbuvfyr\\.website(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zwubipwic\\.com(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zwuccizucabh\\.in(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zwuesdewosddn\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zwvbmysbmdkoc\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zwxlsbjicxmid\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zxavziahazmyb\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zxcdn\\.com(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zxcjijwocylga\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zxctkcscdghws\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zxcwifosxcrlc\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zxewivysgsxnf\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zxgdbhbsiqdib\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zxggtzxmgijtea\\.com(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zxgokjzrugpms\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zxjnlsqprjjqo\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zxjshtdjvtfhb\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zxmkhbsmmuikc\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zxnymrendoxms\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zxqvocyhiggng\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zxrddcngmsdqu\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zxrntgssqzdre\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zxsvveyeixhmm\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zxszquilqhwci\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zxttvkshqbded\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zxuknfffkemse\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zxvxukirgmomz\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zxwakgexybppm\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zxywtusjrycuo\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zxzbjqoyojpza\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zyadpzcdswdre\\.com(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zybomqfnswdqm\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zybrdr\\.com(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zyfsnsggeqdia\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zygoojpfbiqdi\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zyguhojdymzqx\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zyhzzhxnlnfdk\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zyihldjutmvmh\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zyiis\\.net(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zyjcuzdaazwcj\\.website(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zyjlsoofkpxrm\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zynazcswjjssp\\.website(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zynnrgeptfjhg\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zypdunyryonff\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zypenetwork\\.com(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zypsnobkgkthp\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zypxlsrrellyr\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zyqgwdrrrrrmm\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zyrdxqfgmymcw\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zyrlyttzshqwr\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zyuwjxerthht\\.com(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zyvbcstcltidm\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zyzapldgfoosg\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zyziynnnhcvni\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zzbcje\\.com(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zzbkcfkcglkhm\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zzdvsgnxamcmq\\.website(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zzfikyawmqtmw\\.website(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zzivkui2th7li7iw7i8n9m93\\.rest(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zzkkpsuywoqzi\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zzlctetvwshhm\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zzmqptxatuosm\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zzoostbkvfpoy\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zzpgiredutflq\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zzpxknprnbspz\\.com(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zzsnwfzklzdzk\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zztcrnayqaj\\.com(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zztnrtsicjmhc\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zzveirrwywhgc\\.store(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zzvuvnvgfamfy\\.online(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zzvvdnorisful\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zzwoijqhphevn\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zzxvxomlkpvcl\\.website(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zzxzemoirgkui\\.website(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zzybrnbumgxif\\.space(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zzzmjfixezere\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  },
+  {
+    "trigger": {
+      "url-filter": "^https?://([a-z0-9.-]*\\.)?zzzmxvoxooaat\\.site(:[0-9]+)?/"
+    },
+    "action": {
+      "type": "block"
+    }
+  }
+]

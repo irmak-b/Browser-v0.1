@@ -1,0 +1,7 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+TEST_BIN="$(mktemp -d "${TMPDIR:-/tmp}/browsercore-tests.XXXXXXXX")"
+trap 'rm -rf -- "$TEST_BIN"' EXIT
+swiftc Sources/BrowserCore/Address.swift Tests/Host/main.swift -o "$TEST_BIN/address-tests"
+"$TEST_BIN/address-tests"

@@ -1,0 +1,242 @@
+import SwiftUI
+import WebKit
+import CryptoKit
+
+struct Bookmark: Codable, Identifiable { var id = UUID(); var title: String; var url: String }
+struct Visit: Identifiable { let id = UUID(); let title: String; let url: String }
+
+@MainActor final class FilterStore: ObservableObject {
+    @Published var ready = false
+    @Published var error: String?
+    @Published var preparing = false
+    var lists: [WKContentRuleList] = []
+    var youtubeSource: String?
+    private var baseData: [Data] = []
+    private var youtubeScripts: [String] = []
+    private var identifiers: [String] = []
+
+    static func validHost(_ value: String) -> Bool {
+        !value.isEmpty && value.count <= 253 && value.utf8.allSatisfy { (97...122).contains($0) || (48...57).contains($0) || $0 == 45 || $0 == 46 }
+    }
+    func prepare() async {
+        guard !ready, !preparing else { return }
+        preparing = true
+        defer { preparing = false }
+        do {
+            let urls = (Bundle.module.urls(forResourcesWithExtension: "json", subdirectory: nil) ?? []) + (Bundle.module.urls(forResourcesWithExtension: "json", subdirectory: "Resources") ?? [])
+            let paths = urls.filter { $0.lastPathComponent.hasPrefix("blocker-") }.sorted { $0.lastPathComponent < $1.lastPathComponent }
+            guard !paths.isEmpty, let youtube = urls.first(where: { $0.lastPathComponent == "youtube-early.json" }) else { throw CocoaError(.fileReadNoSuchFile) }
+            let payload = try await Task.detached { try (paths.map { try Data(contentsOf: $0) }, Data(contentsOf: youtube)) }.value
+            baseData = payload.0
+            youtubeScripts = try JSONDecoder().decode([String].self, from: payload.1)
+            guard youtubeScripts.count == 5 else { throw CocoaError(.fileReadCorruptFile) }
+            let hosts = Set((UserDefaults.standard.stringArray(forKey: "disabledHosts") ?? []).filter(Self.validHost).prefix(32))
+            try await compile(hosts: hosts)
+            ready = true
+            #if DEBUG
+            if ProcessInfo.processInfo.environment["BROWSERCORE_SMOKE"] == "1" {
+                UserDefaults.standard.set(true, forKey: "filterSmokeReady")
+                UserDefaults.standard.synchronize()
+            }
+            #endif
+        } catch { self.error = "Reklam filtreleri hazırlanamadı. Sayfa yüklemesi durduruldu." }
+    }
+    func rebuild(hosts: Set<String>) async -> Bool {
+        guard ready, !preparing, hosts.count <= 32, hosts.allSatisfy(Self.validHost) else { return false }
+        preparing = true
+        defer { preparing = false }
+        do { try await compile(hosts: hosts); return true } catch { return false }
+    }
+    private func compile(hosts: Set<String>) async throws {
+        let sortedHosts = hosts.sorted()
+        let source = baseData
+        let compiledData: [Data] = try await Task.detached {
+            let patterns = sortedHosts.map { "^https?://" + $0.replacingOccurrences(of: ".", with: "\\.") + "[/:?#]" }
+            return try source.map { data in
+                guard !patterns.isEmpty else { return data }
+                guard var rules = try JSONSerialization.jsonObject(with: data) as? [[String: Any]] else { throw CocoaError(.fileReadCorruptFile) }
+                rules.append(["trigger": ["url-filter": ".*", "if-top-url": patterns], "action": ["type": "ignore-previous-rules"]])
+                return try JSONSerialization.data(withJSONObject: rules, options: [.sortedKeys])
+            }
+        }.value
+        let store = WKContentRuleListStore.default()!
+        var next: [WKContentRuleList] = []
+        var nextIdentifiers: [String] = []
+        for data in compiledData {
+            let hash = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+            let identifier = "browsercore-" + hash
+            nextIdentifiers.append(identifier)
+            let existing: WKContentRuleList? = await withCheckedContinuation { continuation in
+                store.lookUpContentRuleList(forIdentifier: identifier) { list, _ in continuation.resume(returning: list) }
+            }
+            if let existing { next.append(existing); continue }
+            guard let json = String(data: data, encoding: .utf8) else { throw CocoaError(.fileReadInapplicableStringEncoding) }
+            let list: WKContentRuleList = try await withCheckedThrowingContinuation { continuation in
+                store.compileContentRuleList(forIdentifier: identifier, encodedContentRuleList: json) { list, error in
+                    if let list { continuation.resume(returning: list) } else { continuation.resume(throwing: error ?? CocoaError(.fileReadCorruptFile)) }
+                }
+            }
+            next.append(list)
+        }
+        let hostJSON = String(data: try JSONEncoder().encode(sortedHosts), encoding: .utf8)!
+        let wrapped = youtubeScripts.map { "try{((scriptletGlobals)=>{\($0)\n})(shared);}catch{}" }.joined(separator: "\n")
+        let newSource = "(()=>{if(location.protocol!=='https:'||!['youtube.com','www.youtube.com','m.youtube.com'].includes(location.hostname)||\(hostJSON).includes(location.hostname))return;const shared={};\(wrapped)})();"
+        let oldIdentifiers = identifiers
+        lists = next; identifiers = nextIdentifiers; youtubeSource = newSource
+        for id in oldIdentifiers where !nextIdentifiers.contains(id) { store.removeContentRuleList(forIdentifier: id) { _ in } }
+    }
+}
+@MainActor final class Tab: NSObject, ObservableObject, Identifiable, WKNavigationDelegate, WKUIDelegate, WKDownloadDelegate {
+    let id = UUID()
+    weak var owner: Browser?
+    @Published var title = "Yeni sekme"
+    @Published var address = ""
+    @Published var loading = false
+    @Published var canBack = false
+    @Published var canForward = false
+    @Published var message: String?
+    @Published var downloadPrompt: String?
+    @Published var mediaPrompt: String?
+    var mediaDecision: ((WKPermissionDecision) -> Void)?
+    var downloadDecision: ((WKNavigationResponsePolicy) -> Void)?
+    var downloads: [WKDownload] = []
+    var mainRequestIsGet = true
+    @Published var view: WKWebView?
+    var observations: [NSKeyValueObservation] = []
+    var applied = true
+    init(owner: Browser) { self.owner = owner }
+    func create() -> WKWebView? {
+        if let view { return view }
+        guard let owner, owner.filters.ready else { message = owner?.filters.error ?? "Filtreler hazırlanıyor."; return nil }
+        let config = WKWebViewConfiguration()
+        config.allowsInlineMediaPlayback = true
+        if let source = owner.filters.youtubeSource {
+            config.userContentController.addUserScript(WKUserScript(source: source, injectionTime: .atDocumentStart, forMainFrameOnly: true, in: .page))
+        }
+        let v = WKWebView(frame: .zero, configuration: config)
+        v.navigationDelegate = self; v.uiDelegate = self
+        v.allowsBackForwardNavigationGestures = true
+        for list in owner.filters.lists { v.configuration.userContentController.add(list) }
+        observations = [v.observe(\.estimatedProgress, options: [.new]) { [weak self] _, _ in Task { @MainActor in self?.refresh() } }, v.observe(\.isLoading, options: [.new]) { [weak self] _, _ in Task { @MainActor in self?.refresh() } }, v.observe(\.title, options: [.new]) { [weak self] _, _ in Task { @MainActor in self?.refresh() } }]
+        view = v
+        return v
+    }
+    func refresh() { guard let v = view else { return }; title = v.title?.isEmpty == false ? v.title! : "Yeni sekme"; address = v.url?.absoluteString ?? ""; loading = v.isLoading; canBack = v.canGoBack; canForward = v.canGoForward }
+    func navigate(_ input: String) { guard let u = Address.webURL(input) else { message = "Geçersiz adres veya desteklenmeyen protokol."; return }; guard let v = create() else { return }; configure(for: u); v.load(URLRequest(url: u)) }
+    func configure(for url: URL) {
+        guard let owner, let v = view else { return }
+        let enabled = true
+        guard applied != enabled else { return }
+        v.configuration.userContentController.removeAllContentRuleLists()
+        if enabled { for list in owner.filters.lists { v.configuration.userContentController.add(list) } }
+        applied = enabled
+    }
+    func close() { mediaDecision?(.deny); mediaDecision = nil; mediaPrompt = nil; downloadDecision?(.cancel); downloadDecision = nil; downloadPrompt = nil; for download in downloads { download.cancel(nil) }; downloads.removeAll(); observations.removeAll(); view?.stopLoading(); view?.navigationDelegate = nil; view?.uiDelegate = nil; view?.removeFromSuperview(); view = nil }
+    func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
+        guard let u = action.request.url, Address.direct(u.absoluteString) != nil else { decisionHandler(.cancel); return }
+        guard action.targetFrame != nil else { if action.navigationType == .linkActivated { owner?.addTab(u.absoluteString) } else { message = "Açılır pencere engellendi." }; decisionHandler(.cancel); return }
+        if action.shouldPerformDownload { message = "İndirme bu sürümde desteklenmiyor."; decisionHandler(.cancel); return }
+        if action.targetFrame?.isMainFrame == true { if mediaDecision != nil { respondToMedia(false) }; mainRequestIsGet = (action.request.httpMethod ?? "GET").uppercased() == "GET"; configure(for: u) }
+        decisionHandler(.allow)
+    }
+    func webView(_ webView: WKWebView, decidePolicyFor response: WKNavigationResponse, decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
+        guard !response.canShowMIMEType else { decisionHandler(.allow); return }
+        let size = response.response.expectedContentLength
+        guard response.isForMainFrame, mainRequestIsGet, let url = response.response.url,
+              Address.direct(url.absoluteString) != nil, size > 0, size <= 100_000_000,
+              downloadDecision == nil else {
+            message = "Bu indirme türü veya boyutu desteklenmiyor."
+            decisionHandler(.cancel)
+            return
+        }
+        downloadDecision = decisionHandler
+        downloadPrompt = "Dosya boyutu: \(size) bayt. İndirme başlatılsın mı?"
+    }
+    func respondToDownload(_ allow: Bool) {
+        let decision = downloadDecision
+        downloadDecision = nil
+        downloadPrompt = nil
+        decision?(allow ? .download : .cancel)
+    }
+    func webView(_ webView: WKWebView, navigationResponse: WKNavigationResponse, didBecome download: WKDownload) {
+        downloads.append(download)
+        download.delegate = self
+    }
+    func download(_ download: WKDownload, decideDestinationUsing response: URLResponse, suggestedFilename: String, completionHandler: @escaping (URL?) -> Void) {
+        let directory = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("Downloads", isDirectory: true)
+        do {
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            let name = URL(fileURLWithPath: suggestedFilename).lastPathComponent
+            let safeName = name.isEmpty || name == "." || name == ".." ? "download" : name
+            completionHandler(directory.appendingPathComponent(UUID().uuidString + "-" + safeName))
+        } catch { completionHandler(nil); message = "İndirme hedefi oluşturulamadı." }
+    }
+    func downloadDidFinish(_ download: WKDownload) {
+        downloads.removeAll { $0 === download }
+        message = "İndirme tamamlandı. Dosya, Dosyalar uygulamasında Browser Core/Downloads içindedir."
+    }
+    func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) {
+        downloads.removeAll { $0 === download }
+        message = "İndirme tamamlanamadı."
+    }
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { refresh(); if let url = Address.clean(webView.url) { owner?.history.insert(Visit(title: title, url: url), at: 0); if (owner?.history.count ?? 0) > 100 { owner?.history.removeLast() } } }
+    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { refresh(); if (error as NSError).code != NSURLErrorCancelled { message = "Sayfa yüklenemedi." } }
+    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) { self.webView(webView, didFail: navigation, withError: error) }
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { message = "Sayfa işlemi kapandı. Yeniden yükleyin." }
+    func webView(_ webView: WKWebView, requestMediaCapturePermissionFor origin: WKSecurityOrigin, initiatedByFrame frame: WKFrameInfo, type: WKMediaCaptureType, decisionHandler: @escaping (WKPermissionDecision) -> Void) {
+        guard frame.isMainFrame, origin.protocol == "https", let current = webView.url,
+              current.scheme?.lowercased() == "https", current.host?.lowercased() == origin.host.lowercased(),
+              (current.port ?? 443) == (origin.port == 0 ? 443 : origin.port), mediaDecision == nil else {
+            decisionHandler(.deny); return
+        }
+        mediaDecision = decisionHandler
+        mediaPrompt = "\(origin.host) kamera veya mikrofona erişmek istiyor. İzin verilsin mi?"
+    }
+    func respondToMedia(_ allow: Bool) {
+        let decision = mediaDecision
+        mediaDecision = nil; mediaPrompt = nil
+        decision?(allow ? .grant : .deny)
+    }
+    func webView(_ webView: WKWebView, requestDeviceOrientationAndMotionPermissionFor origin: WKSecurityOrigin, initiatedByFrame frame: WKFrameInfo, decisionHandler: @escaping (WKPermissionDecision) -> Void) { decisionHandler(.deny) }
+}
+
+@MainActor final class Browser: ObservableObject {
+    let filters = FilterStore()
+    @Published var tabs: [Tab] = []
+    @Published var selected: UUID?
+    @Published var history: [Visit] = []
+    @Published var bookmarks: [Bookmark] = []
+    @Published var disabledHosts: Set<String> = []
+    @Published var notice: String?
+    var closed: [String] = []
+    private let bookmarkURL = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("bookmarks.json")
+    init() {
+        if let data = try? Data(contentsOf: bookmarkURL), let items = try? JSONDecoder().decode([Bookmark].self, from: data) { bookmarks = items }
+        disabledHosts = Set(UserDefaults.standard.stringArray(forKey: "disabledHosts") ?? [])
+        addTab()
+    }
+    var active: Tab? { tabs.first { $0.id == selected } }
+    func addTab(_ url: String? = nil) { guard tabs.count < 32 else { notice = "En fazla 32 sekme açılabilir."; return }; let t = Tab(owner: self); tabs.append(t); selected = t.id; if let url { t.navigate(url) } }
+    func close(_ t: Tab) { if let url = t.view?.url?.absoluteString, Address.direct(url) != nil { closed.insert(url, at: 0); if closed.count > 10 { closed.removeLast() } }; t.close(); tabs.removeAll { $0.id == t.id }; if selected == t.id { selected = tabs.last?.id }; if tabs.isEmpty { addTab() } }
+    func reopen() { guard !closed.isEmpty else { return }; addTab(closed.removeFirst()) }
+    func saveBookmarks(_ items: [Bookmark]) { do { try FileManager.default.createDirectory(at: bookmarkURL.deletingLastPathComponent(), withIntermediateDirectories: true); try JSONEncoder().encode(items).write(to: bookmarkURL, options: .atomic); bookmarks = items } catch { notice = "Yer imleri kaydedilemedi." } }
+    func toggleFilter() {
+        guard let tab = active, let host = tab.view?.url?.host?.lowercased(), FilterStore.validHost(host), !filters.preparing else { return }
+        var candidate = disabledHosts.filter(FilterStore.validHost)
+        if candidate.contains(host) { candidate.remove(host) } else { candidate.insert(host) }
+        guard candidate.count <= 32 else { notice = "En fazla 32 site istisnası kullanılabilir."; return }
+        Task {
+            guard await filters.rebuild(hosts: candidate) else { notice = "Filtre güncellenemedi; önceki ayar korunuyor."; return }
+            disabledHosts = candidate
+            UserDefaults.standard.set(Array(candidate), forKey: "disabledHosts")
+            for item in tabs {
+                guard let controller = item.view?.configuration.userContentController else { continue }
+                controller.removeAllContentRuleLists()
+                for list in filters.lists { controller.add(list) }
+                controller.removeAllUserScripts()
+                if let source = filters.youtubeSource { controller.addUserScript(WKUserScript(source: source, injectionTime: .atDocumentStart, forMainFrameOnly: true, in: .page)) }
+            }
+            tab.view?.reload()
+        }
+    }
+}

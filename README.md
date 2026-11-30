@@ -8,6 +8,10 @@ Electron, React ve TypeScript tabanlı masaüstü tarayıcı çekirdeği. Chromi
 
 **☰ → Yer imleri → Yer imi ekle** açık sayfanın başlığını ve adresini forma doldurur. Boş sekmede adres elle girilebilir. Listeden yer imini açabilir, başlığını ve adresini değiştirebilir veya silmeyi onaylayabilirsiniz. Kayıtlar bu kurulumda uygulama yeniden başlatıldığında korunur. [Doğrulama](docs/validation/V1.0.17.0.md)
 
+## iOS önizlemesi
+
+Ayrı WKWebView prototipi, CI iş akışı ve filtre farkları için [iOS rehberine](mobile/ios/README_TR.md), izlenen mobil kaynaklar ve dışlanan makine çıktıları için [mobil envantere](mobile/INVENTORY_TR.md) bakın. iOS uygulaması Electron masaüstüyle aynı runtime/özellik kümesi değildir.
+
 ## V1.0.16.0 — Tarayıcı menüsü
 
 Adres çubuğunun sağındaki **☰** üzerinden Ayarlar, Geçmiş, İndirmeler, Parolalar, Eklentiler ve Veritabanını gör açılır. Ayarlar etkin sekmenin izinlerine, reklam engeline ve uyutma tercihine erişir. Geçmişteki ziyaretler yeni sekmede açılabilir. **ⓘ** mevcut Bilgi panelini açar.

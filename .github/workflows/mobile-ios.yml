@@ -1,0 +1,52 @@
+name: iOS build
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/mobile-ios]
+    paths:
+      - 'mobile/ios/**'
+      - 'mobile/shared/**'
+      - 'src/main/browser/filter-data/20261028/**'
+      - 'src/main/browser/filter-data/browser-core.txt'
+      - 'src/main/browser/filter-data/youtube-early.json'
+      - 'docs/third-party/adblock/EasyList-LICENSE.txt'
+      - 'docs/third-party/adblock/uAssets-LICENSE.txt'
+      - 'docs/third-party/adblock/AdGuard-LICENSE.txt'
+      - '.github/workflows/mobile-ios.yml'
+  pull_request:
+    paths:
+      - 'mobile/ios/**'
+      - 'mobile/shared/**'
+      - 'src/main/browser/filter-data/20261028/**'
+      - 'src/main/browser/filter-data/browser-core.txt'
+      - 'src/main/browser/filter-data/youtube-early.json'
+      - 'docs/third-party/adblock/EasyList-LICENSE.txt'
+      - 'docs/third-party/adblock/uAssets-LICENSE.txt'
+      - 'docs/third-party/adblock/AdGuard-LICENSE.txt'
+      - '.github/workflows/mobile-ios.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Test and regenerate filters
+        run: |
+          node --test mobile/shared/compile-filters.test.mjs
+          node mobile/shared/compile-filters.mjs ios
+          git diff --exit-code -- mobile/ios/Sources/BrowserCore/Resources
+          test -z "$(git status --porcelain --untracked-files=all -- mobile/ios/Sources/BrowserCore/Resources)"
+      - name: Test YouTube scriptlets
+        run: node mobile/ios/Tests/youtube-host.cjs
+      - name: Test address policy
+        run: bash mobile/ios/scripts/test-host.sh
+      - name: Build unsigned device IPA
+        run: bash mobile/ios/scripts/build-unsigned-ipa.sh "$RUNNER_TEMP/browsercore-ios"
+      - name: Build simulator
+        run: bash mobile/ios/scripts/simulator-smoke.sh "$RUNNER_TEMP/browsercore-ios-sim"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: BrowserCore-iOS-unsigned
+          path: ${{ runner.temp }}/browsercore-ios/BrowserCore-unsigned.ipa
+          if-no-files-found: error
