@@ -26,3 +26,31 @@
   image-rendering: pixelated;
   pointer-events: none;
 }
+:root[data-character] .new-tab-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: min(640px, 80%);
+  margin: 0 auto;
+  padding: 6px 8px 6px 22px;
+  background: #fff;
+  border: 1px solid rgb(255 255 255 / 0.7);
+  border-radius: 999px;
+  box-shadow: 0 6px 28px rgb(0 0 0 / 0.2);
+}
+:root[data-character] .new-tab-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: 16px;
+}
+:root[data-character] .new-tab-search button.primary {
+  padding: 10px 20px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--c-title-from);
+  color: #fff;
+}

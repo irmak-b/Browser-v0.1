@@ -1,9 +1,12 @@
-import { CHARACTER_TYPES, type CharacterProfile } from '../../shared/character';
+import { CHARACTER_TYPES, CharacterType, type CharacterProfile } from '../../shared/character';
 
 const KEY = 'browser.characterProfile';
 
+const FORCE_CHARACTER: CharacterType | null = 'creational'; // GEÇİCİ: tema denemesi, bitince null yap
+
+
 export function loadProfile(): CharacterProfile | null {
-    
+  if (FORCE_CHARACTER) return { character: FORCE_CHARACTER, createdAtUtc: '' };
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return null;
