@@ -1,0 +1,48 @@
+name: Android APK
+
+on:
+  push:
+    branches: [android]
+    paths:
+      - 'mobile/android/**'
+      - '.github/workflows/mobile-android.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install Gradle 9.1.0
+        shell: bash
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl --fail --location --silent --show-error --retry 3 \
+            --output gradle-9.1.0-bin.zip https://downloads.gradle.org/distributions/gradle-9.1.0-bin.zip
+          sha256sum --check <<'CHECKSUM'
+          a17ddd85a26b6a7f5ddb71ff8b05fc5104c0202c6e64782429790c933686c806  gradle-9.1.0-bin.zip
+          CHECKSUM
+          unzip -q gradle-9.1.0-bin.zip
+      - name: Build and verify the signed debug APK
+        shell: bash
+        working-directory: mobile/android
+        run: |
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          sdkmanager "platforms;android-36" "build-tools;36.0.0"
+          "$RUNNER_TEMP/gradle-9.1.0/bin/gradle" --no-daemon :app:assembleDebug
+          apk=app/build/outputs/apk/debug/app-debug.apk
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify "$apk"
+          cp "$apk" "$RUNNER_TEMP/BrowserCore-Android-debug.apk"
+          checksum="$(cd "$RUNNER_TEMP" && sha256sum BrowserCore-Android-debug.apk)"
+          printf '### APK SHA-256\n\n`%s`\n' "$checksum" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: BrowserCore-Android-debug
+          path: ${{ runner.temp }}/BrowserCore-Android-debug.apk
+          if-no-files-found: error

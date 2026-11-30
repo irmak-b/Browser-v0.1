@@ -2,35 +2,38 @@
 
 Android kaynakları GitHub'daki `android` dalında, `mobile/android/` altında. **V1.0.18.0** yerel Java arayüzünü ve cihazdaki Android System WebView sağlayıcısını kullanır. Telefon veya emülatör için alt sınır Android 10 (API 29). WebView, ilk web sayfası açıldığında oluşturulur.
 
-## Telefona kur
+## GitHub’dan APK indir ve telefona kur
 
-1. Ekipten **Browser Core debug APK’sını** al veya aşağıdaki adımlarla üret.
-2. APK’yı telefona aktar ve dosya yöneticisinden aç. Android izin isterse APK’yı açtığın uygulama için yükleme iznini onayla.
-3. Kurulumdan sonra uygulama listesinden **Browser Core**’u aç. Mevcut kurulumun üzerine güncellemek için aynı imzayı taşıyan APK’yı kullan.
+1. Android 10 veya üzeri telefonunda GitHub hesabına giriş yap. İndirme için hesabının depoyu okuyabilmesi gerekir.
+2. `android` dalındaki yeşil onaylı en yeni **Android APK** çalıştırmasını aç. Sayfanın altındaki **Artifacts** bölümünde **BrowserCore-Android-debug** öğesine dokun. [Android APK derlemeleri](https://github.com/irmak-b/Browser-v0.1/actions?query=branch%3Aandroid)
+3. Telefonda **Dosyalar → İndirilenler** bölümünde `BrowserCore-Android-debug.zip` dosyasını çıkar. İçindeki `BrowserCore-Android-debug.apk` dosyasına dokun.
+4. Android izin isterse **Ayarlar → Bu kaynaktan izin ver** seçeneğini APK’yı açan uygulama için etkinleştir. Kurulum ekranına dön ve **Yükle**’ye dokun.
+5. **Aç**’a dokun veya uygulama listesinden **Browser Core**’u aç.
 
-İstersen SDK Platform-Tools içindeki ADB’yi kullan. Telefonda USB hata ayıklamayı aç, bilgisayarı telefondaki istemden onayla ve aşağıdaki komutları `mobile/android/` dizininden çalıştır. Ekipten aldığın APK için son komuttaki yolu kendi dosya yolunla değiştir. [ADB belgeleri](https://developer.android.com/tools/adb)
+Ekipten doğrudan `.apk` dosyası aldıysan dosyaya dokunup 4. adımdan devam et. GitHub indirmesinin süresi dolmuşsa daha yeni başarılı bir çalıştırmayı açabilir veya [Windows’ta APK üretebilirsin](#windows-bilgisayarda-apk-üret).
 
-```powershell
-adb devices
-adb install -r app/build/outputs/apk/debug/app-debug.apk
-```
+Kurulu uygulamayı yer imlerini ve ayarları koruyarak güncellemek için aynı imzayı taşıyan APK gerekir. GitHub Actions, her derlemede geçici bir debug anahtarı üretir. Ekipten gelen veya bilgisayarında ürettiğin APK da farklı imzalı olabilir. Android güncellemeyi bu nedenle reddederse eski kurulumu kaldırıp yeni APK’yı kurabilirsin. Uygulamayı kaldırmak cihazdaki yer imlerini ve ayarları siler.
 
-## Temiz kaynaktan debug APK üret
+## Windows bilgisayarda APK üret
+
+Hazır APK elinde yoksa aşağıdaki araçlarla GitHub’daki `android` dalından bir debug APK oluşturabilirsin.
 
 | Araç | Gereklilik |
 | --- | --- |
 | Java | JDK 17. `JAVA_HOME` JDK kökünü göstermeli. [Temurin JDK 17](https://adoptium.net/temurin/releases/?version=17) |
 | Gradle | **9.1.0**. Dağıtımın `bin` dizinini `PATH`’e ekle. Proje Android Gradle Plugin **9.0.0** ve AndroidX WebKit **1.12.1** kullanır. [Gradle 9.1.0](https://docs.gradle.org/9.1.0/release-notes.html) |
 | Android SDK | SDK Manager’dan Platform **36** ve Build Tools **36.0.0** kur. ADB kullanacaksan Platform-Tools’u da seç. `ANDROID_HOME` SDK kökünü göstermeli. [SDK Manager](https://developer.android.com/studio/intro/update#sdk-manager) |
-| Git ve Node.js | Git kaynakları almak için kullanılır. Filtreleri yeniden üretmek ve JavaScript testleri için Node.js 20 veya üzeri gerekir. |
+| Git | `android` dalını klonlamak için gerekir. Özel depoya erişiyorsan GitHub hesabına depo okuma erişimi verilmiş olmalı. |
 
-```shell
+PowerShell’i açıp projeyi saklamak istediğin klasörde şu komutları çalıştır.
+
+```powershell
 git clone --branch android --single-branch --config core.autocrlf=false https://github.com/irmak-b/Browser-v0.1.git
 cd Browser-v0.1/mobile/android
 gradle :app:assembleDebug
 ```
 
-Klon ayarı, filtre kaynaklarının hash değerlerini doğrulamak için satır sonlarını korur. İlk Gradle derlemesi sabitlenmiş bağımlılıkları indirir. Önbellek hazırsa `--offline` kullanabilirsin. Gradle standart debug anahtarıyla imzalar ve `app/build/outputs/apk/debug/app-debug.apk` dosyasını üretir.
+Klon ayarı, filtre kaynaklarının hash değerlerini doğrulamak için satır sonlarını korur. İlk Gradle derlemesi sabitlenmiş bağımlılıkları indirir. Önbellek hazırsa `--offline` kullanabilirsin. Gradle, debug anahtarıyla imzaladığı APK’yı `Browser-v0.1/mobile/android/app/build/outputs/apk/debug/app-debug.apk` yoluna yazar. Dosyayı telefonuna aktar, dokunarak aç ve [telefon kurulumunun](#githubdan-apk-indir-ve-telefona-kur) 4. adımından devam et.
 
 Yüklü Unity Android araç takımında Gradle 9.1.0 bulunuyorsa ve `gradle.bat` kullanılabilir değilse, `BROWSERCORE_GRADLE_HOME` ile Gradle dağıtım kökünü belirtip başlatıcı JAR’ı çağırabilirsin.
 
@@ -38,9 +41,18 @@ Yüklü Unity Android araç takımında Gradle 9.1.0 bulunuyorsa ve `gradle.bat`
 & "$env:JAVA_HOME/bin/java.exe" -classpath "$env:BROWSERCORE_GRADLE_HOME/lib/gradle-launcher-9.1.0.jar" org.gradle.launcher.GradleMain --no-daemon :app:assembleDebug
 ```
 
+### ADB ile kurulum
+
+İstersen Android SDK Platform-Tools içindeki ADB ile USB üzerinden kurabilirsin. Telefonda USB hata ayıklamayı aç, bilgisayarı telefondaki istemden onayla ve şu komutları `mobile/android/` dizininden çalıştır. Ekipten aldığın APK’yı kuruyorsan ikinci komuttaki APK yolunu kendi dosya yolunla değiştir. [ADB belgeleri](https://developer.android.com/tools/adb)
+
+```powershell
+adb devices
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
 ### Filtreleri yeniden üret
 
-`blocker.json`, YouTube kuralları ve lisans bildirimleri dalda hazır gelir. Ağ ve CSS kurallarını yeniden üretmek için aşağıdaki komutları **depo kökünden** çalıştır. Derleyici, repodaki 28 Ekim 2026 filtre listelerinin boyut ve SHA-256 değerlerini kontrol eder ve Android varlıklarını yerelde yazar. [Mobil filtre derleyicisi](../shared/README_TR.md)
+`blocker.json`, YouTube kuralları ve lisans bildirimleri dalda hazır gelir. Ağ ve CSS kurallarını yeniden üretmek için Node.js 20 veya üzeriyle aşağıdaki komutları **depo kökünden** çalıştır. Derleyici, repodaki 28 Ekim 2026 filtre listelerinin boyut ve SHA-256 değerlerini kontrol eder ve Android varlıklarını yerelde yazar. [Mobil filtre derleyicisi](../shared/README_TR.md)
 
 ```shell
 node --test mobile/shared/compile-filters.test.mjs

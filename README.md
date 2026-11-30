@@ -2,26 +2,23 @@
 
 `android` dalının odağı Android için yerel Browser Core istemcisi **V1.0.18.0**. Uygulama Android 10 (API 29) ve üzerindeki cihazlarda Android System WebView ile çalışır. Android kaynakları `mobile/android/` altında.
 
+## Android'e kur
+
+**Android 10 veya üzeri** bir telefona GitHub’daki test APK’sını doğrudan kurabilirsin.
+
+1. Telefonda GitHub hesabına giriş yap. `android` dalına ait yeşil onaylı en yeni **Android APK** çalıştırmasını aç. [Android APK derlemeleri](https://github.com/irmak-b/Browser-v0.1/actions?query=branch%3Aandroid)
+2. Çalıştırma sayfasındaki **Artifacts** bölümünden **BrowserCore-Android-debug** dosyasını indir. **Dosyalar → İndirilenler** bölümünde ZIP’i çıkar ve içindeki `BrowserCore-Android-debug.apk` dosyasına dokun.
+3. Android izin isterse **Ayarlar → Bu kaynaktan izin ver** seçeneğini APK’yı açan uygulama için etkinleştir. Yükleme ekranına dönüp **Yükle**’ye dokun.
+4. Kurulum bitince **Aç**’a dokun veya uygulama listesinden **Browser Core**’u aç.
+
+Ekipten doğrudan `.apk` dosyası aldıysan dosyaya dokunup 3. adımdan devam et. [Güncelleme ve kurulum ayrıntıları](mobile/android/README_TR.md) · [Windows’ta APK üretme](mobile/android/README_TR.md#windows-bilgisayarda-apk-üret)
+
 ## Android'de öne çıkanlar
 
 - Dokunmaya uygun adres ve arama alanı, çoklu sekme, geri/ileri, sayfada bul, iki parmakla yakınlaştırma ve yerel video tam ekranı.
 - Yerel ve kalıcı yer imleri, oturumluk geçmiş, son kapatılan sekmeyi yeniden açma ve onaylı indirme.
 - Uygulamayla gelen ağ ve CSS reklam kuralları, siteye özel açma ve kapama, üç YouTube alan adına özel oynatıcı kuralları.
 - Boş sekmelerde yerel Android görünümü, en çok dört sayfa WebView'ı ve en çok üç sekme için isteğe bağlı bellekte tutma.
-
-## Android'e kur
-
-Ekipten aldığın **Browser Core debug APK’sını** telefona aktar ve dosya yöneticisinden aç. Android yükleme izni isterse APK’yı açtığın uygulama için onay ver. Kurulumdan sonra uygulama listesinden **Browser Core**’u aç.
-
-Kaynaklardan APK üretmek için JDK 17, Gradle 9.1.0, Android SDK Platform 36 ve Build Tools 36.0.0 gerekir. Filtre dosyaları dalda hazır. SDK ayarı, filtreleri yeniden üretme ve ADB ile kurulum Android rehberinde. [Android derleme ve kurulum rehberi](mobile/android/README_TR.md)
-
-```shell
-git clone --branch android --single-branch --config core.autocrlf=false https://github.com/irmak-b/Browser-v0.1.git
-cd Browser-v0.1/mobile/android
-gradle :app:assembleDebug
-```
-
-Derlenen debug APK, komutu çalıştırdığın dizinde `app/build/outputs/apk/debug/app-debug.apk` yoluna çıkar.
 
 ## Android'de ilk kullanım
 
