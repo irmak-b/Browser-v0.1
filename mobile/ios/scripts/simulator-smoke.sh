@@ -40,12 +40,18 @@ done
 xcrun simctl spawn "$DEVICE" defaults read com.browsercore.mobile filterSmokeStatus || true
 echo "Fixture status file:"
 if [ -f "$STATUS" ]; then cat "$STATUS"; else echo "No app status file"; fi
+DIAGNOSTICS="$OUT/diagnostics"
+mkdir -p "$DIAGNOSTICS"
+if [ -f "$STATUS" ]; then cp "$STATUS" "$DIAGNOSTICS/filter-smoke-status.txt"; fi
 echo "Simulator app process state:"
-xcrun simctl spawn "$DEVICE" launchctl list | grep -F 'com.browsercore.mobile' || true
+xcrun simctl spawn "$DEVICE" launchctl list | grep -F 'com.browsercore.mobile' | tee "$DIAGNOSTICS/launchctl.txt" || true
 echo "App debug startup/status keys:"
 /usr/libexec/PlistBuddy -c 'Print :filterSmokeStartup' "$PLIST" 2>/dev/null || true
 /usr/libexec/PlistBuddy -c 'Print :filterSmokeStatus' "$PLIST" 2>/dev/null || true
-echo "Recent app process logs:"
-xcrun simctl spawn "$DEVICE" log show --last 5m --style compact --predicate 'process == "BrowserCore"' 2>/dev/null | tail -n 100 || true
+echo "Recent app launch/crash logs:"
+xcrun simctl spawn "$DEVICE" log show --last 5m --style compact --predicate 'process == "BrowserCore" OR process == "ReportCrash" OR eventMessage CONTAINS[c] "BrowserCore"' 2>/dev/null | tail -n 300 | tee "$DIAGNOSTICS/launch-crash.log" || true
+for report in "$HOME"/Library/Logs/DiagnosticReports/BrowserCore*.ips "$HOME"/Library/Logs/DiagnosticReports/BrowserCore*.crash; do
+  if [ -f "$report" ]; then cp "$report" "$DIAGNOSTICS/"; fi
+done
 echo "WebKit filter fixture did not complete successfully" >&2
 exit 1
