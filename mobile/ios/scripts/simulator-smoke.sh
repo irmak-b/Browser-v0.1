@@ -27,12 +27,35 @@ vtool -show-build "$APP/$EXECUTABLE" > "$DIAGNOSTICS/executable-build.txt" 2>&1 
 nm "$APP/$EXECUTABLE" | grep ' _main$' > "$DIAGNOSTICS/executable-main.txt" || true
 otool -L "$APP/$EXECUTABLE" > "$DIAGNOSTICS/executable-libraries.txt" 2>&1 || true
 otool -l "$APP/$EXECUTABLE" | grep -A 4 'cmd LC_RPATH' > "$DIAGNOSTICS/executable-rpaths.txt" || true
-DEVICE="$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin); print(next(x["udid"] for group in d["devices"].values() for x in group if x["name"].startswith("iPhone")))')"
+SIMULATOR_INFO="$(python3 - <<'PY'
+import json
+import subprocess
+
+devices = json.loads(subprocess.check_output(["xcrun", "simctl", "list", "devices", "available", "-j"], text=True))
+runtimes = json.loads(subprocess.check_output(["xcrun", "simctl", "list", "runtimes", "-j"], text=True))["runtimes"]
+for runtime_id, entries in devices["devices"].items():
+    device = next((entry for entry in entries if entry["name"].startswith("iPhone")), None)
+    runtime = next((entry for entry in runtimes if entry["identifier"] == runtime_id and entry.get("isAvailable")), None)
+    if device and runtime:
+        print(device["udid"], runtime["version"], runtime.get("bundlePath", ""), sep="\t")
+        break
+else:
+    raise SystemExit("No available iPhone simulator runtime was found")
+PY
+)"
+IFS=$'\t' read -r DEVICE SIMULATOR_VERSION SIMULATOR_RUNTIME_PATH <<< "$SIMULATOR_INFO"
+printf 'Simulator runtime: iOS %s (%s)\n' "$SIMULATOR_VERSION" "$SIMULATOR_RUNTIME_PATH" | tee "$DIAGNOSTICS/runtime.txt"
 xcrun simctl boot "$DEVICE" || true
 xcrun simctl bootstatus "$DEVICE" -b
 xcrun simctl install "$DEVICE" "$OUT/BrowserCore.app"
+xcrun simctl terminate "$DEVICE" com.browsercore.mobile || true
 xcrun simctl spawn "$DEVICE" defaults write com.browsercore.mobile filterSmokeReady -bool NO
-LAUNCH_OUTPUT="$(SIMCTL_CHILD_BROWSERCORE_SMOKE=1 xcrun simctl launch "$DEVICE" com.browsercore.mobile --browsercore-smoke 2> "$DIAGNOSTICS/launch.stderr")"
+SWIFT_FALLBACK="$SIMULATOR_RUNTIME_PATH/Contents/Resources/RuntimeRoot/System/Cryptexes/OS/usr/lib/swift"
+if [ "$SIMULATOR_VERSION" = "18.5" ] && [ -f "$SWIFT_FALLBACK/libswiftWebKit.dylib" ]; then
+  LAUNCH_OUTPUT="$(SIMCTL_CHILD_DYLD_FALLBACK_LIBRARY_PATH="$SWIFT_FALLBACK" SIMCTL_CHILD_BROWSERCORE_SMOKE=1 xcrun simctl launch "$DEVICE" com.browsercore.mobile --browsercore-smoke 2> "$DIAGNOSTICS/launch.stderr")"
+else
+  LAUNCH_OUTPUT="$(SIMCTL_CHILD_BROWSERCORE_SMOKE=1 xcrun simctl launch "$DEVICE" com.browsercore.mobile --browsercore-smoke 2> "$DIAGNOSTICS/launch.stderr")"
+fi
 printf '%s\n' "$LAUNCH_OUTPUT" | tee "$DIAGNOSTICS/launch.stdout"
 APP_PID="$(printf '%s\n' "$LAUNCH_OUTPUT" | sed -n 's/.*: \([0-9][0-9]*\)$/\1/p' | tail -n 1)"
 CONTAINER="$(xcrun simctl get_app_container "$DEVICE" com.browsercore.mobile data)"
@@ -40,7 +63,7 @@ PLIST="$CONTAINER/Library/Preferences/com.browsercore.mobile.plist"
 STATUS="$CONTAINER/Documents/filter-smoke-status.txt"
 for attempt in $(seq 1 15); do
   if [ -f "$STATUS" ]; then break; fi
-  if [ -n "$APP_PID" ] && ! xcrun simctl spawn "$DEVICE" launchctl list | awk -v pid="$APP_PID" '$1 == pid {found=1} END {exit !found}'; then
+  if [ -n "$APP_PID" ] && ! xcrun simctl spawn "$DEVICE" ps -p "$APP_PID" > "$DIAGNOSTICS/process.txt" 2>&1; then
     echo "Simulator app exited before writing smoke startup status (PID $APP_PID)." >&2
     break
   fi
