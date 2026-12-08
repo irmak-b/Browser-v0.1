@@ -9,7 +9,7 @@ import type { CharacterType } from '../../shared/character';
 export interface ThemeAssets { label: string; background: string; mascot: string }
 
 export const THEMES: Record<CharacterType, ThemeAssets> = {
-  creational: { label: 'Creational', background: creationalBg, mascot: creationalW },
+  creational: { label: 'Yaratıcı', background: creationalBg, mascot: creationalW },
   cyber: { label: 'Security', background: cyberBg, mascot: cyberW },
   developer: { label: 'Developer', background: developerBg, mascot: developerW },
 };

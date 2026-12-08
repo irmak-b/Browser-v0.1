@@ -69,6 +69,14 @@ Electron masaüstü penceresi açıldığında adres alanından gezinilebilir. *
 
 Proje klasöründe `npm run dev` yeterlidir. Git ile klonlanan kopyayı güncellemek için çalışma değişikliklerini önce kaydedip `git pull --ff-only` kullanın. `package-lock.json` değişmişse sırayla `npm ci` ve `npm run setup:electron` çalıştırın.
 
+### Windows'ta çift tıklayarak açma
+
+Windows'ta `npm run build` tamamlandığında `artifacts/BrowserCore/BrowserCore.exe` güncellenir. Sonraki açılışlarda bu dosyaya çift tıklayın. Yeni bir derleme almadan önce bu klasörden açtığınız Browser Core'u kapatın. EXE'yi çalışma dosyalarıyla aynı klasörde tutun. İsterseniz masaüstüne EXE'nin kısayolunu ekleyin.
+
+### İlk açılışta görünüm seçimi
+
+10 soruluk anket Security, Developer veya Yaratıcı temasını önerir. Temayı daha sonra **☰ → Ayarlar → Görünüm** üzerinden değiştirebilir veya anketi yeniden çözebilirsiniz. Uygulama yalnız seçilen görünümü yerelde saklar.
+
 ### Sık karşılaşılan durumlar
 
 - **`npm.ps1` çalıştırılamıyor:** CMD kullanın veya npm komutlarını `npm.cmd ci`, `npm.cmd run setup:electron`, `npm.cmd run dev` şeklinde çalıştırın.

@@ -1,4 +1,8 @@
+import type { PersonaPreference } from './character';
+
 export const CHANNEL = {
+  getPersona: 'browser:get-persona',
+  savePersona: 'browser:save-persona',
   getState: 'browser:get-state',
   openTab: 'browser:open-tab',
   restoreClosedTab: 'browser:restore-closed-tab',
@@ -125,6 +129,8 @@ export interface ViewportRequest {
 }
 export interface Bounds { x: number; y: number; width: number; height: number }
 export interface BrowserApi {
+  getPersona(): Promise<CommandResult<PersonaPreference | null>>;
+  savePersona(preference: PersonaPreference): Promise<CommandResult<PersonaPreference>>;
   resolvePopup(tabId: string, requestId: string, action: 'open-once' | 'allow-site' | 'dismiss'): Promise<CommandResult<null>>;
   resetPopupPermission(tabId: string): Promise<CommandResult<null>>;
   setTabMuted(tabId: string, muted: boolean): Promise<CommandResult<null>>;
