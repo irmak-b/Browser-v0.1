@@ -4,27 +4,33 @@ Electron, React ve TypeScript tabanlı masaüstü tarayıcı çekirdeği. Chromi
 
 **Sürüm:** V1.0.16.0 · **Temel plan:** BrowserPlan V1.0.1.0
 
-## V1.0.16.0 — Tarayıcı menüsü
+## Sürüm notları
+
+### V1.0.16.0 — Tarayıcı menüsü ve ilk açılış anketi
+
+**8 Aralık 2026 · Masaüstü persona anketi.** İlk açılıştaki 10 soruluk anket Security, Developer veya Yaratıcı görünümünü önerir. Kullanıcı tercihini **☰ → Ayarlar** üzerinden değiştirebilir ya da anketi yeniden çözebilir. Windows'ta `npm run build`, çift tıklanabilir EXE klasörünü günceller. Bu değişiklikle uygulama sürüm numarası değişmedi. [Persona ve Windows derleme değişikliği](https://github.com/irmak-b/Browser-v0.1/commit/f837d2fdc36a8b1aff992a6949b73298088a563d)
+
+**30 Kasım 2026 · Arayüz ve backend.** Persona arka planları ve tema stilleri güncellendi. Neon bağlantısı içeren `backend/` servis kodu `main` dalına alındı. Masaüstündeki **Veritabanını gör** ekranının servise bağlanması bekliyor. [Arayüz değişikliği](https://github.com/irmak-b/Browser-v0.1/commit/8e5a288f4d6aaa086e0c6feaf7be485141279fd0) · [Backend birleştirmesi](https://github.com/irmak-b/Browser-v0.1/pull/1)
 
 Adres çubuğunun sağındaki **☰** üzerinden Ayarlar, Geçmiş, İndirmeler, Parolalar, Eklentiler ve Veritabanını gör açılır. Ayarlar etkin sekmenin izinlerine, reklam engeline ve uyutma tercihine erişir. Geçmişteki ziyaretler yeni sekmede açılabilir. **ⓘ** mevcut Bilgi panelini açar.
 
 **Veritabanını gör** ekranında veri getirme ve ekleme için bağlantı noktaları vardır. Servis bağlanana kadar işlemler bağlantı durumunu bildirir. Göz simgesi yalnız sunum için kullanılan örnek değeri gösterir. Parola kasası ve eklenti kurulumu bekleyen işlerdir.
 
-## V1.0.15.2 — Yahoo arama uyumluluğu
+### V1.0.15.2 — Yahoo arama uyumluluğu
 
 JavaScript ile başka bir arama hizmetine geçen, `action` adresi belirtmeyen GET arama kontrolleri tanınır. Yahoo ana sayfasından sonuçlara geçiş taze oturumda popup izni vermeden doğrulandı. Native etkileşim, tek açılış, reklam hedefi ve yönlendirme denetimleri korunur; siteye genel popup izni verilmez. [Neden ve testler](docs/validation/V1.0.15.2.md).
 
-## V1.0.15.1 — ilk yükleme uyumluluğu
+### V1.0.15.1 — İlk yükleme uyumluluğu
 
 İlk yüklemedeki gereksiz popup engelleri azaltıldı; Yandex aramasının ilk açılışta yeni sekmeye geçişi elle doğrulandı. Gerçek JavaScript düğmeleri ve küçük fare hareketleri de desteklenir. Reklam hedefi filtresi ve tek etkileşimde tek açılış korunur. **Bilinen eksik:** Yahoo araması hâlâ popup olarak bekletilip sağ panelden izin gerektirebiliyor; bu akış için uyumluluk işi açık. [Kapsam ve testler](docs/validation/V1.0.15.1.md).
 
-## V1.0.15.0 — popup denetimi
+### V1.0.15.0 — Popup denetimi
 
 Yeni sekme hedefleri ve ilk HTTP yönlendirmeleri reklam filtresinden geçirilir. Normal bağlantılar ve GET arama formları açılır; bağlantıyla ilgisiz veya otomatik açılışlar inceleme için bekletilir. Adres alanındaki **Popup ayarları** simgesi üzerinden hedef origin görülebilir, bir kez açılabilir veya o siteye bu oturumda tıklamayla açılış izni verilebilir. İzin aynı panelden kaldırılır; reklam filtresi ayrı kalır.
 
 Mevcut sabit listelerdeki popup kuralları kullanılır; ek indirme veya bağımlılık yoktur. Denetim yalnız açılış isteğinde yapılır, sürekli sayfa taraması eklenmez. Sayfa içine çizilmiş reklam katmanları mevcut kozmetik kurallara bağlıdır. [Kapsam ve doğrulama](docs/validation/V1.0.15.0.md).
 
-## V1.0.14.1 değişikliği
+### V1.0.14.1 — Arama bağlantıları
 
 Yandex sonuçları ve Yahoo araması gibi başka bir alan adına yeni sekme açan bağlantılardaki gereksiz aynı kaynak kısıtı kaldırıldı. Kullanıcı tıklaması veya Enter ile açılan HTTP(S) GET hedefleri kontrollü sekmelerde açılır; orta tuş arka plan sekmesini korur. Otomatik popup engeli, tek etkileşimde tek açılış ve site izolasyonu devam eder. Arayüzdeki mevcut karakter/tema eklemeleri korunur; yeni bağımlılık veya sürekli arka plan kontrolü eklenmez.
 
@@ -88,11 +94,11 @@ Windows'ta `npm run build` tamamlandığında `artifacts/BrowserCore/BrowserCore
 | Alan | Konum ve bağlantı |
 | --- | --- |
 | UI / Tailwind / tema / maskot | Mevcut örnek `src/renderer/dev/`; renderer giriş dosyası `src/renderer/index.html`. Nihai UI, `window.browser` API'sini tüketir |
-| Backend / auth / Neon | Ayrı servis için `backend/` önerilir. Veritabanı ekranının bağlantı noktaları `database-service.ts`, ziyaret yazma bağlantısı `HistorySink` |
+| Backend / auth / Neon | Servis kodu `backend/` altında. Veritabanı ekranının bağlantı noktaları `database-service.ts`, ziyaret yazma bağlantısı `HistorySink` |
 | TOTP / kasa | Masaüstü modülü için `src/main/security/` önerilir; server tarafındaki MFA/auth işlemleri backend servisinde kalır. UI bağlantısı dar preload/IPC sözleşmesiyle yapılır |
 | Browser Core | `src/main/browser/`, `src/preload/`, `src/shared/` ve ilgili `tests/` dosyaları |
 
-`backend/` ve `src/main/security/` henüz mevcut değildir; yeni modüller için önerilen konumlardır. Yeni kaynak kökleri eklenince `scripts/build-github-inventory.mjs` ve ilgili build/export kapsamı da güncellenmelidir.
+`src/main/security/` kasa ve TOTP modülü için önerilen konumdur. Yeni kaynak kökleri eklenince `scripts/build-github-inventory.mjs` ve ilgili build/export kapsamı da güncellenmelidir.
 
 Modül çalışmaları için ayrı Git dalları kullanılması önerilir. Başlangıç sözleşmesi: [`src/shared/contracts.ts`](src/shared/contracts.ts). Ayrıntılı [modül ve değiştirme noktaları](docs/GITHUB_DEVIR_TR.md) rehberde açıklanır. Ortak DB parolası veya kasa sırları renderer'a eklenmez.
 
@@ -106,6 +112,7 @@ Modül çalışmaları için ayrı Git dalları kullanılması önerilir. Başla
 - Hafif boş sekmeler, korumalı uyutma/dondurma ve önbellek.
 - Kompakt sekme/adres alanı ve açılıp kapanabilen Bilgi paneli.
 - Tarayıcı menüsü, oturum geçmişi ve mevcut indirmelere erişim.
+- İlk açılışta persona anketi ve Ayarlar'dan görünümü değiştirme.
 
 ## Proje durumu
 
