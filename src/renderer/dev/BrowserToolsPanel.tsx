@@ -1,13 +1,18 @@
 import { useLayoutEffect, useRef } from 'react';
 import type { BrowserSnapshot, CommandResult, TabSnapshot } from '../../shared/contracts';
-import { DatabasePanel, DemoPassword } from './DatabasePanel';
+import { DatabasePanel } from './DatabasePanel';
+import { VaultPanel } from './VaultPanel';
+import { AccountPanel } from './AccountPanel';
+import { BookmarksPanel } from './BookmarksPanel';
 import { CHARACTER_TYPES, isPersonaPreference } from '../../shared/character';
 import { THEMES } from '../theme/themes';
 import { useCharacter } from '../theme/ThemeProvider';
 
 const sections = [
   ['settings', 'Ayarlar'],
+  ['account', 'Hesap ve eşitleme'],
   ['history', 'Geçmiş'],
+  ['bookmarks', 'Yer imleri'],
   ['downloads', 'İndirmeler'],
   ['passwords', 'Parolalar'],
   ['extensions', 'Eklentiler'],
@@ -25,10 +30,12 @@ interface Props {
   close(): void;
   openPage(url: string): void;
   onRetakePersona(): void;
+  mascotHidden: boolean;
+  onMascot(): void;
   command(action: () => Promise<CommandResult<unknown>>): Promise<void>;
 }
 
-export function BrowserToolsPanel({ page, state, tab, selectPage, close, openPage, onRetakePersona, command }: Props) {
+export function BrowserToolsPanel({ page, state, tab, selectPage, close, openPage, onRetakePersona, mascotHidden, onMascot, command }: Props) {
   const { preference, choose, saving, saveError } = useCharacter();
   const panel = useRef<HTMLElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -53,6 +60,7 @@ export function BrowserToolsPanel({ page, state, tab, selectPage, close, openPag
     {page !== 'menu' && <button type="button" className="tools-back" onClick={() => selectPage('menu')}>← Menüye dön</button>}
     {page === 'menu' && <nav className="tools-navigation" aria-label="Tarayıcı araçları">
       {sections.map(([id, label]) => <button type="button" key={id} onClick={() => selectPage(id)}>{label}<span aria-hidden="true">›</span></button>)}
+      <button type="button" onClick={onMascot}>{mascotHidden ? 'Maskotu geri getir' : 'Maskot asistanı'}<span aria-hidden="true">›</span></button>
     </nav>}
     {page === 'settings' && <>
       <h3>Görünüm</h3>
@@ -77,6 +85,7 @@ export function BrowserToolsPanel({ page, state, tab, selectPage, close, openPag
           onClick={() => void command(() => window.browser.resetSitePermissions(tab.tabId))}>Site izinlerini sıfırla</button>
       </div> : <p>Site ayarlarını görmek için bir web sayfası açın.</p>}
     </>}
+    {page === 'account' && <AccountPanel openPage={openPage} />}
     {page === 'history' && <>
       <p>Bu oturumdaki ziyaretler. Uygulama kapanınca silinir.</p>
       {state?.history.entries.length ? <ol className="tools-list">
@@ -86,11 +95,11 @@ export function BrowserToolsPanel({ page, state, tab, selectPage, close, openPag
           </button>
         </li>)}
       </ol> : <p>Henüz ziyaret kaydı yok.</p>}
+      <AccountPanel historyOnly openPage={openPage} />
     </>}
-    {page === 'passwords' && <>
-      <p>Parola kasası henüz bağlı değil. Aşağıdaki değer yalnızca bir örnektir.</p>
-      <DemoPassword />
-    </>}
+    {page === 'bookmarks' && state && <BookmarksPanel contextEpoch={state.contextEpoch} tab={tab} openPage={openPage}
+      persona={preference && preference !== 'default' ? preference : undefined} />}
+    {page === 'passwords' && state && <VaultPanel contextEpoch={state.contextEpoch} />}
     {page === 'extensions' && <>
       <p>Eklenti yükleme henüz desteklenmiyor. Electron, açılmış eklentiler için sınırlı API desteği sunar.</p>
       <p>Chrome Web Mağazası’ndan kurulum kullanılamıyor.</p>

@@ -75,7 +75,7 @@ export function DatabasePanel() {
     {records && (records.length ? <ul className="tools-list">
       {records.map(record => <li key={record.id}><strong>{record.label}</strong><span>{record.value}</span></li>)}
     </ul> : <p>Kayıt bulunamadı.</p>)}
-    <form className="database-form" onSubmit={event => void addRecord(event)} autoComplete="off">
+    <form className="tools-form" onSubmit={event => void addRecord(event)} autoComplete="off">
       <label>Başlık <input name="label" maxLength={80} required /></label>
       <label>Değer <input name="value" maxLength={300} required /></label>
       <button type="submit" disabled={pending}>Veri ekle</button>

@@ -1,5 +1,33 @@
 # Test planı
 
+## V1.0.23.0 — Maskot sohbet oturumu
+
+[YAPILDI] Windows `npm run typecheck`, 95 unit testi, `electron-vite build` ve `npm run package:windows` çıkış 0. 110 dosyalık Windows paketi doğrulandı.
+
+[YAPILDI] `npm run test:electron -- mascot.spec.ts` çıkış 0. Yanıt tamamlanırken kutuyu kapatma, sohbet geçmişiyle takip sorusu, yeniden açılan kaynak, sıfırlama sırasında iptal, gecikmiş yanıtın düşmesi ve tarayıcı yeniden başlatma sınandı. Bağımsız EXE'de kontrollü yanıtla yeniden açma ve sıfırlama doğrulandı.
+
+## V1.0.22.2 — Doğrudan bağlantı istekleri
+
+[YAPILDI] `npm run typecheck`, `npm test`, Windows paketlemesi ve canlı EXE testi çıkış 0. 95 unit testi. Worker revizyonu `226eef56-6085-4d1a-ac17-0fd1d234cc55`. GitHub profil sorusunun sonucu bir bağlantı olarak döndü ve yeni sekmede açıldı.
+
+## V1.0.22.1 — Maskot web araması
+
+| İşlem | Sonuç |
+| --- | --- |
+| `npm run typecheck`, `npm test`, `electron-vite build`, `npm run package:windows` | [YAPILDI] Windows, çıkış 0. 94 unit testi ve 110 dosyalık paket doğrulandı. |
+| `npm run test:electron -- mascot.spec.ts` | [YAPILDI] Windows Electron, çıkış 0. Sade sohbet ve yeni sekmede kaynak davranışı. |
+| Wrangler `deploy --keep-vars` ve paketli Windows uygulaması | [YAPILDI] Worker revizyonu `ef6492fc-1afc-454b-8c88-04ae834eb783`. EXE genel aramadan iki gerçek yanıt gösterdi. Ankara hava durumu için [Meteoroloji Genel Müdürlüğü](https://www.mgm.gov.tr/link/ankaragovtr-sondurum-merkez.aspx) yaklaşık 3,6 saniye, James Webb için [NASA](https://science.nasa.gov/mission/webb/launch/) yaklaşık 3,9 saniye. Bunlar iki tekil örnektir. |
+
+## V1.0.21.0 — Hedefli doğrulama
+
+| İşlem | Sonuç |
+| --- | --- |
+| `npm run typecheck`, `npm test`, `npm run build` | [YAPILDI] Windows, çıkış 0. 93 unit testi; çalışan Windows klasörünün 110 dosyası doğrulandı. |
+| `npm run test:electron -- vault.spec.ts browser-tools.spec.ts mascot.spec.ts bookmarks.spec.ts` | [YAPILDI] Windows Electron, dört test, çıkış 0. Sentetik HTTPS formunda native onay ve şifreli kayıt, yer imi menüsü ve kontrollü maskot bağlantısı sınandı. |
+| Express HTTP API ve geçici PGlite `0.3.15` | [YAPILDI] Çıkış 0. Şema iki kez çalıştı, iki hesabın verileri ayrıldı, aynı hesabın iki oturumu veriyi paylaştı. Geçmiş tekrar isteği, silme sonrası eski kayıt, oturum iptali ve süre sonu sınandı. |
+| Wrangler `deploy --keep-vars` ve paketli Windows uygulamasında canlı maskot | [YAPILDI] Çıkış 0. Worker revizyonu `da39ca2a-6bd8-41d8-8710-3fabf04e8455`. “SHA-256 nedir?” sorusuna paketli V1.0.21.0, yaklaşık 24,5 saniyede [SHA-2](https://tr.wikipedia.org/wiki/SHA-2) bağlantısını gösterdi. Ayrı tek-parça API çağrısı 200 döndürdü ve Worker 3,04 saniye bildirdi. İki farklı tekil örnek, performans kıyası için yeterli değildir. |
+| Ekip Neon veritabanı | [BEKLEME] Dağıtılmış API ile canlı TLS bağlantısı ve iki cihaz eşitlemesi henüz doğrulanmadı. |
+
 ## Test katmanları
 
 | Katman | Kapsam |
@@ -50,3 +78,21 @@ V1.0.15.1; ilk yüklemede yanıt vermeyen/değişen DOM, GET araması, gerçek s
 V1.0.15.2; action'sız role=search GET başlatıcısını, sorgusuz hizmet açılışını, Enter/düğme gönderimini ve bu formdaki reklam hedefi reddini kapsar. Açık farklı action, sıradan metin formu ve POST yöntemi kapsamı genişletmez. [Doğrulama](../validation/V1.0.15.2.md).
 
 V1.0.16.0 menü yerleşimini, mevcut komutlara erişimi, bağlantısız veritabanı ekranını ve örnek parolanın gösterme/gizleme akışını kapsar. [Doğrulama](../validation/V1.0.16.0.md).
+
+V1.0.17.0 menüden yer imi işlemlerini, yeniden başlatmada kalıcılığı, profil ve eski bağlam reddini, geçersiz adresleri ve bozuk dosyanın korunmasını kapsar. [Doğrulama](../validation/V1.0.17.0.md).
+
+## 8 Aralık 2026 — masaüstü persona doğrulaması
+
+[YAPILDI] Windows'ta `npm run typecheck`, `npm test` (85 test) ve `npm exec --offline -- electron-vite build` çıkış 0.
+
+[YAPILDI] `npm run test:electron -- tests/electron/persona.spec.ts tests/electron/browser-tools.spec.ts tests/electron/bookmarks.spec.ts tests/electron/compact-layout.spec.ts` çıkış 0, 8 test. İlk açılış, eşit puan, atlama, yeniden başlatmada kalıcılık, Ayarlar'dan değiştirme, yeniden anket açılırken native sayfanın gizlenmesi ve aynı sayfanın geri gelmesi doğrulandı.
+
+[YAPILDI] Windows `npm run build` iki kez çıkış 0 ile tamamlandı. İkinci derleme önceki paketi aynı `artifacts/BrowserCore/BrowserCore.exe` adresinde güncelledi. Paket ile çıktı dosyasının SHA-256 değeri eşleşti. İzole EXE çalıştırması Node/npm yolu olmadan ilk açılış anketini gösterdi.
+
+## 9 Aralık 2026 — maskot asistanı
+
+[YAPILDI] `npm run typecheck`, `npm test` (86 test), `npm run build` ve maskot, persona ve yerleşim kapsamındaki 7 Electron testi çıkış 0. Worker'ın istek doğrulaması, yetkilendirmesi, hız sınırı ve bağlayıcı çağrısı simüle edildi. EXE'de sohbet ve yapılandırma hatası görüldü.
+
+[BEKLEME] Özel demo Worker'ının Cloudflare hesabına dağıtımı ve gerçek model cevabı. EXE testinde Windows yerel Türkçe ses bildirmedi.
+
+[YAPILDI] Ayrı `browser-core-mascot` Worker, Workers Free hesabında yayımlandı. Kullanımdan kaldırılan model yerine Gemma 4 kullanıldı. Anahtarsız istek 401 döndürdü. Gerçek API çağrısı 200 döndürdü ve paketli Windows EXE'de Türkçe soru yanıtlandı. Bağlantı ayarı yalnız demo bilgisayarında yapılandırıldı.

@@ -1,6 +1,6 @@
 # Browser Core — modül ve kaynak rehberi
 
-**Uygulama:** V1.0.16.0 · **Başlangıç planı:** BrowserPlan V1.0.1.0
+**Uygulama:** V1.0.23.0 · **Başlangıç planı:** BrowserPlan V1.0.1.0
 
 Bu belge projenin parçalarını, genişletme noktalarını, değiştirilebilir bileşenleri ve kaynak deposunun kapsamını tanımlar.
 
@@ -29,7 +29,10 @@ Reklam filtresi, arka plan kaynak yönetimi ve ek tarayıcı araçları bu temel
 | `src/shared/contracts.ts` | BrowserApi, snapshot ve runtime girdi biçimleri | Yeni komut/veri alanlarının dar ve doğrulanan sözleşmesi |
 | `src/preload/index.ts`, `src/main/ipc.ts` | Güvenilen UI–main bağlantısı | Yeni API'nin preload ve IPC uygulaması |
 | `src/renderer/dev` | Geçici çalışan arayüz | Nihai React/Tailwind arayüzü, tema ve maskot |
-| `src/main/browser/history.ts` | HistorySink ve bellek geçmişi | Yetkili backend API adaptörü; idempotent kayıt ve metadata güncellemesi |
+| `src/main/browser/history.ts`, `account.ts` | Bellek geçmişi ve yetkili HTTP eşitlemesi | Canlı Neon kurulumu, idempotent kayıt ve metadata doğrulaması |
+| `src/main/browser/bookmarks.ts` | Yerel ve persona yer imleri | Mevcut yerel kayıtları hesaba aktarma |
+| `backend/` | Oturum ve PostgreSQL veri API’si | [Neon ve HTTPS kurulumu](../backend/README.md) |
+| `workers/mascot/` | Model ve web arama servisi | [Maskot kurulumu](../workers/mascot/README_TR.md) |
 | `src/renderer/dev/database-service.ts` | Veritabanı menüsünün boş getirme ve ekleme fonksiyonları | Auth kullanan backend API bağlantısı; [yapılacaklar](../README.md#yapılacaklar) |
 | `src/main/browser/site-sessions.ts` | Session ve profil bağlamı | Gerçek kimlik sağlayıcısından gelen güvenilir bağlam |
 | `src/main/browser/site-permissions.ts` | Desteklenen site izinleri | İzin politikası ve arayüz entegrasyonu |
@@ -59,6 +62,7 @@ Sandbox, context isolation, uzak sayfa–uygulama ayrımı, IPC girdi/sahiplik k
 - `src`: Core, preload, ortak sözleşmeler, DevShell ve filtre kaynakları.
 - `tests`: fixture'lar, birim, Electron ve paket testleri.
 - `scripts`: build, paketleme, kaynak denetimi ve isteğe bağlı tanı araçları.
+- `backend/` ve `workers/mascot/`: API, şema, Worker ve kurulum belgeleri.
 - Package/lock, sürüm ve build/test yapılandırmaları.
 - Proje README'leri, bu rehber, mevcut durum, teknik plan/sözleşme ve doğrulama özetleri.
 - Üçüncü taraf bildirimleri ve lisans metinleri.
@@ -78,10 +82,9 @@ Derlenmiş filtre verisi `engine.bin`, onu üreten listeler ve scriptlerle birli
 ## Sonraki geliştirme sırası
 
 1. Nihai UI'ı BrowserApi'ye bağlamak; viewport, kısayol, modal ve tema davranışlarını doğrulamak.
-2. Auth/API sözleşmesini tanımlayıp HistorySink backend adaptörünü eklemek.
-3. Neon şema/migration, geçmiş ve yer imi uçlarını gerçek veriyle doğrulamak.
-4. TOTP/kasa modülünü dar bir entegrasyonla bağlamak.
-5. Kontrollü video CPU/RAM, farklı Windows/DPI ve uçtan uca testleri tamamlamak.
+2. Neon şemasını ve HTTPS API’yi kurup geçmiş ve yer imi uçlarını iki cihazda doğrulamak.
+3. TOTP modülünü hesap doğrulamasına bağlamak.
+4. Kontrollü video CPU/RAM, farklı Windows/DPI ve uçtan uca testleri tamamlamak.
 
 Ortak PostgreSQL parolası Electron/Vite/ASAR içine konmaz. `profileKey` tek başına kimlik veya yetki kanıtı değildir; sahiplik sunucuda doğrulanır.
 

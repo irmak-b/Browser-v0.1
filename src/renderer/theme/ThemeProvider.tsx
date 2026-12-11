@@ -9,7 +9,7 @@ interface CharacterContext {
   saving: boolean;
   saveError: string;
   retry(): void;
-  choose(preference: PersonaPreference): Promise<boolean>;
+  choose(preference: PersonaPreference, starterContextEpoch?: string): Promise<boolean>;
   useDefaultForSession(): void;
 }
 const Context = createContext<CharacterContext | null>(null);
@@ -38,25 +38,30 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     if (!preference || preference === 'default') {
       delete root.dataset.character;
       root.style.removeProperty('--wallpaper');
-      root.style.removeProperty('--mascot');
       return;
     }
     const theme = THEMES[preference];
     root.dataset.character = preference;
     root.style.setProperty('--wallpaper', `url("${theme.background}")`);
-    root.style.setProperty('--mascot', `url("${theme.mascot}")`);
   }, [preference]);
 
-  async function choose(next: PersonaPreference) {
+  async function choose(next: PersonaPreference, starterContextEpoch?: string) {
     setSaving(true);
     setSaveError('');
+    let startersSaved = false;
     try {
+      if (starterContextEpoch !== undefined && next !== 'default') {
+        const starters = await window.browser.addStarterBookmarks(starterContextEpoch, next);
+        if (!starters.ok) { setSaveError(starters.message); return false; }
+        startersSaved = true;
+      }
       const result = await window.browser.savePersona(next);
       if (!result.ok) throw new Error(result.message);
       setPreference(result.data);
       return true;
     } catch {
-      setSaveError('Görünüm kaydedilemedi. Tekrar deneyebilirsin.');
+      setSaveError(startersSaved ? 'Öneriler kaydedildi. Görünüm kaydedilemedi, tekrar deneyebilirsin.'
+        : 'Tercihlerin kaydedilemedi. Tekrar deneyebilirsin.');
       return false;
     } finally {
       setSaving(false);

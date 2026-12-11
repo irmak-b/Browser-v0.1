@@ -1,10 +1,31 @@
 import { contextBridge, ipcRenderer } from 'electron';
 import type { PersonaPreference } from '../shared/character';
-import { CHANNEL, type BrowserApi, type BrowserSnapshot, type DevelopmentHistoryMode, type DevelopmentIdentity, type DevelopmentTheme, type DownloadEvent, type ViewportRequest } from '../shared/contracts';
+import type { MascotConversation, MascotPlacement, MascotPopupApi } from '../shared/mascot';
+import { CHANNEL, type BookmarkDraft, type BrowserApi, type BrowserSnapshot, type DevelopmentHistoryMode, type DevelopmentIdentity, type DevelopmentTheme, type DownloadEvent, type ViewportRequest } from '../shared/contracts';
 
-const api: BrowserApi = Object.freeze({
+const api: BrowserApi = Object.freeze<BrowserApi>({
+  setMascotPopup: request => ipcRenderer.invoke(CHANNEL.setMascotPopup, request),
+  onMascotPopupClosed(callback: () => void) {
+    ipcRenderer.on(CHANNEL.mascotPopupClosed, callbackGuard);
+    function callbackGuard() { callback(); }
+    return () => { ipcRenderer.removeListener(CHANNEL.mascotPopupClosed, callbackGuard); };
+  },
   getPersona: () => ipcRenderer.invoke(CHANNEL.getPersona),
   savePersona: (preference: PersonaPreference) => ipcRenderer.invoke(CHANNEL.savePersona, { preference }),
+  listBookmarks: (contextEpoch: string) => ipcRenderer.invoke(CHANNEL.listBookmarks, { contextEpoch }),
+  saveBookmark: (contextEpoch: string, draft: BookmarkDraft, id?: string) => ipcRenderer.invoke(CHANNEL.saveBookmark, { contextEpoch, draft, id }),
+  removeBookmark: (contextEpoch: string, id: string) => ipcRenderer.invoke(CHANNEL.removeBookmark, { contextEpoch, id }),
+  addStarterBookmarks: (contextEpoch, persona) => ipcRenderer.invoke(CHANNEL.addStarterBookmarks, { contextEpoch, persona }),
+  getAccount: () => ipcRenderer.invoke(CHANNEL.accountState),
+  enterAccount: (email, password, signup) => ipcRenderer.invoke(CHANNEL.accountEnter, { email, password, signup }),
+  leaveAccount: () => ipcRenderer.invoke(CHANNEL.accountExit),
+  listAccountHistory: () => ipcRenderer.invoke(CHANNEL.accountHistory),
+  setAccountHistory: enabled => ipcRenderer.invoke(CHANNEL.accountHistoryEnable, enabled),
+  retryAccountHistory: () => ipcRenderer.invoke(CHANNEL.accountHistoryRetry),
+  clearAccountHistory: () => ipcRenderer.invoke(CHANNEL.accountHistoryClear),
+  listVault: contextEpoch => ipcRenderer.invoke(CHANNEL.vaultList, { contextEpoch }),
+  copyVault: (contextEpoch, id) => ipcRenderer.invoke(CHANNEL.vaultCopy, { contextEpoch, id }),
+  removeVault: (contextEpoch, id) => ipcRenderer.invoke(CHANNEL.vaultRemove, { contextEpoch, id }),
   resolvePopup: (tabId: string, requestId: string, action: 'open-once' | 'allow-site' | 'dismiss') => ipcRenderer.invoke(CHANNEL.resolvePopup, { tabId, requestId, action }),
   resetPopupPermission: (tabId: string) => ipcRenderer.invoke(CHANNEL.resetPopupPermission, { tabId }),
   setTabMuted: (tabId: string, muted: boolean) => ipcRenderer.invoke(CHANNEL.tabMuted, { tabId, muted }),
@@ -56,4 +77,31 @@ const api: BrowserApi = Object.freeze({
     return () => { ipcRenderer.removeListener(CHANNEL.focusAddress, listener); };
   },
 });
-contextBridge.exposeInMainWorld('browser', api);
+if (location.pathname === '/mascot.html') {
+  const popup: MascotPopupApi = {
+    appearance: () => ipcRenderer.invoke(CHANNEL.mascotAppearance),
+    onPlacement(callback) {
+      const listener = (_event: Electron.IpcRendererEvent, placement: MascotPlacement) => callback(placement);
+      ipcRenderer.on(CHANNEL.mascotPlacement, listener);
+      return () => { ipcRenderer.removeListener(CHANNEL.mascotPlacement, listener); };
+    },
+    conversation: () => ipcRenderer.invoke(CHANNEL.mascotConversation),
+    onConversation(callback) {
+      const listener = (_event: Electron.IpcRendererEvent, conversation: MascotConversation) => callback(conversation);
+      ipcRenderer.on(CHANNEL.mascotConversationChanged, listener);
+      return () => { ipcRenderer.removeListener(CHANNEL.mascotConversationChanged, listener); };
+    },
+    askMascot: question => ipcRenderer.invoke(CHANNEL.askMascot, question),
+    onMascotProgress(callback) {
+      const listener = (_event: Electron.IpcRendererEvent, id: string, text: string) => callback(id, text);
+      ipcRenderer.on(CHANNEL.mascotProgress, listener);
+      return () => { ipcRenderer.removeListener(CHANNEL.mascotProgress, listener); };
+    },
+    resetConversation: () => ipcRenderer.invoke(CHANNEL.resetMascotConversation),
+    openSource: id => ipcRenderer.invoke(CHANNEL.mascotSource, id),
+    close: () => { void ipcRenderer.invoke(CHANNEL.mascotPopupClose).catch(() => undefined); },
+  };
+  contextBridge.exposeInMainWorld('mascotPopup', Object.freeze(popup));
+} else {
+  contextBridge.exposeInMainWorld('browser', api);
+}

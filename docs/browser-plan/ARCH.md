@@ -46,6 +46,8 @@ Politika değişiklikleri ölçümle değerlendirilir. Kapanan view/listener say
 
 `HistorySink`, bellek servisi ile gerçek backend arasında değişim noktasıdır. Gerçek servis kimliği doğrular ve kayıt sahipliğini sunucuda uygular. `profileKey` yetki kanıtı değildir. Ortak PostgreSQL parolası Electron/Vite/ASAR veya dağıtılan yerel backende konmaz.
 
+`BookmarkStore` yer imleri için yerel ve gelecekteki API uygulamalarını ayırır. Yerel JSON dosyaları geçici site oturumundan bağımsızdır ve aynı kurulumda yeniden açılışta korunur. Kurulum başına tek uygulama örneği dosyaları sıralı yazar. Otomatik test kapsamları geçici dosyalar kullanır. Ayrı kurulumların kayıtları ve Test-A/B kayıtları birbirinden ayrıdır.
+
 TOTP/kasa Core'un içinde yeniden uygulanmaz; ayrı modül dar bir sözleşmeyle bağlanır. Sır, cookie, token veya hassas URL loglanmaz.
 
 ## Sürüm ve dağıtım

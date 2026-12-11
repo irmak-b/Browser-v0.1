@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { WebContentsView, powerMonitor, Menu, clipboard, type BrowserWindow, type Session, type WebContents } from 'electron';
 import { BrowserFault, type HistorySource, type TabSnapshot } from '../../shared/contracts';
 import { SECURE_PREFERENCES } from './preferences';
+import type { PasswordCapture, PasswordOwner } from './password-capture';
 import { siteUrl } from './policy';
 import { canSleep, SLEEP_AFTER_MS, STATIC_PAGE_PROBE, FREEZE_AFTER_MS, FREEZE_PROBE, staticProbeExceededBudget } from './resource-policy';
 import { PageFreezer } from './page-freezer';
@@ -76,6 +77,7 @@ export class TabManager {
     private readonly healthAllowed: () => boolean = () => true,
     private readonly cancelPage: (wc: WebContents) => void = () => {},
     private readonly popupAd: (url: string, sourceUrl: string) => boolean = () => false,
+    private readonly passwords?: { capture: PasswordCapture; owner: (wc: WebContents) => PasswordOwner | null },
   ) {
     this.contextMenu = new PageContextMenu(window, items => Menu.buildFromTemplate(items), text => clipboard.writeText(text));
     this.watchdog = new RendererWatchdog(() => this.healthTarget(), target => this.currentHealth(target),
@@ -367,11 +369,14 @@ export class TabManager {
   private attach(record: TabRecord) {
     if (record.view) return record.view;
     const id = record.state.tabId;
-    const view = new WebContentsView({ webPreferences: { ...SECURE_PREFERENCES, session: this.session, navigateOnDragDrop: false, backgroundThrottling: true } });
+    const view = new WebContentsView({ webPreferences: { ...SECURE_PREFERENCES, session: this.session, navigateOnDragDrop: false,
+      backgroundThrottling: true, preload: this.passwords?.capture.preload } });
     record.view = view;
     view.setVisible(false);
     this.window.contentView.addChildView(view);
     const wc = view.webContents;
+    const passwords = this.passwords;
+    if (passwords) passwords.capture.attach(wc, () => passwords.owner(wc));
     // Apply before the first navigation, including a muted sleeping tab's wake.
     wc.setAudioMuted(!!record.state.muted);
     wc.setWindowOpenHandler((details) => {

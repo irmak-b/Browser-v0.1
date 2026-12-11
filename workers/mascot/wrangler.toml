@@ -1,0 +1,17 @@
+name = "browser-core-mascot"
+main = "index.ts"
+compatibility_date = "2026-01-01"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+preview_urls = false
+
+[ai]
+binding = "AI"
+
+[[ratelimits]]
+name = "MASCOT_RATE_LIMIT"
+namespace_id = "20751"
+
+[ratelimits.simple]
+limit = 10
+period = 60

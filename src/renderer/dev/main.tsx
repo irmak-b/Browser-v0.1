@@ -1,4 +1,4 @@
-import { StrictMode, useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
+import { StrictMode, useCallback, useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { createRoot } from 'react-dom/client';
 import { LAYOUT, newerSnapshot, type BrowserSnapshot, type CommandResult, type ResourceSnapshot } from '../../shared/contracts';
 import './style.css';
@@ -6,17 +6,25 @@ import { ThemeProvider, useCharacter } from '../theme/ThemeProvider';
 import '../theme/tokens.css';
 import { OnboardingGate } from '../onboarding/OnboardingGate';
 import { BrowserToolsPanel, type BrowserToolsPage } from './BrowserToolsPanel';
+import { MascotLauncher } from './MascotLauncher';
+import { THEMES } from '../theme/themes';
 
 function App() {
   const { preference, loading: personaLoading } = useCharacter();
   const [retakingPersona, setRetakingPersona] = useState(false);
   const firstPersonaRun = preference === null;
   const personaBlocking = personaLoading || firstPersonaRun || retakingPersona;
+  const persona = preference && preference !== 'default' ? preference : 'creational';
+  const [mascotHidden, setMascotHidden] = useState(false);
+  const [mascotOpen, setMascotOpen] = useState(false);
+  const mascotRequested = useRef(false);
+  const mascotButton = useRef<HTMLButtonElement>(null);
   const [state, setState] = useState<BrowserSnapshot | null>(null);
   const [input, setInput] = useState('');
   const [error, setError] = useState('');
   const [infoOpen, setInfoOpen] = useState(false);
   const [panel, setPanel] = useState<BrowserToolsPage | 'info' | null>(null);
+  const menuOpen = panel !== null && panel !== 'info';
   const panelOpen = panel === 'info' || panel === 'downloads';
   const panelButton = useRef<HTMLButtonElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -32,6 +40,40 @@ function App() {
   const currentEpoch = useRef<string | undefined>(undefined);
   const latestSnapshot = useRef<BrowserSnapshot | null>(null);
   const tab = state?.tabs.find((candidate) => candidate.tabId === state.activeTabId);
+
+  const syncMascot = useCallback(() => {
+    if (!mascotRequested.current) return;
+    const box = mascotButton.current?.getBoundingClientRect();
+    const anchor = box?.width && box.height ? {
+      x: Math.round(box.x + box.width / 2), top: Math.round(box.top), bottom: Math.round(box.bottom),
+    } : null;
+    void window.browser.setMascotPopup({ anchor }).then(result => {
+      if (!result.ok && mascotRequested.current) {
+        mascotRequested.current = false;
+        setMascotOpen(false);
+        setError(result.message);
+      }
+    }).catch(() => {
+      mascotRequested.current = false;
+      setMascotOpen(false);
+    });
+  }, []);
+
+  useEffect(() => {
+    const unsubscribe = window.browser.onMascotPopupClosed(() => {
+      const restoreFocus = mascotRequested.current;
+      mascotRequested.current = false;
+      setMascotOpen(false);
+      if (restoreFocus) requestAnimationFrame(() => {
+        const button = mascotButton.current;
+        (button?.getClientRects().length ? button : menuButton.current)?.focus();
+      });
+    });
+    window.addEventListener('resize', syncMascot);
+    return () => { unsubscribe(); window.removeEventListener('resize', syncMascot); };
+  }, [syncMascot]);
+
+  useEffect(() => { syncMascot(); }, [!!tab?.url, state?.find?.tabId, syncMascot]);
 
   useEffect(() => {
     const accept = (incoming: BrowserSnapshot) => {
@@ -121,6 +163,34 @@ function App() {
     setPanel(null);
     (panel === 'info' ? panelButton : menuButton).current?.focus();
   }
+  function closeMascot() {
+    if (!mascotRequested.current) return;
+    mascotRequested.current = false;
+    setMascotOpen(false);
+    void window.browser.setMascotPopup(null).catch(() => undefined);
+  }
+  function openMascot() {
+    setPanel(null);
+    mascotRequested.current = true;
+    setMascotOpen(true);
+    syncMascot();
+  }
+  function hideMascot() {
+    setMascotHidden(true);
+    closeMascot();
+    menuButton.current?.focus();
+  }
+  function showMascotFromMenu() {
+    if (mascotHidden) {
+      setMascotHidden(false);
+      if (!tab?.url) {
+        setPanel(null);
+        requestAnimationFrame(() => mascotButton.current?.focus());
+        return;
+      }
+    }
+    openMascot();
+  }
   function find(direction: 'next' | 'previous') {
     clearTimeout(findTimer.current);
     if (findOwner) void command(() => window.browser.findInPage(findOwner, findText, direction));
@@ -132,7 +202,8 @@ function App() {
   const historyLabels = { 'memory-only': 'Yalnız bellekte · uygulama kapanınca silinir', pending: 'Bekleyen geliştirme kaydı var', offline: 'Çevrimdışı · kayıt bekliyor', timeout: 'Zaman aşımı · kayıt bekliyor', unauthorized: 'Yetkilendirme gerekli · kayıt bekliyor', forbidden: 'Erişim reddedildi · kayıt bekliyor', 'queue-full': 'Kuyruk dolu · bazı kayıtlar alınamadı', unavailable: 'Servis kullanılamıyor · kayıt bekliyor' };
 
   return <><div className={`shell${state?.fullscreen ? ' fullscreen-shell' : ''}`} inert={personaBlocking} data-theme={state?.theme ?? 'light'} style={{
-    '--toolbar-height': `${LAYOUT.toolbarHeight + (findOwner ? 42 : 0)}px`, '--sidebar-width': `${panel ? LAYOUT.infoPanelWidth : 0}px`,
+    '--toolbar-height': `${LAYOUT.toolbarHeight + (findOwner ? 42 : 0)}px`,
+    '--sidebar-width': `${panel ? LAYOUT.infoPanelWidth : 0}px`,
   } as CSSProperties}>
     <header>
       <div className="tabs-row"><div role="tablist" aria-label="Sekmeler" className="tabs">
@@ -158,16 +229,16 @@ function App() {
           <svg width="20" height="22" viewBox="0 0 24 26" fill="none" aria-hidden="true"><path d="M12 2 3 6v7c0 5 5 9 9 11 4-2 9-6 9-11V6Z" stroke="currentColor" strokeWidth="2"/>{state.adBlocking.enabled?<path d="m7 13 3 3 7-7" stroke="currentColor" strokeWidth="2"/>:<path d="m8 9 8 8m0-8-8 8" stroke="currentColor" strokeWidth="2"/>}</svg>
         </button>}
         {state?.popups && <button type="button" className="panel-toggle" aria-label="Popup ayarları" aria-controls="browser-info-panel"
-          title={`${state.popups.blockedCount} popup engellendi · Ayarları aç`} onClick={() => setPanel('info')}>▣{state.popups.blockedCount > 0 && <span className="panel-badge">{state.popups.blockedCount > 9 ? '9+' : state.popups.blockedCount}</span>}</button>}
+          title={`${state.popups.blockedCount} popup engellendi · Ayarları aç`} onClick={() => { closeMascot(); setPanel('info'); }}>▣{state.popups.blockedCount > 0 && <span className="panel-badge">{state.popups.blockedCount > 9 ? '9+' : state.popups.blockedCount}</span>}</button>}
         <button type="submit" className="go-button" aria-label="Adrese git" title="Adrese git (Enter)">→</button>
         <span className="connection-state" role="status" title={state ? 'Browser Core bağlı' : 'Bağlanıyor…'}><span className={`dot ${state ? 'ready' : ''}`} /><span className="sr-only">{state ? 'Browser Core bağlı' : 'Bağlanıyor…'}</span></span>
         <button ref={panelButton} type="button" className="panel-toggle" aria-label="Bilgi paneli" aria-controls="browser-info-panel" aria-expanded={panelOpen}
           title={error || state?.notice || (tab?.errorCode ? `Sayfa hatası: ${tab.errorCode}` : 'Bilgi panelini aç/kapat')}
-          onClick={() => setPanel(current => current === 'info' ? null : 'info')}>ⓘ{(error || state?.notice || tab?.errorCode || state?.downloads.some(item => item.status === 'awaiting-approval')) && <span className="panel-badge" aria-label="İlgilenilmesi gereken bildirim">!</span>}</button>
+          onClick={() => { closeMascot(); setPanel(current => current === 'info' ? null : 'info'); }}>ⓘ{(error || state?.notice || tab?.errorCode || state?.downloads.some(item => item.status === 'awaiting-approval')) && <span className="panel-badge" aria-label="İlgilenilmesi gereken bildirim">!</span>}</button>
         <button ref={menuButton} type="button" className="panel-toggle" aria-label="Tarayıcı menüsü" title="Tarayıcı menüsü"
-          aria-expanded={panel !== null && panel !== 'info'}
-          aria-controls={panel === 'downloads' ? 'browser-info-panel' : panel && panel !== 'info' ? 'browser-tools-panel' : undefined}
-          onClick={() => setPanel(current => current && current !== 'info' ? null : 'menu')}>☰</button>
+          aria-expanded={menuOpen}
+          aria-controls={panel === 'downloads' ? 'browser-info-panel' : menuOpen ? 'browser-tools-panel' : undefined}
+          onClick={() => { closeMascot(); setPanel(menuOpen ? null : 'menu'); }}>☰</button>
       </form>
       {state?.find && <form className="find-row" role="search" aria-label="Sayfa içinde arama" onSubmit={event => { event.preventDefault(); find('next'); }}>
         <input ref={findInput} aria-label="Sayfada ara" maxLength={256} value={findText} onChange={event => setFindText(event.target.value)} autoComplete="off" spellCheck={false} />
@@ -183,7 +254,10 @@ function App() {
         {error && <p>{error}</p>}
         <button onClick={() => void command(() => window.browser.forceCloseUnresponsive(tab.tabId))}>Yanıt vermeyen sekmeyi kapat</button>
       </div>}
-      {(!tab || tab.status === 'empty') && <div className="empty"><div className="empty-symbol">⌕</div><h1>Google ile ara</h1><p>Bir şey ara veya adres çubuğuna web adresini yaz.</p><form className="new-tab-search" onSubmit={navigate}><input aria-label="Google ile ara" value={input} onChange={event=>setInput(event.target.value)} placeholder="Google'da ara" autoComplete="off"/><button className="primary" type="submit">Ara</button></form><p className="muted">Arama yaptığında Google açılır.</p><button onClick={openTest}>Kontrollü sayfayı aç</button></div>}
+      {(!tab || tab.status === 'empty') && <div className="empty"><div className="empty-symbol">⌕</div><h1>Google ile ara</h1><p>Bir şey ara veya adres çubuğuna web adresini yaz.</p><form className="new-tab-search" onSubmit={navigate}><input aria-label="Google ile ara" value={input} onChange={event=>setInput(event.target.value)} placeholder="Google'da ara" autoComplete="off"/><button className="primary" type="submit">Ara</button></form><p className="muted">Arama yaptığında Google açılır.</p><button onClick={openTest}>Kontrollü sayfayı aç</button>
+      </div>}
+      <MascotLauncher image={THEMES[persona].mascot} visible={!tab?.url && !state?.fullscreen && !mascotHidden}
+        open={mascotOpen} button={mascotButton} toggle={() => mascotOpen ? closeMascot() : openMascot()} hide={hideMascot} onMove={syncMascot} />
     </section>
     <aside id="browser-info-panel" aria-label="Bilgi paneli" hidden={!panelOpen} onKeyDown={event => { if(event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closePanel(); } }}>
       <div className="panel-heading"><strong>Bilgi ve araçlar</strong><button type="button" aria-label="Bilgi panelini kapat" onClick={closePanel}>×</button></div>
@@ -258,6 +332,7 @@ function App() {
     </aside>
     {!state?.fullscreen && panel && panel !== 'info' && panel !== 'downloads' && <BrowserToolsPanel key={contextEpoch} page={panel}
       state={state} tab={tab} selectPage={setPanel} close={closePanel} command={command}
+      mascotHidden={mascotHidden} onMascot={showMascotFromMenu}
       onRetakePersona={() => setRetakingPersona(true)} openPage={url => {
         closePanel();
         void command(() => window.browser.openTab(url));
@@ -266,7 +341,7 @@ function App() {
   </div>
     {personaLoading
       ? <div className="persona-loading" role="status">Görünüm yükleniyor…</div>
-      : personaBlocking && <OnboardingGate firstRun={firstPersonaRun} onClose={() => {
+      : personaBlocking && <OnboardingGate firstRun={firstPersonaRun} contextEpoch={contextEpoch} onClose={() => {
         setRetakingPersona(false);
         if (firstPersonaRun) requestAnimationFrame(() => address.current?.focus());
       }} />}

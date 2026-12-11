@@ -12,19 +12,8 @@
   position: relative;
   background: var(--wallpaper) center / cover no-repeat;
 }
-:root[data-character] .site-area .empty:not([role='alert']) > :is(.empty-symbol, h1, p, button) {
+:root[data-character] .site-area .empty:not([role='alert']) > :is(.empty-symbol, h1, p, button:not(.mascot-trigger)) {
   display: none;
-}
-:root[data-character] .site-area .empty:not([role='alert'])::after {
-  content: '';
-  position: absolute;
-  right: 24px;
-  bottom: 16px;
-  width: 96px;
-  height: 128px;
-  background: var(--mascot) center / contain no-repeat;
-  image-rendering: pixelated;
-  pointer-events: none;
 }
 :root[data-character] .new-tab-search {
   display: flex;

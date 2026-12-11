@@ -1,68 +1,26 @@
-require('dotenv').config();
-const express = require('express');
-const cors = require('cors');
+require('dotenv').config({ quiet: true });
 const { Pool } = require('pg');
+const { createApp } = require('./app');
 
-const app = express();
-app.use(cors());
-app.use(express.json());
+const connection = URL.parse(process.env.DATABASE_URL ?? '');
+if (!connection || !['postgres:', 'postgresql:'].includes(connection.protocol)) {
+  console.error('Sunucu için geçerli bir DATABASE_URL gerekli.');
+  process.exit(1);
+}
 
-const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-  ssl: { rejectUnauthorized: false }
-});
+// The connection string's SSL switches can otherwise override pg's object.
+for (const option of ['sslmode', 'ssl', 'sslrootcert', 'sslcert', 'sslkey', 'uselibpqcompat']) connection.searchParams.delete(option);
+const pool = new Pool({ connectionString: connection.href, ssl: { rejectUnauthorized: true }, enableChannelBinding: true });
+pool.on('error', () => { console.error('PostgreSQL bağlantısı kesildi.'); });
 
-// Test ucu (Tarayıcıdan çalışıp çalışmadığını görmek için)
-app.get('/', (req, res) => {
-  res.send('YMH303 Backend servisi aktif!');
-});
-
-// Kullanıcı ve tema kaydetme/güncelleme
-app.post('/api/users', async (req, res) => {
-  const { username, email, theme_key, profile_data } = req.body;
+async function start() {
   try {
-    const result = await pool.query(
-      `INSERT INTO users (username, email, theme_key, profile_data)
-       VALUES ($1, $2, $3, $4)
-       ON CONFLICT (username) DO UPDATE 
-       SET theme_key = EXCLUDED.theme_key, profile_data = EXCLUDED.profile_data
-       RETURNING *`,
-      [username, email, theme_key, profile_data]
-    );
-    res.json(result.rows[0]);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
+    await pool.query('SELECT 1 FROM browser_sync.accounts LIMIT 0');
+    createApp(pool, { allowSignup: process.env.BROWSER_CORE_ALLOW_SIGNUP === '1' }).listen(Number(process.env.PORT ?? 3000));
+  } catch {
+    console.error('Backend başlatılamadı. PostgreSQL bağlantısını ve browser_sync şemasını kontrol edin.');
+    await pool.end();
+    process.exitCode = 1;
   }
-});
-
-// Kullanıcının geçmişini kaydetme
-app.post('/api/history', async (req, res) => {
-  const { user_id, url, title, is_recommended } = req.body;
-  try {
-    const result = await pool.query(
-      `INSERT INTO history (user_id, url, title, is_recommended)
-       VALUES ($1, $2, $3, $4) RETURNING *`,
-      [user_id, url, title, is_recommended || false]
-    );
-    res.json(result.rows[0]);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
-// Kullanıcının geçmişini çekme
-app.get('/api/history/:userId', async (req, res) => {
-  try {
-    const result = await pool.query(
-      'SELECT * FROM history WHERE user_id = $1 ORDER BY visited_at DESC',
-      [req.params.userId]
-    );
-    res.json(result.rows);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
-app.listen(process.env.PORT || 3000, () => {
-  console.log('Backend servisi 3000 portunda çalışıyor...');
-});
+}
+void start();

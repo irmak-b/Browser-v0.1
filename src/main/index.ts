@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 import { mkdirSync } from 'node:fs';
-import { app, BrowserWindow, protocol, session } from 'electron';
+import { app, BrowserWindow, protocol, safeStorage, session } from 'electron';
 import { DEV_UI_ORIGIN, UI_URL } from '../shared/contracts';
 import { BrowserController, SECURE_PREFERENCES } from './browser/controller';
 import { startFixture } from './browser/fixture';
@@ -9,6 +9,11 @@ import { registerBrowserIpc } from './ipc';
 import { registerUiProtocol } from './ui-protocol';
 import { denyPermissions } from './browser/permission-policy';
 import { instancePaths } from './browser/instance-key';
+import { LocalBookmarkStore } from './browser/bookmarks';
+import { MascotPopup } from './browser/mascot-popup';
+import { SyncAccount } from './browser/account';
+import { CredentialVault } from './browser/vault';
+import { PasswordCapture } from './browser/password-capture';
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
 app.setName('Browser Core');
@@ -20,6 +25,7 @@ app.commandLine.appendSwitch('force-gpu-mem-discardable-limit-mb', '64');
 // disposable profile is selected. A secondary must not create views/sessions.
 let primary = false;
 const paths = instancePaths(app.getPath('temp'), app.getPath('appData'), app.getAppPath(), process.env.BROWSER_CORE_INSTANCE_SCOPE);
+const bookmarks = new LocalBookmarkStore(paths.bookmarks);
 try {
   mkdirSync(paths.lockRoot, { recursive: true });
   app.setPath('userData', paths.lockRoot);
@@ -68,10 +74,19 @@ async function createWindow() {
   });
   window = win;
   win.setMenu(null);
-  const controller = new BrowserController(win, fixture!.url);
+  const mascotPopup = new MascotPopup(win, uiSession, development, join(__dirname, '../preload/index.cjs'));
+  const account = new SyncAccount(process.env.BROWSER_CORE_SYNC_URL, !app.isPackaged || paths.scoped);
+  const canEncrypt = await safeStorage.isAsyncEncryptionAvailable().catch(() => false);
+  const vault = new CredentialVault(paths.vault, {
+    available: () => canEncrypt && (process.platform !== 'linux' || safeStorage.getSelectedStorageBackend() !== 'basic_text'),
+    encrypt: text => safeStorage.encryptStringAsync(text),
+    decrypt: async bytes => (await safeStorage.decryptStringAsync(bytes)).result,
+  });
+  const capture = vault.available ? new PasswordCapture(join(__dirname, 'site-credentials.cjs'), vault, win) : undefined;
+  const controller = new BrowserController(win, fixture!.url, (bounds, available, epoch) => mascotPopup.align(bounds, available, epoch), account, capture);
   // Existing isolated browser smoke tests exercise navigation with the default UI.
   const bypassPersonaSetup = paths.scoped && process.env.BROWSER_CORE_TEST_SKIP_PERSONA === '1';
-  const removeIpc = registerBrowserIpc(win, controller, development, paths.persona, bypassPersonaSetup);
+  const removeIpc = registerBrowserIpc(win, controller, development, bookmarks, paths.persona, bypassPersonaSetup, mascotPopup, account, vault);
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-frame-navigate', (details) => {
     if (!details.isMainFrame || !isTrustedUiUrl(details.url, development)) details.preventDefault();
@@ -89,11 +104,15 @@ async function createWindow() {
   let allowClose = false;
   let closing = false;
   win.on('close', (event) => {
-    if (allowClose) { removeIpc(); controller.dispose(); return; }
+    if (allowClose) { controller.dispose(); return; }
     event.preventDefault();
     if (closing) return;
     closing = true;
-    void controller.closeAllForWindow().then((closed) => {
+    void controller.closeAllForWindow().then(async (closed) => {
+      if (closed) {
+        await removeIpc();
+        await Promise.all([bookmarks.flush(), vault.flush()]);
+      }
       closing = false;
       if (closed && !win.isDestroyed()) { allowClose = true; win.close(); }
     });

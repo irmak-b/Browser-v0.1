@@ -46,5 +46,11 @@
 .persona-preview-mascot { position: absolute; right: 8px; bottom: 3px; width: 30%; height: 78%; object-fit: contain; image-rendering: pixelated; }
 .persona-preview-label { display: flex; align-items: center; gap: 6px; padding: 8px; min-height: 52px; overflow-wrap: anywhere; }
 .persona-preview-label small { display: block; color: #41577e; }
+.persona-starter-bookmarks { margin-top: 14px; padding: 10px 12px; border: 1px solid #cbd6ea; border-radius: 10px; background: white; }
+.persona-starter-bookmarks label { display: flex; align-items: start; gap: 8px; font-weight: 600; }
+.persona-starter-bookmarks input { margin: 3px 0 0; accent-color: #345cbd; }
+.persona-starter-bookmarks details { margin: 6px 0 0 22px; color: #41577e; font-size: 13px; }
+.persona-starter-bookmarks summary { cursor: pointer; }
+.persona-starter-bookmarks ul { margin: 6px 0 0; padding-inline-start: 20px; }
 .persona-dialog p.persona-error { color: #94372e; }
 .persona-loading { position: fixed; inset: 0; display: grid; place-items: center; background: #edf1f8; color: #34496d; }

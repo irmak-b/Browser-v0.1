@@ -1,5 +1,5 @@
 {
-  "version": "V1.0.16.0",
+  "version": "V1.0.23.0",
   "method": "Explicit source allowlist; no Git index, remote, commit or push. Never reads excluded secret/profile/cache/tool files. Limited pattern scan of included text is not a comprehensive secret guarantee. Review flags contain category and file name only, never matching content.",
   "manifestSelf": "This JSON is intended for the repository too, but excludes its own hash to avoid a circular manifest.",
   "files": [
@@ -12,13 +12,55 @@
     {
       "path": "app-version.json",
       "bytes": 77,
-      "sha256": "1cd460729cf843648c7fbea58b621b345263fe203d92c91bded704bca0bf3043",
+      "sha256": "c781b24d7f31f9b8089b48cb49725bde1556aaac8e000e3d15f899c7187e1be7",
+      "reviewFlags": []
+    },
+    {
+      "path": "backend/app.js",
+      "bytes": 8210,
+      "sha256": "6872a638894f81ac946d7e19ff69b115e4c8ba85cf6d70136e1155ad2d8629ac",
+      "reviewFlags": []
+    },
+    {
+      "path": "backend/auth.js",
+      "bytes": 1742,
+      "sha256": "d4e78ec367e82bd55f31cf9f2073e7a37903236062be85e60026027779b6243d",
+      "reviewFlags": []
+    },
+    {
+      "path": "backend/index.js",
+      "bytes": 1194,
+      "sha256": "ef53f71dc094293ed77ff0a63eda620358226d3c9c8baafee1e39b0499e7be9e",
+      "reviewFlags": []
+    },
+    {
+      "path": "backend/package-lock.json",
+      "bytes": 36864,
+      "sha256": "28f0fce0a4000cd8063deeb342fd55934e28c962df8ef02bf0b746d335f863db",
+      "reviewFlags": []
+    },
+    {
+      "path": "backend/package.json",
+      "bytes": 361,
+      "sha256": "13f47d64dcb9b05fb884cef8d9b4e1dca19cbe250f0f9d6e0134b37f7c20bbdd",
+      "reviewFlags": []
+    },
+    {
+      "path": "backend/README.md",
+      "bytes": 1673,
+      "sha256": "3bb2c138ee765e610ab66ef33d654e351b3d9fd90c57370e67cb40307e717c47",
+      "reviewFlags": []
+    },
+    {
+      "path": "backend/schema.sql",
+      "bytes": 1336,
+      "sha256": "c029526ab9eb0ccf5d47e1e3cbb33aa8d3b3d68406709535ab170bbd01cb4d6b",
       "reviewFlags": []
     },
     {
       "path": "docs/browser-plan/ARCH.md",
-      "bytes": 3195,
-      "sha256": "3a48b693a368cfe277c5abbefd32fde1c09fa5bb186553e0d5209d8185453556",
+      "bytes": 3592,
+      "sha256": "3f8e1e0042cab6f44ff3bc974b7fceb4d0d181d3566f8d22ab05ef7b3b22ab4f",
       "reviewFlags": []
     },
     {
@@ -41,26 +83,26 @@
     },
     {
       "path": "docs/browser-plan/SOZLESME.md",
-      "bytes": 3511,
-      "sha256": "ac838c5009278b82be80ba1be14c67aed65723f78055471262df2a64e9685c64",
+      "bytes": 4651,
+      "sha256": "800dae04ebe3e3041582f73fee3326c6535bad018ee21a422520509ec9210069",
       "reviewFlags": []
     },
     {
       "path": "docs/browser-plan/TEST.md",
-      "bytes": 3520,
-      "sha256": "b30105b7479cb9796cfdf60783599e55b0a8e400f29414986a1a4c68fc86b2a3",
+      "bytes": 8536,
+      "sha256": "1d973685ca0dfe2c6c35bc390d2b5c4df589bae75d8ed644615701b239e17164",
       "reviewFlags": []
     },
     {
       "path": "docs/CORE_DURUM_TR.md",
-      "bytes": 2831,
-      "sha256": "7ad30de1b91545fc12fd94744be7feef253088dc0b751c8701c3e9b32787cec0",
+      "bytes": 3213,
+      "sha256": "080980b0dc3ac62fe0d2557e9d424ea99ef7bc171bcdcc998a2ccb5ff6a3eacc",
       "reviewFlags": []
     },
     {
       "path": "docs/GITHUB_DEVIR_TR.md",
-      "bytes": 7013,
-      "sha256": "34d2908d98826ee7065a0b9db39d2eb0aad6add1389980c0ae48c491c5bac7ef",
+      "bytes": 7345,
+      "sha256": "5d12012f5c71acb5f579a0faa240272d28dc6e96f9ffe129b9374da33dc6bbd4",
       "reviewFlags": []
     },
     {
@@ -202,6 +244,12 @@
       "reviewFlags": []
     },
     {
+      "path": "docs/validation/V1.0.17.0.md",
+      "bytes": 1788,
+      "sha256": "953f6f540324106409b588bf09d60f108d2fb13ea36af070f30c8168708ffb3c",
+      "reviewFlags": []
+    },
+    {
       "path": "docs/WINDOWS_CALISTIR_TR.txt",
       "bytes": 1039,
       "sha256": "dc587f4cfbbf766353cbc710758e467b5fa7ca2406ec52ac084fff850c654add",
@@ -209,32 +257,32 @@
     },
     {
       "path": "electron.vite.config.ts",
-      "bytes": 955,
-      "sha256": "7e13c459680bd3a6cc0f07dc8c143aced97da8d1cd6ae8fd237d1a201a1e8096",
+      "bytes": 1143,
+      "sha256": "b037e5eb7982b47271b67ddb2ad55199c9ec851750880f05b228715fafe3f3b6",
       "reviewFlags": []
     },
     {
       "path": "package-lock.json",
       "bytes": 88425,
-      "sha256": "ef707f76d56a8f6e6c2956f74482ebea1b2f6af624de279dab9bdbc02bd02d42",
+      "sha256": "bbb962ca93002f1f91fceaa3ab23b88618520e0d7f461ae327c2aace9db7bc79",
       "reviewFlags": []
     },
     {
       "path": "package.json",
-      "bytes": 1465,
-      "sha256": "48cf62c4fd674b727f048ae2a8877162eb18064ca36b61b9831f5e33d0c252cc",
+      "bytes": 1523,
+      "sha256": "9eba4767286d9d63a04a41fc3e9cf9d1b13a4f0f8fe34bcd09d411a9726d2623",
       "reviewFlags": []
     },
     {
       "path": "playwright.config.ts",
-      "bytes": 464,
-      "sha256": "6e4dba57bb806d1d766912f6e62bec64628af65d0438a4cfac3caac3e29148c8",
+      "bytes": 514,
+      "sha256": "9559776dc5008e49404487e872b4468187df48ea097788d001797c1b562f740c",
       "reviewFlags": []
     },
     {
       "path": "playwright.packaged.config.ts",
-      "bytes": 386,
-      "sha256": "d1b51cd59a04e84df2243f5008cb6df37c516ab4f802da68111b6c9add6f688e",
+      "bytes": 436,
+      "sha256": "57f56a70c5f96d41027be8f941d63baa9103c2cb56855b752dfdc504c9db746c",
       "reviewFlags": []
     },
     {
@@ -245,14 +293,14 @@
     },
     {
       "path": "README.md",
-      "bytes": 11196,
-      "sha256": "2e600b77c8e98e38009fa727159f4b321d5c97ac3c09dbccd195968d87f8fa7d",
+      "bytes": 18633,
+      "sha256": "8c2f226398f8c0511efbcb66f6f49c5aee6727cc9def474b2434f27fcd3eaaf3",
       "reviewFlags": []
     },
     {
       "path": "scripts/build-github-inventory.mjs",
-      "bytes": 5003,
-      "sha256": "93d1fc38b0a4fd9a4869e15b1afb3caf7102a8ebf482210674af20e5e2f954f8",
+      "bytes": 5397,
+      "sha256": "a9c7910baaa31e60eaf4318651e353bc3d5d8045bb0c0a70b37e13e5009b41cd",
       "reviewFlags": []
     },
     {
@@ -467,8 +515,8 @@
     },
     {
       "path": "scripts/package-windows.ps1",
-      "bytes": 5613,
-      "sha256": "e649b76c22630e4f332b7222c80ca2fad3b7f0d0c737b3a9493d18a1cc2bc56e",
+      "bytes": 8292,
+      "sha256": "bccef28f558d17358c456a63f5ab2c3148daa6139c361e71ec8daf107470ef82",
       "reviewFlags": []
     },
     {
@@ -508,6 +556,18 @@
       "reviewFlags": []
     },
     {
+      "path": "scripts/update-windows-build.mjs",
+      "bytes": 559,
+      "sha256": "e1b5b9af469a9478785c2dc765e49b2a61c4e782aa0dcaa88ec58d95b5ae3218",
+      "reviewFlags": []
+    },
+    {
+      "path": "src/main/browser/account.ts",
+      "bytes": 9008,
+      "sha256": "6384260ac11f1e73856deb84a5e414db81cb7b273fa924db7c9332d36b9ec79d",
+      "reviewFlags": []
+    },
+    {
       "path": "src/main/browser/ad-blocker.ts",
       "bytes": 8849,
       "sha256": "8145220246c1cac4189a41adc64cb104df04a60788ae861668fd3367f6f25304",
@@ -526,6 +586,12 @@
       "reviewFlags": []
     },
     {
+      "path": "src/main/browser/bookmarks.ts",
+      "bytes": 7773,
+      "sha256": "a731aae2a2bccca7acf39a2b3d32e4126fde380385ab87a000329afd2f50975e",
+      "reviewFlags": []
+    },
+    {
       "path": "src/main/browser/closed-tabs.ts",
       "bytes": 1167,
       "sha256": "4bb59eede6c2c2e31e102360d34e88da787098e751023742c716baa9809f8836",
@@ -533,8 +599,8 @@
     },
     {
       "path": "src/main/browser/controller.ts",
-      "bytes": 23976,
-      "sha256": "30dca47bf1921bab515d97164e83223e9cb09c3b96ca7da4b8a782b1fedd9f7b",
+      "bytes": 25153,
+      "sha256": "d3eb75ea52b09792be08abc68dffdc913c25544328f0f0dd1b146732e8113e7b",
       "reviewFlags": []
     },
     {
@@ -671,8 +737,8 @@
     },
     {
       "path": "src/main/browser/history.ts",
-      "bytes": 7976,
-      "sha256": "8260b4712e9b7b4ea1e2663131e7e702fe39c4764474a3e99bc6890a1a8ed719",
+      "bytes": 8194,
+      "sha256": "f13773c1d45e75a65eddd296d160fd5e88c60eb2dad1016b858de610853ed659",
       "reviewFlags": []
     },
     {
@@ -689,8 +755,8 @@
     },
     {
       "path": "src/main/browser/instance-key.ts",
-      "bytes": 769,
-      "sha256": "4c7fb5191e20a1024747e4ec5795053c5250ac2d64657a4ad35b10aa9435e55d",
+      "bytes": 961,
+      "sha256": "eb790b4006dae9252c298aa4fdfcb574ff9444c5853b72107a03247aab8705f3",
       "reviewFlags": []
     },
     {
@@ -703,6 +769,18 @@
       "path": "src/main/browser/layout.ts",
       "bytes": 569,
       "sha256": "003b0976b403068898d53f3dba25830154f4ed3c116cdc4e73e1de5710c0ea1b",
+      "reviewFlags": []
+    },
+    {
+      "path": "src/main/browser/mascot-popup.ts",
+      "bytes": 6094,
+      "sha256": "ae7145cef58755c552e86cb4c70a0ba0a78f92ad3142f7e785c23d7a5b046939",
+      "reviewFlags": []
+    },
+    {
+      "path": "src/main/browser/mascot.ts",
+      "bytes": 3982,
+      "sha256": "8faf36bc1c5592387976add91d75a4f41a9a48ef3df220b8f3b151a1b0707266",
       "reviewFlags": []
     },
     {
@@ -730,9 +808,21 @@
       "reviewFlags": []
     },
     {
+      "path": "src/main/browser/password-capture.ts",
+      "bytes": 4489,
+      "sha256": "b00440a985bc45e91418410c04da5a06117b2aab3956a48159d310fa19210a19",
+      "reviewFlags": []
+    },
+    {
       "path": "src/main/browser/permission-policy.ts",
       "bytes": 2371,
       "sha256": "27684d70c263e17f7ca19d94bdeb982e1230ec87629652bbcd57024d1d2d9a33",
+      "reviewFlags": []
+    },
+    {
+      "path": "src/main/browser/persona.ts",
+      "bytes": 1147,
+      "sha256": "7a6bd565f9d5fa9d7b1cf3ab151c82094a5f5537ab32b582076cd53b848b5232",
       "reviewFlags": []
     },
     {
@@ -791,20 +881,26 @@
     },
     {
       "path": "src/main/browser/tab-manager.ts",
-      "bytes": 50442,
-      "sha256": "d45535a307e58812f3e12b946fdd4272d64ea6e0834377db05f972b05aa10c61",
+      "bytes": 50791,
+      "sha256": "946c2ae3ef24730d1a253a634e248a79be78e1761ca1f0a5ef7e9588765ae1e8",
+      "reviewFlags": []
+    },
+    {
+      "path": "src/main/browser/vault.ts",
+      "bytes": 5098,
+      "sha256": "e3667a130f88b7ea45ce4869d0a0a26d526ff316a7f07a4c46ea680a500a0e63",
       "reviewFlags": []
     },
     {
       "path": "src/main/index.ts",
-      "bytes": 5585,
-      "sha256": "065c60a98a11aedd2dc129b0ded74698247316c60ae7b3d13bf1fe3159e81f5e",
+      "bytes": 7098,
+      "sha256": "e8a1c259f10288cecc00e87753b79050c27bfb2ba8ce87aea74b9f7eef1aa4b1",
       "reviewFlags": []
     },
     {
       "path": "src/main/ipc.ts",
-      "bytes": 8861,
-      "sha256": "c713429c7d77163e3067e98039d950d6cd223a22c2c032148724e3117d946e25",
+      "bytes": 21964,
+      "sha256": "c64f6706131b44d14de7e76c973ea7b37d7750dd2b66e81440e58f8cc4e90f3d",
       "reviewFlags": []
     },
     {
@@ -815,14 +911,32 @@
     },
     {
       "path": "src/preload/index.ts",
-      "bytes": 4261,
-      "sha256": "a9f7dbb271328715d853b13174cb753eeb9ef4dcd6375717bb08c85a359e9fd1",
+      "bytes": 7821,
+      "sha256": "83bad49bd12910ccf55aac88755c58522a6a411a8878a3317ec84d808164aefd",
+      "reviewFlags": []
+    },
+    {
+      "path": "src/preload/site-credentials.cjs",
+      "bytes": 1736,
+      "sha256": "eeaf0c915d2539df6ebcde58bff75c28191fe4d39646f91b4a6f7695242a6a6e",
+      "reviewFlags": []
+    },
+    {
+      "path": "src/renderer/dev/AccountPanel.tsx",
+      "bytes": 4762,
+      "sha256": "f1c75e1c8111e1bef35cda3b480bc4bd56435fbeb61353595f9ad9de3e34bc36",
+      "reviewFlags": []
+    },
+    {
+      "path": "src/renderer/dev/BookmarksPanel.tsx",
+      "bytes": 6184,
+      "sha256": "5d7c235c5dbe1e3c05c5614bb7d637c6e1183c95e5a0b23e5ff622c3802f142d",
       "reviewFlags": []
     },
     {
       "path": "src/renderer/dev/BrowserToolsPanel.tsx",
-      "bytes": 3920,
-      "sha256": "7374637a434b011208e543297326b96f3b6824efeaa690968ea9db042cf35b08",
+      "bytes": 5520,
+      "sha256": "86f18de872795ef94240af1ffe097fce6fdfb6b186422819b989f454846e5fcd",
       "reviewFlags": []
     },
     {
@@ -833,8 +947,8 @@
     },
     {
       "path": "src/renderer/dev/DatabasePanel.tsx",
-      "bytes": 3278,
-      "sha256": "1af48b470ec6336727c653f29e6c7d6f43d4f12ae64e226034619b6de62833b9",
+      "bytes": 3275,
+      "sha256": "1cc312516a6c33b86b4a81efeacfa1193b96137e9fbef78ef00db4efcba0eab3",
       "reviewFlags": []
     },
     {
@@ -845,20 +959,56 @@
     },
     {
       "path": "src/renderer/dev/main.tsx",
-      "bytes": 26128,
-      "sha256": "ba0edb74290671f0687582ad73b97fab189b3a117766086d018ff4218d3cc616",
+      "bytes": 29710,
+      "sha256": "74848e43e60670366c3a2de956c4a8f5d9734c77a1f9a72072bd95faf269e1d9",
+      "reviewFlags": []
+    },
+    {
+      "path": "src/renderer/dev/mascot-chat.css",
+      "bytes": 6137,
+      "sha256": "220e69534ebf9428566601de7838b376f134a594c5d40983904acaa9ec1ae106",
+      "reviewFlags": []
+    },
+    {
+      "path": "src/renderer/dev/mascot-entry.tsx",
+      "bytes": 1592,
+      "sha256": "54613a654fb206c4370ceb8490266cebc994a60638682b8f8cd807f225e4847b",
+      "reviewFlags": []
+    },
+    {
+      "path": "src/renderer/dev/MascotChat.tsx",
+      "bytes": 6338,
+      "sha256": "826d2a3f643ab559dae30c1a2a6e278375d8742e20907f891c76c004a0ad9e4f",
+      "reviewFlags": []
+    },
+    {
+      "path": "src/renderer/dev/MascotLauncher.tsx",
+      "bytes": 3029,
+      "sha256": "0e712e6964164080a6215a4a8dd1434ec0c28aaaba4960b79f0326206aa7228a",
       "reviewFlags": []
     },
     {
       "path": "src/renderer/dev/style.css",
-      "bytes": 10792,
-      "sha256": "ad6eaba298148b92c052939992d221e06a11f50a7dea446d2c508cdd6c3a818e",
+      "bytes": 11373,
+      "sha256": "e4d1341ac42965e28e82bdd4b01fc6062c66bff81cf8ef3376f98276a57c53f6",
+      "reviewFlags": []
+    },
+    {
+      "path": "src/renderer/dev/VaultPanel.tsx",
+      "bytes": 2404,
+      "sha256": "a97e682696202805070c66841391996020f70fea312ba903022140223375ccd3",
       "reviewFlags": []
     },
     {
       "path": "src/renderer/index.html",
       "bytes": 576,
       "sha256": "7326046109b251a7f538d2a89c45c0d29aa1615f29a860b4094f5b2cef2ab000",
+      "reviewFlags": []
+    },
+    {
+      "path": "src/renderer/mascot.html",
+      "bytes": 612,
+      "sha256": "53c2c7fac75f61f2a9846f2717d9ce634df4504382b7e71fb4bb7b9f3d7994d7",
       "reviewFlags": []
     },
     {
@@ -869,32 +1019,32 @@
     },
     {
       "path": "src/renderer/onboarding/CharacterForm.tsx",
-      "bytes": 0,
-      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 5602,
+      "sha256": "a0bc402ba766f1b493b06a89f4252b76c600f2fd42f7737d53d06016fa24a90c",
+      "reviewFlags": []
+    },
+    {
+      "path": "src/renderer/onboarding/onboarding.css",
+      "bytes": 3050,
+      "sha256": "1d165b924312b18b785d5ffe527741b7fe3d54f9c87c825be623967f3f983ad5",
       "reviewFlags": []
     },
     {
       "path": "src/renderer/onboarding/OnboardingGate.tsx",
-      "bytes": 0,
-      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "reviewFlags": []
-    },
-    {
-      "path": "src/renderer/onboarding/profileStore.ts",
-      "bytes": 692,
-      "sha256": "93bda21bf37ec01142c66124eb9cd5cdb04193668605f7e5ea29445f6d1f503b",
+      "bytes": 1310,
+      "sha256": "761d1711a07eb6e30fd10e4c8a2eb4b4ff2cf38c9e031e58691a6e0f9bfdeb8e",
       "reviewFlags": []
     },
     {
       "path": "src/renderer/onboarding/scoring.ts",
-      "bytes": 0,
-      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 4879,
+      "sha256": "79cd5734cfd7086286edc28faa04b03a58359f3ab322fe67b5c41507c2e5f89b",
       "reviewFlags": []
     },
     {
       "path": "src/renderer/theme/assets/creational_bg.png",
-      "bytes": 329074,
-      "sha256": "ed57b7ca77e434bdd49ff206f7e01c14147d43d6934ab44a0568ec1b26679d3c",
+      "bytes": 351710,
+      "sha256": "3f3a6b45198d09020709ae7bdc82f03dc8d1fbb2752e0c2f8e74b4aa8750c12f",
       "reviewFlags": []
     },
     {
@@ -917,8 +1067,8 @@
     },
     {
       "path": "src/renderer/theme/assets/cyber_bg.png",
-      "bytes": 290399,
-      "sha256": "c8a5fd6d32d20c271535d53f58e1a939d0125debc8e847ea13073cf331e5abb2",
+      "bytes": 310582,
+      "sha256": "4c9d47752fecb0a7420fffd121eee1eb8fe39faafa08e2b0492059314630ce41",
       "reviewFlags": []
     },
     {
@@ -941,8 +1091,8 @@
     },
     {
       "path": "src/renderer/theme/assets/developer_bg.png",
-      "bytes": 172915,
-      "sha256": "c1a5eec5c083317167c5556ead277694a4ad26882363e35acf6ae9a8701a9108",
+      "bytes": 181850,
+      "sha256": "c14632279f5ec5a69fb460134e2e966101826d57e5bd6cdeb81ae0419d7d6f6d",
       "reviewFlags": []
     },
     {
@@ -965,32 +1115,56 @@
     },
     {
       "path": "src/renderer/theme/ThemeProvider.tsx",
-      "bytes": 1589,
-      "sha256": "61c76256b746e143366e244b670d3393bcecb3b5186b90fe58ca281418fc6e17",
+      "bytes": 3258,
+      "sha256": "585acd28ac6e97b15bbc725dd45db32fafa10feb97be967b1fde6d486dbe679d",
       "reviewFlags": []
     },
     {
       "path": "src/renderer/theme/themes.ts",
-      "bytes": 819,
-      "sha256": "e84cd1479f7c72161d0f235068d3c0df4325551a74f1989a34bac684c33cf337",
+      "bytes": 821,
+      "sha256": "f49262dc3a10bbfa6d28f79412b3f5ae5c967296002d3965c0229a2ced73a49f",
       "reviewFlags": []
     },
     {
       "path": "src/renderer/theme/tokens.css",
-      "bytes": 1168,
-      "sha256": "ab36bb7b456112818f405eae5360d09dea7b059b393fe90d05397ad4e715c84a",
+      "bytes": 1558,
+      "sha256": "c13a4a4ecb3c2865d1c9ef69fcc11ae321f7763f2954fc6dbd117cfc96b75631",
       "reviewFlags": []
     },
     {
       "path": "src/shared/character.ts",
-      "bytes": 236,
-      "sha256": "c81fc906bc6a62e0268c893893458b3fca13530f24afbf2d650b4866ef9cea4a",
+      "bytes": 379,
+      "sha256": "d2eddd16cdbf906fd61a4c18ce5f33bd7a7dcb8b96f9f7c12d4ed8501603e0d8",
       "reviewFlags": []
     },
     {
       "path": "src/shared/contracts.ts",
-      "bytes": 10173,
-      "sha256": "e5cfbd0068cd6922348c1f5bec508c0cd2945383c3f8a88f5b1e9e14403d9331",
+      "bytes": 13538,
+      "sha256": "339bcae0712a0109499276cdef360ec8585c96aff5e804d8b1f075a223ea0eeb",
+      "reviewFlags": []
+    },
+    {
+      "path": "src/shared/mascot-sources.ts",
+      "bytes": 1257,
+      "sha256": "5da17612018713677fba835a7355d57ed05aa7cadd536c794b5bc849364b6a8a",
+      "reviewFlags": []
+    },
+    {
+      "path": "src/shared/mascot-web-search.ts",
+      "bytes": 5322,
+      "sha256": "704dfcd183426cefb690be5e83bc5f24db6c91cbf1c67bf4a394ede4f74a1099",
+      "reviewFlags": []
+    },
+    {
+      "path": "src/shared/mascot.ts",
+      "bytes": 4802,
+      "sha256": "ecdcb18cb3d880b76ff8462baab9e9f886da929ab4dd1df3a75a934e98ccf884",
+      "reviewFlags": []
+    },
+    {
+      "path": "src/shared/starter-bookmarks.ts",
+      "bytes": 2360,
+      "sha256": "498f16fdac7ea5a41a05138f5e765f4e661a45849376a59804ae84a4e7517996",
       "reviewFlags": []
     },
     {
@@ -1036,9 +1210,15 @@
       "reviewFlags": []
     },
     {
+      "path": "tests/electron/bookmarks.spec.ts",
+      "bytes": 5573,
+      "sha256": "482dcef2cfbf807784d042361c711392278088b07ef1e87b711cc9eb22d214d2",
+      "reviewFlags": []
+    },
+    {
       "path": "tests/electron/browser-tools.spec.ts",
-      "bytes": 5097,
-      "sha256": "9f67398a2bf393f4fb42405a475f8aae6c4c88de93bedf1baaaed037eab95164",
+      "bytes": 5175,
+      "sha256": "fd82ea4f316b28ceadddb1c505d67b9630e16714c4da4b922081acc01981da89",
       "reviewFlags": []
     },
     {
@@ -1084,6 +1264,12 @@
       "reviewFlags": []
     },
     {
+      "path": "tests/electron/mascot.spec.ts",
+      "bytes": 11135,
+      "sha256": "7247ecc6b5c326cb2eb1e03dcda3f10b7b8e9a2cb9283c504c32dd0ec2586035",
+      "reviewFlags": []
+    },
+    {
       "path": "tests/electron/navigation-cancel.spec.ts",
       "bytes": 9341,
       "sha256": "98fc572b87a12478b09accd33cfc227b18a15c6ac8e1c0bbd0b09c5fa9dae5ae",
@@ -1111,6 +1297,12 @@
       "path": "tests/electron/performance.spec.ts",
       "bytes": 20055,
       "sha256": "107e241f2402aca26fec5805095ea19b099c5840f6f2f3fcd6a13fda3882cccf",
+      "reviewFlags": []
+    },
+    {
+      "path": "tests/electron/persona.spec.ts",
+      "bytes": 10475,
+      "sha256": "c114c456018c0e14c3f7346ce4acd986610e3ce4183b642e8a9b2ea0bea92641",
       "reviewFlags": []
     },
     {
@@ -1159,6 +1351,12 @@
       "path": "tests/electron/tab-audio.spec.ts",
       "bytes": 14988,
       "sha256": "4f95ee176a526175060886cc9640f36f707bbba5ce5f138147859f45f7a14c9f",
+      "reviewFlags": []
+    },
+    {
+      "path": "tests/electron/vault.spec.ts",
+      "bytes": 4260,
+      "sha256": "f470ac48d30e377ebaeca3c106f3f23888118528b0d3527861f64c7dd22e7fcd",
       "reviewFlags": []
     },
     {
@@ -1234,6 +1432,12 @@
       "reviewFlags": []
     },
     {
+      "path": "tests/unit/account-sync.test.ts",
+      "bytes": 3095,
+      "sha256": "15366bdbcc7a2c954b482165914b122aa5f2ebb0edfa384663bbda7772010563",
+      "reviewFlags": []
+    },
+    {
       "path": "tests/unit/ad-blocker.test.ts",
       "bytes": 4956,
       "sha256": "fda4e652b61d81e58773db5f8650676c8ca681509ae51db6c6814f727bf4b9b1",
@@ -1243,6 +1447,12 @@
       "path": "tests/unit/address.test.ts",
       "bytes": 1632,
       "sha256": "3cc2c8b88dda6a1b3aabc42f59cadb8506d6bb98db1ba5da9bd61db26205baea",
+      "reviewFlags": []
+    },
+    {
+      "path": "tests/unit/bookmarks.test.ts",
+      "bytes": 5519,
+      "sha256": "55b1ea84bd5b9ab709c26fc714f2753c2a19a405ba47d356baa72751d199b409",
       "reviewFlags": []
     },
     {
@@ -1277,14 +1487,20 @@
     },
     {
       "path": "tests/unit/instance-key.test.ts",
-      "bytes": 1569,
-      "sha256": "423d99c843ab852ff9ee285e7bb5a7589fd8afeb17b294f4fe4ba40e98a07971",
+      "bytes": 1634,
+      "sha256": "abcc325aa9cae82e5beaaa6306c0acb471afa3d5ca14414bed91b2f4f813aae7",
       "reviewFlags": []
     },
     {
       "path": "tests/unit/json-edit-fast-path.test.ts",
       "bytes": 5004,
       "sha256": "52dc69a9345d87d3e5830c6db2b7082452e6a5b115144d742d27147f5708f160",
+      "reviewFlags": []
+    },
+    {
+      "path": "tests/unit/mascot-worker.test.ts",
+      "bytes": 12397,
+      "sha256": "6846c32cdd8cc4e3d59afc6f28de326884b580a62d6c3d63afde380aed1f5c32",
       "reviewFlags": []
     },
     {
@@ -1313,8 +1529,8 @@
     },
     {
       "path": "tests/unit/preload.test.ts",
-      "bytes": 3059,
-      "sha256": "bb084b3503d3d9b3a38989ccadc7a74a7d494690be64471de222280849a7b467",
+      "bytes": 3102,
+      "sha256": "70d87db54a4ff170c4a042754388e6e953cca8b8321fbf6c2c44b27c70e572b0",
       "reviewFlags": []
     },
     {
@@ -1360,14 +1576,56 @@
       "reviewFlags": []
     },
     {
+      "path": "tests/unit/vault.test.ts",
+      "bytes": 2172,
+      "sha256": "623a649627b426595828d27fa04c1e0de8088deb723d6d1d1b16105bc9c1155f",
+      "reviewFlags": []
+    },
+    {
       "path": "tsconfig.json",
       "bytes": 567,
       "sha256": "8fa51323721e5b31cbdf8cf5a9c79c5a1d094df45d547145e37a6593776bba2d",
       "reviewFlags": []
+    },
+    {
+      "path": "workers/mascot/index.ts",
+      "bytes": 7501,
+      "sha256": "3c075f3f2b51b964653ad7f2c6e320f3380ce96e1d42d3382824b8c8920c5790",
+      "reviewFlags": []
+    },
+    {
+      "path": "workers/mascot/prompt.ts",
+      "bytes": 6783,
+      "sha256": "06f8d339a784a95f905fe0400dcdd45137ef78a369b69af617ea82e8f66e80a2",
+      "reviewFlags": []
+    },
+    {
+      "path": "workers/mascot/README_TR.md",
+      "bytes": 4044,
+      "sha256": "58749854c05b5996db71c39da645ec34dbd86e1d3119cf8fdae5ee25263d507f",
+      "reviewFlags": []
+    },
+    {
+      "path": "workers/mascot/search.ts",
+      "bytes": 1876,
+      "sha256": "e00d33db12235b6494a10f4bec2318b9ca38978ba4c16e71a8f164ef7f441d57",
+      "reviewFlags": []
+    },
+    {
+      "path": "workers/mascot/stream.ts",
+      "bytes": 2190,
+      "sha256": "567b4b9b29a79819519e293dc2f9c481b63cf57684c0eda3c7133d6ddb4beb91",
+      "reviewFlags": []
+    },
+    {
+      "path": "workers/mascot/wrangler.toml",
+      "bytes": 292,
+      "sha256": "ce86b139644c3f445d67260998887e5565aba1d23c36f1b1bfd12ebbd1be75e0",
+      "reviewFlags": []
     }
   ],
-  "fileCount": 227,
-  "totalBytes": 11329466,
+  "fileCount": 270,
+  "totalBytes": 11660284,
   "reviewFlaggedFiles": 0,
   "excluded": [
     "node_modules/",
