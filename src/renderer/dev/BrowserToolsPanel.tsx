@@ -1,6 +1,9 @@
 import { useLayoutEffect, useRef } from 'react';
 import type { BrowserSnapshot, CommandResult, TabSnapshot } from '../../shared/contracts';
 import { DatabasePanel, DemoPassword } from './DatabasePanel';
+import { CHARACTER_TYPES, isPersonaPreference } from '../../shared/character';
+import { THEMES } from '../theme/themes';
+import { useCharacter } from '../theme/ThemeProvider';
 
 const sections = [
   ['settings', 'Ayarlar'],
@@ -20,11 +23,13 @@ interface Props {
   tab: TabSnapshot | undefined;
   selectPage(page: BrowserToolsPage): void;
   close(): void;
-  openHistory(url: string): void;
+  openPage(url: string): void;
+  onRetakePersona(): void;
   command(action: () => Promise<CommandResult<unknown>>): Promise<void>;
 }
 
-export function BrowserToolsPanel({ page, state, tab, selectPage, close, openHistory, command }: Props) {
+export function BrowserToolsPanel({ page, state, tab, selectPage, close, openPage, onRetakePersona, command }: Props) {
+  const { preference, choose, saving, saveError } = useCharacter();
   const panel = useRef<HTMLElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const pageTitle = page === 'menu' ? 'Tarayıcı menüsü' : sections.find(([id]) => id === page)?.[1];
@@ -50,6 +55,18 @@ export function BrowserToolsPanel({ page, state, tab, selectPage, close, openHis
       {sections.map(([id, label]) => <button type="button" key={id} onClick={() => selectPage(id)}>{label}<span aria-hidden="true">›</span></button>)}
     </nav>}
     {page === 'settings' && <>
+      <h3>Görünüm</h3>
+      <div className="tools-settings">
+        <label>Persona <select value={preference ?? 'default'} disabled={saving} onChange={event => {
+          const next = event.target.value;
+          if (isPersonaPreference(next)) void choose(next);
+        }}>
+          <option value="default">Varsayılan</option>
+          {CHARACTER_TYPES.map(character => <option key={character} value={character}>{THEMES[character].label}</option>)}
+        </select></label>
+        <button type="button" disabled={saving} onClick={onRetakePersona}>Anketi tekrar çöz</button>
+        {saveError && <p role="alert">{saveError}</p>}
+      </div>
       <h3>Etkin site ve sekme</h3>
       {tab?.url ? <div className="tools-settings">
         {state?.adBlocking && <label><input type="checkbox" checked={state.adBlocking.enabled}
@@ -64,7 +81,7 @@ export function BrowserToolsPanel({ page, state, tab, selectPage, close, openHis
       <p>Bu oturumdaki ziyaretler. Uygulama kapanınca silinir.</p>
       {state?.history.entries.length ? <ol className="tools-list">
         {state.history.entries.map(entry => <li key={entry.eventId}>
-          <button type="button" onClick={() => openHistory(entry.url)}>
+          <button type="button" onClick={() => openPage(entry.url)}>
             <strong>{entry.title}</strong><span>{entry.url}</span>
           </button>
         </li>)}

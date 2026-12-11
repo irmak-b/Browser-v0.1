@@ -13,6 +13,7 @@
     "dev": "electron-vite dev",
     "prebuild": "node scripts/compile-ad-filters.mjs",
     "build": "electron-vite build",
+    "postbuild": "node scripts/update-windows-build.mjs",
     "setup:electron": "install-electron",
     "start": "node scripts/start.mjs",
     "typecheck": "tsc --noEmit",

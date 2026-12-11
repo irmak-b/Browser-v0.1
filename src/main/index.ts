@@ -8,9 +8,9 @@ import { isTrustedUiUrl } from './browser/policy';
 import { registerBrowserIpc } from './ipc';
 import { registerUiProtocol } from './ui-protocol';
 import { denyPermissions } from './browser/permission-policy';
-import { instanceDirectory } from './browser/instance-key';
 import version from '../../app-version.json';
 import { registerVaultIpc } from './security/vault-ipc';
+import { instancePaths } from './browser/instance-key';
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
 app.setName('Browser Core');
@@ -21,10 +21,10 @@ app.commandLine.appendSwitch('force-gpu-mem-discardable-limit-mb', '64');
 // Acquire the native lock in a stable, app-owned namespace before the PID-only
 // disposable profile is selected. A secondary must not create views/sessions.
 let primary = false;
+const paths = instancePaths(app.getPath('temp'), app.getPath('appData'), app.getAppPath(), process.env.BROWSER_CORE_INSTANCE_SCOPE);
 try {
-  const lockRoot = instanceDirectory(app.getPath('temp'), app.getAppPath(), version.display, process.env.BROWSER_CORE_INSTANCE_SCOPE);
-  mkdirSync(lockRoot, { recursive: true });
-  app.setPath('userData', lockRoot);
+  mkdirSync(paths.lockRoot, { recursive: true });
+  app.setPath('userData', paths.lockRoot);
   primary = app.requestSingleInstanceLock();
   if (primary) {
     const runtimeRoot = join(app.getPath('temp'), `BrowserCore-${process.pid}`);
@@ -71,9 +71,12 @@ async function createWindow() {
   window = win;
   win.setMenu(null);
   const controller = new BrowserController(win, fixture!.url);
-  const removeIpc = registerBrowserIpc(win, controller, development);
-  const removeVaultIpc = registerVaultIpc(win, development);
+  
+  // Existing isolated browser smoke tests exercise navigation with the default UI.
+  const bypassPersonaSetup = paths.scoped && process.env.BROWSER_CORE_TEST_SKIP_PERSONA === '1';
+  const removeIpc = registerBrowserIpc(win, controller, development, paths.persona, bypassPersonaSetup);
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  const removeVaultIpc = registerVaultIpc(win, development);
   win.webContents.on('will-frame-navigate', (details) => {
     if (!details.isMainFrame || !isTrustedUiUrl(details.url, development)) details.preventDefault();
   });

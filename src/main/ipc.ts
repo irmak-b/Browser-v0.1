@@ -3,9 +3,12 @@ import { ipcMain, type BrowserWindow, type IpcMainInvokeEvent } from 'electron';
 import { BrowserFault, CHANNEL, exactObject, parseInput, parseViewport, parseFindRequest, type CommandResult } from '../shared/contracts';
 import { BrowserController } from './browser/controller';
 import { isTrustedCaller } from './browser/policy';
+import { isPersonaPreference } from '../shared/character';
+import { readPersona, writePersona } from './browser/persona';
 
-export function registerBrowserIpc(window: BrowserWindow, controller: BrowserController, development: boolean) {
-  const handles = [CHANNEL.getState, CHANNEL.openTab, CHANNEL.navigate, CHANNEL.viewport,
+export function registerBrowserIpc(window: BrowserWindow, controller: BrowserController, development: boolean,
+  personaFile: string, bypassPersonaSetup: boolean) {
+  const handles = [CHANNEL.getState, CHANNEL.getPersona, CHANNEL.savePersona, CHANNEL.openTab, CHANNEL.navigate, CHANNEL.viewport,
     CHANNEL.activateTab, CHANNEL.closeTab, CHANNEL.goBack, CHANNEL.goForward, CHANNEL.reload, CHANNEL.stop,
     CHANNEL.switchIdentity, CHANNEL.theme, CHANNEL.approveDownload, CHANNEL.cancelDownload, CHANNEL.historyMode, CHANNEL.retryHistory, CHANNEL.keepAwake,CHANNEL.adBlocking,CHANNEL.resources,CHANNEL.exitFullscreen,CHANNEL.resetSitePermissions,
     CHANNEL.openFind, CHANNEL.findInPage, CHANNEL.closeFind, CHANNEL.zoom, CHANNEL.forceCloseUnresponsive, CHANNEL.restoreClosedTab, CHANNEL.tabMuted, CHANNEL.resolvePopup, CHANNEL.resetPopupPermission];
@@ -38,6 +41,15 @@ export function registerBrowserIpc(window: BrowserWindow, controller: BrowserCon
   handle(CHANNEL.getState, (value) => {
     if (value !== undefined) throw new BrowserFault('INVALID_INPUT', 'Bu komut girdi almaz.');
     return controller.snapshot();
+  });
+  handle(CHANNEL.getPersona, async value => {
+    if (value !== undefined) throw new BrowserFault('INVALID_INPUT', 'Bu komut girdi almaz.');
+    return await readPersona(personaFile) ?? (bypassPersonaSetup ? 'default' : null);
+  });
+  handle(CHANNEL.savePersona, value => {
+    const { preference } = exactObject(value, ['preference']);
+    if (!isPersonaPreference(preference)) throw new BrowserFault('INVALID_INPUT', 'Görünüm tercihi geçersiz.');
+    return writePersona(personaFile, preference);
   });
   handle(CHANNEL.resolvePopup, value => {
     const args = exactObject(value, ['tabId', 'requestId', 'action']);

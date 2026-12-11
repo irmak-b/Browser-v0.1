@@ -1,7 +1,10 @@
 import { contextBridge, ipcRenderer } from 'electron';
+import type { PersonaPreference } from '../shared/character';
 import { CHANNEL, type BrowserApi, type BrowserSnapshot, type DevelopmentHistoryMode, type DevelopmentIdentity, type DevelopmentTheme, type DownloadEvent, type ViewportRequest } from '../shared/contracts';
 
 const api: BrowserApi = Object.freeze({
+  getPersona: () => ipcRenderer.invoke(CHANNEL.getPersona),
+  savePersona: (preference: PersonaPreference) => ipcRenderer.invoke(CHANNEL.savePersona, { preference }),
   resolvePopup: (tabId: string, requestId: string, action: 'open-once' | 'allow-site' | 'dismiss') => ipcRenderer.invoke(CHANNEL.resolvePopup, { tabId, requestId, action }),
   resetPopupPermission: (tabId: string) => ipcRenderer.invoke(CHANNEL.resetPopupPermission, { tabId }),
   setTabMuted: (tabId: string, muted: boolean) => ipcRenderer.invoke(CHANNEL.tabMuted, { tabId, muted }),

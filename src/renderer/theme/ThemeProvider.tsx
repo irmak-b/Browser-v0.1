@@ -1,34 +1,83 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
-import type { CharacterProfile, CharacterType } from '../../shared/character';
-import { loadProfile, saveProfile } from '../onboarding/profileStore';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import type { PersonaPreference } from '../../shared/character';
 import { THEMES } from './themes';
 
-interface CharacterContext { profile: CharacterProfile | null; choose(character: CharacterType): void }
+interface CharacterContext {
+  preference: PersonaPreference | null;
+  loading: boolean;
+  loadFailed: boolean;
+  saving: boolean;
+  saveError: string;
+  retry(): void;
+  choose(preference: PersonaPreference): Promise<boolean>;
+  useDefaultForSession(): void;
+}
 const Context = createContext<CharacterContext | null>(null);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [profile, setProfile] = useState<CharacterProfile | null>(loadProfile);
+  const [preference, setPreference] = useState<PersonaPreference | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    void window.browser.getPersona().then(result => {
+      if (!active) return;
+      if (result.ok) setPreference(result.data);
+      else setLoadFailed(true);
+    }).catch(() => { if (active) setLoadFailed(true); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [attempt]);
 
   useEffect(() => {
     const root = document.documentElement;
-    if (!profile) {
+    if (!preference || preference === 'default') {
       delete root.dataset.character;
       root.style.removeProperty('--wallpaper');
       root.style.removeProperty('--mascot');
       return;
     }
-    root.dataset.character = profile.character;
-    root.style.setProperty('--wallpaper', `url("${THEMES[profile.character].background}")`);
-    root.style.setProperty('--mascot', `url("${THEMES[profile.character].mascot}")`);
-  }, [profile]);
+    const theme = THEMES[preference];
+    root.dataset.character = preference;
+    root.style.setProperty('--wallpaper', `url("${theme.background}")`);
+    root.style.setProperty('--mascot', `url("${theme.mascot}")`);
+  }, [preference]);
 
-  const choose = useCallback((character: CharacterType) => {
-    const next = { character, createdAtUtc: new Date().toISOString() };
-    saveProfile(next);
-    setProfile(next);
-  }, []);
+  async function choose(next: PersonaPreference) {
+    setSaving(true);
+    setSaveError('');
+    try {
+      const result = await window.browser.savePersona(next);
+      if (!result.ok) throw new Error(result.message);
+      setPreference(result.data);
+      return true;
+    } catch {
+      setSaveError('Görünüm kaydedilemedi. Tekrar deneyebilirsin.');
+      return false;
+    } finally {
+      setSaving(false);
+    }
+  }
 
-  return <Context.Provider value={{ profile, choose }}>{children}</Context.Provider>;
+  function retry() {
+    setLoading(true);
+    setLoadFailed(false);
+    setAttempt(value => value + 1);
+  }
+
+  function useDefaultForSession() {
+    setLoadFailed(false);
+    setSaveError('');
+    setPreference('default');
+  }
+
+  return <Context.Provider value={{ preference, loading, loadFailed, saving, saveError, retry, choose, useDefaultForSession }}>
+    {children}
+  </Context.Provider>;
 }
 
 export function useCharacter(): CharacterContext {

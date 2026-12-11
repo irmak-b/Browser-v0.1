@@ -2,11 +2,16 @@ import { StrictMode, useEffect, useRef, useState, type CSSProperties, type FormE
 import { createRoot } from 'react-dom/client';
 import { LAYOUT, newerSnapshot, type BrowserSnapshot, type CommandResult, type ResourceSnapshot } from '../../shared/contracts';
 import './style.css';
-import { ThemeProvider } from '../theme/ThemeProvider';
+import { ThemeProvider, useCharacter } from '../theme/ThemeProvider';
 import '../theme/tokens.css';
+import { OnboardingGate } from '../onboarding/OnboardingGate';
 import { BrowserToolsPanel, type BrowserToolsPage } from './BrowserToolsPanel';
 
 function App() {
+  const { preference, loading: personaLoading } = useCharacter();
+  const [retakingPersona, setRetakingPersona] = useState(false);
+  const firstPersonaRun = preference === null;
+  const personaBlocking = personaLoading || firstPersonaRun || retakingPersona;
   const [state, setState] = useState<BrowserSnapshot | null>(null);
   const [input, setInput] = useState('');
   const [error, setError] = useState('');
@@ -76,7 +81,7 @@ function App() {
     const update = () => {
       const rect = element.getBoundingClientRect();
       void window.browser.setViewport({
-        visible: !infoOpen, x: Math.round(rect.x), y: Math.round(rect.y),
+        visible: !infoOpen && !personaBlocking, x: Math.round(rect.x), y: Math.round(rect.y),
         width: Math.round(rect.width), height: Math.round(rect.height),
         revision: ++viewportRevision.current,
       }).then((result) => {
@@ -87,7 +92,7 @@ function App() {
     observer.observe(element);
     update();
     return () => { cancelled = true; observer.disconnect(); };
-  }, [infoOpen, !!panel, contextEpoch, !!state?.fullscreen]);
+  }, [infoOpen, personaBlocking, !!panel, contextEpoch, !!state?.fullscreen]);
 
   async function command(action: () => Promise<CommandResult<unknown>>, expectedTabId?: string) {
     setError('');
@@ -126,7 +131,7 @@ function App() {
   const downloadLabels = { 'awaiting-approval': 'Boyut onayı bekliyor', 'choosing-target': 'Hedef seçiliyor', downloading: 'İndiriliyor', completed: 'Tamamlandı', cancelled: 'İptal edildi', failed: 'Tamamlanamadı' };
   const historyLabels = { 'memory-only': 'Yalnız bellekte · uygulama kapanınca silinir', pending: 'Bekleyen geliştirme kaydı var', offline: 'Çevrimdışı · kayıt bekliyor', timeout: 'Zaman aşımı · kayıt bekliyor', unauthorized: 'Yetkilendirme gerekli · kayıt bekliyor', forbidden: 'Erişim reddedildi · kayıt bekliyor', 'queue-full': 'Kuyruk dolu · bazı kayıtlar alınamadı', unavailable: 'Servis kullanılamıyor · kayıt bekliyor' };
 
-  return <div className={`shell${state?.fullscreen ? ' fullscreen-shell' : ''}`} data-theme={state?.theme ?? 'light'} style={{
+  return <><div className={`shell${state?.fullscreen ? ' fullscreen-shell' : ''}`} inert={personaBlocking} data-theme={state?.theme ?? 'light'} style={{
     '--toolbar-height': `${LAYOUT.toolbarHeight + (findOwner ? 42 : 0)}px`, '--sidebar-width': `${panel ? LAYOUT.infoPanelWidth : 0}px`,
   } as CSSProperties}>
     <header>
@@ -252,11 +257,19 @@ function App() {
       <p className="footnote">Geçici DevShell · Nihai arayüz ayrı ekipte</p>
     </aside>
     {!state?.fullscreen && panel && panel !== 'info' && panel !== 'downloads' && <BrowserToolsPanel key={contextEpoch} page={panel}
-      state={state} tab={tab} selectPage={setPanel} close={closePanel} command={command} openHistory={url => {
+      state={state} tab={tab} selectPage={setPanel} close={closePanel} command={command}
+      onRetakePersona={() => setRetakingPersona(true)} openPage={url => {
         closePanel();
         void command(() => window.browser.openTab(url));
       }} />}
     {infoOpen && <div className="modal-layer"><section role="dialog" aria-modal="true" aria-labelledby="info-title" onKeyDown={(event) => { if (event.key === 'Tab') event.preventDefault(); if (event.key === 'Escape') closeInfo(); }}><p className="eyebrow">GELİŞTİRME MODU</p><h2 id="info-title">A4 tarayıcı ve geliştirme geçmişi</h2><p>Geçmiş yalnız bellekte tutulur; gerçek giriş ve sunucu kaydı yoktur.</p><p>Panel açıkken native sayfalar gizlenir.</p><button autoFocus className="primary" onClick={closeInfo}>Sayfaya dön</button></section></div>}
-  </div>;
+  </div>
+    {personaLoading
+      ? <div className="persona-loading" role="status">Görünüm yükleniyor…</div>
+      : personaBlocking && <OnboardingGate firstRun={firstPersonaRun} onClose={() => {
+        setRetakingPersona(false);
+        if (firstPersonaRun) requestAnimationFrame(() => address.current?.focus());
+      }} />}
+  </>;
 }
 createRoot(document.getElementById('root')!).render(<StrictMode><ThemeProvider><App /></ThemeProvider></StrictMode>);
