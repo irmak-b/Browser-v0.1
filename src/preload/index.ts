@@ -1,7 +1,7 @@
 import { contextBridge, ipcRenderer } from 'electron';
 import type { PersonaPreference } from '../shared/character';
 import type { MascotConversation, MascotPlacement, MascotPopupApi } from '../shared/mascot';
-import { CHANNEL, type BookmarkDraft, type BrowserApi, type BrowserSnapshot, type DevelopmentHistoryMode, type DevelopmentIdentity, type DevelopmentTheme, type DownloadEvent, type ViewportRequest } from '../shared/contracts';
+import { CHANNEL, type BookmarkDraft, type BrowserApi, type BrowserSnapshot, type DevelopmentHistoryMode, type DevelopmentIdentity, type DownloadEvent, type ViewportRequest } from '../shared/contracts';
 
 const api: BrowserApi = Object.freeze<BrowserApi>({
   setMascotPopup: request => ipcRenderer.invoke(CHANNEL.setMascotPopup, request),
@@ -56,7 +56,7 @@ const api: BrowserApi = Object.freeze<BrowserApi>({
   reload: (tabId: string) => ipcRenderer.invoke(CHANNEL.reload, { tabId }),
   stop: (tabId: string) => ipcRenderer.invoke(CHANNEL.stop, { tabId }),
   switchDevelopmentIdentity: (identity: DevelopmentIdentity) => ipcRenderer.invoke(CHANNEL.switchIdentity, { identity }),
-  setDevelopmentTheme: (theme: DevelopmentTheme) => ipcRenderer.invoke(CHANNEL.theme, { theme }),
+  setThemePreference: preference => ipcRenderer.invoke(CHANNEL.setThemePreference, { preference }),
   approveDownload: (downloadId: string) => ipcRenderer.invoke(CHANNEL.approveDownload, { downloadId }),
   cancelDownload: (downloadId: string) => ipcRenderer.invoke(CHANNEL.cancelDownload, { downloadId }),
   setDevelopmentHistoryMode: (mode: DevelopmentHistoryMode) => ipcRenderer.invoke(CHANNEL.historyMode, { mode }),

@@ -40,14 +40,12 @@ test.afterEach(async()=>{
   await browser?.close().catch(()=>{});
   expect(runtimeErrors??[]).toEqual([]);
 });
-test('B38/B41: standalone Windows folder launches packaged app without Node modules or Vite',async()=>{
-  expect(existsSync(executablePath)).toBe(true);
-  expect(existsSync(resolve(directory,'node_modules'))).toBe(false);
+async function launchPackaged() {
+  mainEndpoint = '';
   const env={...process.env};delete env.ELECTRON_RUN_AS_NODE;delete env.ELECTRON_RENDERER_URL;delete env.NODE_OPTIONS;
   // Connect to the real packaged renderer. No loader/test code is installed in
   // the distribution; the debug port is used only by this test invocation.
   child=spawn(executablePath,['--inspect=0','--remote-debugging-port=0','--remote-debugging-address=127.0.0.1'],{cwd:directory,env,stdio:'pipe',windowsHide:true});
-  runtimeErrors=[];
   const endpoint=await new Promise<string>((resolve,reject)=>{
     const timer=setTimeout(()=>reject(new Error('Packaged debugger endpoint not available')),15000);
     let buffer='';
@@ -65,6 +63,27 @@ test('B38/B41: standalone Windows folder launches packaged app without Node modu
   browser=await chromium.connectOverCDP(endpoint);
   const context=browser.contexts()[0]!;
   ui=context.pages().find(p=>p.url()==='app://browser/index.html')??await context.waitForEvent('page');
+}
+
+async function closePackaged() {
+  const exit = once(child, 'exit');
+  await mainEvaluate("require('electron').BrowserWindow.getAllWindows()[0].close()");
+  await exit;
+  expect(child.exitCode).toBe(0);
+  await browser.close();
+}
+
+async function openThemeSettings() {
+  await ui.getByRole('button', { name: 'Tarayıcı menüsü', exact: true }).click();
+  await ui.getByRole('button', { name: 'Ayarlar', exact: true }).click();
+  return ui.getByRole('combobox', { name: 'Tema', exact: true });
+}
+
+test('B38/B41: standalone Windows app launches and restores its own theme preference', async () => {
+  expect(existsSync(executablePath)).toBe(true);
+  expect(existsSync(resolve(directory,'node_modules'))).toBe(false);
+  runtimeErrors = [];
+  await launchPackaged();
   await expect(ui).toHaveTitle(version.product);
   await expect.poll(() => ui.evaluate(async () => {
     const logo = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
@@ -117,6 +136,34 @@ test('B38/B41: standalone Windows folder launches packaged app without Node modu
   expect(manifest.appVersion).toBe(version.display);expect(manifest.newDownloads).toBe(0);
   expect(manifest.productName).toBe(version.product);expect(manifest.executable).toBe(`${version.product}.exe`);
   expect(manifest.executableResourcesModified).toBe(true);
-  const exit=once(child,'exit');await mainEvaluate("require('electron').BrowserWindow.getAllWindows()[0].close()");await exit;
-  expect(child.exitCode).toBe(0);
+  const theme = await openThemeSettings();
+  await expect(theme).toHaveValue('system');
+  await expect(theme.locator('option')).toHaveText(['Sistem', 'Açık', 'Koyu']);
+  await mainEvaluate("require('electron').nativeTheme.themeSource = 'dark'");
+  await expect(ui.locator('.shell')).toHaveAttribute('data-theme', 'dark');
+  await theme.selectOption('light');
+  await expect(theme).toHaveValue('light');
+  await expect(ui.locator('.shell')).toHaveAttribute('data-theme', 'light');
+  expect(await mainEvaluate("require('electron').nativeTheme.shouldUseDarkColors")).toBe(true);
+  await mainEvaluate("require('electron').nativeTheme.themeSource = 'light'");
+  await theme.selectOption('dark');
+  await expect(theme).toHaveValue('dark');
+  await expect(ui.locator('.shell')).toHaveAttribute('data-theme', 'dark');
+  expect(await mainEvaluate("require('electron').nativeTheme.shouldUseDarkColors")).toBe(false);
+  await closePackaged();
+
+  await launchPackaged();
+  await expect(ui.locator('.shell')).toHaveAttribute('data-theme', 'dark');
+  const restored = await openThemeSettings();
+  await expect(restored).toHaveValue('dark');
+  await mainEvaluate("require('electron').nativeTheme.themeSource = 'light'");
+  await expect(ui.locator('.shell')).toHaveAttribute('data-theme', 'dark');
+  expect(await ui.evaluate(() => window.browser.setThemePreference('invalid' as never)))
+    .toMatchObject({ ok: false, errorCode: 'INVALID_INPUT' });
+  await restored.selectOption('system');
+  await expect(restored).toHaveValue('system');
+  await expect(ui.locator('.shell')).toHaveAttribute('data-theme', 'light');
+  await mainEvaluate("require('electron').nativeTheme.themeSource = 'dark'");
+  await expect(ui.locator('.shell')).toHaveAttribute('data-theme', 'dark');
+  await closePackaged();
 });

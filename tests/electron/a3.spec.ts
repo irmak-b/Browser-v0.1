@@ -124,16 +124,22 @@ test('B16: beforeunload can cancel identity switch without changing session or e
   expect((await state()).activeTabId).toBe(before.activeTabId);
 });
 
-test('B17: DevShell theme changes preserve WebContents, session and DOM without reload', async () => {
+test('B17: theme settings preserve WebContents, session and DOM without reload', async () => {
   await navigate('/session');
   await siteScript("document.getElementById('save-session').click();window.themeProbe='preserved';void 0");
   const before = await application.evaluate(({ webContents }) => webContents.getAllWebContents().find((wc) => wc.getURL().endsWith('/session'))!.id);
-  await ui.getByRole('button', { name: 'Tema: Açık' }).click();
+  await application.evaluate(({ nativeTheme }) => { nativeTheme.themeSource = 'light'; });
+  await ui.getByRole('button', { name: 'Tarayıcı menüsü', exact: true }).click();
+  await ui.getByRole('button', { name: 'Ayarlar', exact: true }).click();
+  const theme = ui.getByRole('combobox', { name: 'Tema', exact: true });
+  await theme.selectOption('dark');
   await expect(ui.locator('.shell')).toHaveAttribute('data-theme', 'dark');
   expect(await application.evaluate(async ({ webContents }) => {
     const site = webContents.getAllWebContents().find((wc) => wc.getURL().endsWith('/session'))!;
-    return { id: site.id, state: await site.executeJavaScript("[window.themeProbe,document.cookie,localStorage.getItem('fixture')]") };
-  })).toEqual({ id: before, state: ['preserved', 'fixture=sample', 'sample'] });
+    return { id: site.id, state: await site.executeJavaScript("[window.themeProbe,document.cookie,localStorage.getItem('fixture'),matchMedia('(prefers-color-scheme: dark)').matches]") };
+  })).toEqual({ id: before, state: ['preserved', 'fixture=sample', 'sample', false] });
+  await theme.selectOption('system');
+  await expect(ui.locator('.shell')).toHaveAttribute('data-theme', 'light');
 });
 
 test('B18: undecided checks do not grant; user denial is respected; display capture has no sources', async () => {

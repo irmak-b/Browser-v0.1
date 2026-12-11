@@ -18,7 +18,7 @@ test('different installations and scoped tests cannot share a lock or bookmark f
     instancePaths('C:/Temp', 'C:/AppData', 'C:/A', 'scope-a'),
     instancePaths('C:/Temp', 'C:/AppData', 'C:/A', 'scope-b'),
   ];
-  for (const key of ['lockRoot', 'bookmarks'] as const) {
+  for (const key of ['lockRoot', 'bookmarks', 'theme'] as const) {
     assert.equal(new Set([ordinary, ...copies].map(paths => paths[key])).size, 4);
   }
   assert.equal(dirname(copies[1]!.bookmarks), join('C:/Temp', 'BrowserCore-bookmarks'));

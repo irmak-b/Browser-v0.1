@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { app, dialog, nativeTheme, type BrowserWindow, type WebContents } from 'electron';
-import { BrowserFault, CHANNEL, LAYOUT, type DevelopmentIdentity, type DevelopmentTheme, type DevelopmentHistoryMode, type BrowserSnapshot, type ViewportRequest, type Bounds, type ResourceSnapshot } from '../../shared/contracts';
+import { BrowserFault, CHANNEL, LAYOUT, type BrowserTheme, type ThemePreference, type DevelopmentIdentity, type DevelopmentHistoryMode, type BrowserSnapshot, type ViewportRequest, type Bounds, type ResourceSnapshot } from '../../shared/contracts';
 import version from '../../../app-version.json';
 import { safeBounds } from './layout';
 import { resolveInput } from './policy';
@@ -16,6 +16,7 @@ import { browserShortcut, type BrowserShortcut } from './shortcuts';
 import { PageTools, nextZoom } from './page-tools';
 import type { SyncAccount } from './account';
 import type { PasswordCapture } from './password-capture';
+import { writePreference } from './preference-file';
 export { SECURE_PREFERENCES } from './preferences';
 
 export class BrowserController {
@@ -23,13 +24,13 @@ export class BrowserController {
   private revision = 0;
   private contextEpoch = randomUUID();
   private identity: DevelopmentIdentity = 'test-a';
-  private themeOverride?: DevelopmentTheme;
-  private systemTheme: DevelopmentTheme = nativeTheme.shouldUseDarkColors ? 'dark' : 'light';
+  private themeWrites = Promise.resolve();
+  private systemTheme: BrowserTheme = nativeTheme.shouldUseDarkColors ? 'dark' : 'light';
   private readonly onSystemThemeUpdated = () => {
     const theme = nativeTheme.shouldUseDarkColors ? 'dark' : 'light';
     if (theme === this.systemTheme) return;
     this.systemTheme = theme;
-    if (!this.themeOverride) this.publish();
+    if (this.appearance.preference === 'system') this.publish();
   };
   private switching = false;
   private modalDepth = 0;
@@ -50,6 +51,7 @@ export class BrowserController {
   private readonly pageTools: PageTools;
 
   constructor(private readonly window: BrowserWindow, private readonly fixtureUrl: string,
+    private readonly appearance: { file: string; preference: ThemePreference },
     private readonly placeMascot?: (bounds: Bounds, available: boolean, epoch: string) => void,
     private readonly account?: SyncAccount, private readonly passwords?: PasswordCapture) {
     this.pageTools = new PageTools(() => this.tabs?.peekContents(this.tabs.activeId ?? ''), () => this.publish());
@@ -150,9 +152,18 @@ export class BrowserController {
     this.downloadNotification = true;
     this.publish(); return null;
   }
-  setTheme(theme: DevelopmentTheme) {
-    if (app.isPackaged) throw new BrowserFault('POLICY_BLOCKED', 'Tema denemesi yalnız geliştirmede.');
-    this.available(); this.themeOverride = theme; this.publish(); return null;
+  setThemePreference(preference: ThemePreference) {
+    const update = this.themeWrites.then(async () => {
+      this.available();
+      if (this.appearance.preference === preference) return null;
+      try { await writePreference(this.appearance.file, preference); }
+      catch { throw new BrowserFault('INTERNAL_ERROR', 'Tema seçimi kaydedilemedi.'); }
+      this.appearance.preference = preference;
+      this.publish();
+      return null;
+    });
+    this.themeWrites = update.then(() => undefined, () => undefined);
+    return update;
   }
   approveDownload(id: string) { this.available(); return this.downloads.approve(id); }
   cancelDownload(id: string) { this.available(); return this.downloads.cancel(id); }
@@ -174,7 +185,9 @@ export class BrowserController {
       canRestoreClosedTab: this.tabs.canRestoreClosedTab,
       dataMode: 'mock', persistenceStatus: 'not-connected', fixtureUrl: this.fixtureUrl,
       appVersion: version.display, viewportRevision: this.lastViewportRevision, notice: this.notice,
-      developmentIdentity: this.identity, developmentControls: !app.isPackaged, theme: this.themeOverride ?? this.systemTheme,
+      developmentIdentity: this.identity, developmentControls: !app.isPackaged,
+      theme: this.appearance.preference === 'system' ? this.systemTheme : this.appearance.preference,
+      themePreference: this.appearance.preference,
       downloads: this.downloads.snapshots(),
       history: this.history.snapshot(this.historySink.mode),
     };

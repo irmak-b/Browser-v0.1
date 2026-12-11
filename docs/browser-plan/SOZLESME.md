@@ -7,6 +7,7 @@
 | Alan | API |
 | --- | --- |
 | Durum | getState, onStateChanged |
+| Görünüm | setThemePreference(preference) |
 | Sekme | openTab, activateTab, closeTab, restoreClosedTab |
 | Yer imi | listBookmarks(contextEpoch), saveBookmark(contextEpoch, draft, id?), removeBookmark(contextEpoch, id) |
 | Gezinme | navigate, goBack, goForward, reload, stop |
@@ -18,9 +19,9 @@
 | İndirme | approveDownload, cancelDownload, onDownloadChanged |
 | Kurtarma | forceCloseUnresponsive, exitFullscreen |
 | Tanı | getResources |
-| Geliştirme | switchDevelopmentIdentity, setDevelopmentTheme, setDevelopmentHistoryMode, retryHistory |
+| Geliştirme | switchDevelopmentIdentity, setDevelopmentHistoryMode, retryHistory |
 
-Geliştirme kimlik/tema/servis simülasyonu yöntemleri gerçek auth değildir; ilgili kontroller paketli üretim akışında kapalıdır.
+Geliştirme kimlik ve servis simülasyonu kontrolleri paketli üretim akışında kapalıdır. `setThemePreference` normal ayarlarda kullanılabilir. Snapshot, kaydedilen `themePreference` değerini (`system`, `light`, `dark`) ve çözümlenmiş `theme` değerini (`light`, `dark`) taşır.
 
 ## Sonuç ve snapshot
 

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { clipboard, ipcMain, type BrowserWindow, type IpcMainInvokeEvent } from 'electron';
-import { BrowserFault, CHANNEL, exactObject, parseInput, parseViewport, parseFindRequest, type AccountState, type CommandResult } from '../shared/contracts';
+import { BrowserFault, CHANNEL, exactObject, isThemePreference, parseInput, parseViewport, parseFindRequest, type AccountState, type CommandResult } from '../shared/contracts';
 import { BrowserController } from './browser/controller';
 import { parseBookmarkDraft, parseBookmarkId, type BookmarkStore } from './browser/bookmarks';
 import { isTrustedCaller } from './browser/policy';
@@ -19,7 +19,7 @@ export function registerBrowserIpc(window: BrowserWindow, controller: BrowserCon
     CHANNEL.mascotConversation, CHANNEL.openTab, CHANNEL.navigate, CHANNEL.viewport,
     CHANNEL.setMascotPopup, CHANNEL.mascotPopupClose, CHANNEL.mascotAppearance, CHANNEL.mascotSource,
     CHANNEL.activateTab, CHANNEL.closeTab, CHANNEL.goBack, CHANNEL.goForward, CHANNEL.reload, CHANNEL.stop,
-    CHANNEL.switchIdentity, CHANNEL.theme, CHANNEL.approveDownload, CHANNEL.cancelDownload, CHANNEL.historyMode, CHANNEL.retryHistory, CHANNEL.keepAwake,CHANNEL.adBlocking,CHANNEL.resources,CHANNEL.exitFullscreen,CHANNEL.resetSitePermissions,
+    CHANNEL.switchIdentity, CHANNEL.setThemePreference, CHANNEL.approveDownload, CHANNEL.cancelDownload, CHANNEL.historyMode, CHANNEL.retryHistory, CHANNEL.keepAwake,CHANNEL.adBlocking,CHANNEL.resources,CHANNEL.exitFullscreen,CHANNEL.resetSitePermissions,
     CHANNEL.openFind, CHANNEL.findInPage, CHANNEL.closeFind, CHANNEL.zoom, CHANNEL.forceCloseUnresponsive, CHANNEL.restoreClosedTab, CHANNEL.tabMuted, CHANNEL.resolvePopup, CHANNEL.resetPopupPermission,
     CHANNEL.listBookmarks, CHANNEL.saveBookmark, CHANNEL.removeBookmark, CHANNEL.addStarterBookmarks,
     CHANNEL.accountState, CHANNEL.accountEnter, CHANNEL.accountExit, CHANNEL.accountHistory, CHANNEL.accountHistoryEnable,
@@ -337,10 +337,10 @@ export function registerBrowserIpc(window: BrowserWindow, controller: BrowserCon
     syncMascotContext();
     return result;
   });
-  handle(CHANNEL.theme, (value) => {
-    const args = exactObject(value, ['theme']);
-    if (args.theme !== 'light' && args.theme !== 'dark') throw new BrowserFault('INVALID_INPUT', 'Tema geçersiz.');
-    return controller.setTheme(args.theme);
+  handle(CHANNEL.setThemePreference, value => {
+    const { preference } = exactObject(value, ['preference']);
+    if (!isThemePreference(preference)) throw new BrowserFault('INVALID_INPUT', 'Tema seçimi geçersiz.');
+    return controller.setThemePreference(preference);
   });
   for (const [channel, action] of [
     [CHANNEL.approveDownload, (id: string) => controller.approveDownload(id)],

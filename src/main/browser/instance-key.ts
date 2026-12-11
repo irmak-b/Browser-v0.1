@@ -20,11 +20,13 @@ export function instancePaths(temp: string, appData: string, appPath: string, sc
   const namespace = scope && /^[a-z0-9][a-z0-9_-]{0,63}$/i.test(scope) ? scope.toLowerCase() : '';
   const path = installationKeyPath(appPath);
   const digest = createHash('sha256').update(JSON.stringify([path, namespace])).digest('hex').slice(0, 32);
+  const preferences = join(namespace ? temp : appData, 'BrowserCore-preferences', digest);
   return {
     lockRoot: join(temp, `BrowserCore-instance-${digest}`),
     bookmarks: join(namespace ? temp : appData, 'BrowserCore-bookmarks', digest),
     vault: join(namespace ? temp : appData, 'BrowserCore-vault', digest),
-    persona: join(namespace ? temp : appData, 'BrowserCore-preferences', digest, 'persona.json'),
+    persona: join(preferences, 'persona.json'),
+    theme: join(preferences, 'theme.json'),
     scoped: namespace.length > 0,
   };
 }

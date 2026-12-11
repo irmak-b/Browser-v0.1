@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
-import type { BrowserSnapshot, CommandResult, TabSnapshot } from '../../shared/contracts';
+import { isThemePreference, type BrowserSnapshot, type CommandResult, type TabSnapshot } from '../../shared/contracts';
 import { DatabasePanel } from './DatabasePanel';
 import { VaultPanel } from './VaultPanel';
 import { AccountPanel } from './AccountPanel';
@@ -65,6 +65,14 @@ export function BrowserToolsPanel({ page, state, tab, selectPage, close, openPag
     {page === 'settings' && <>
       <h3>Görünüm</h3>
       <div className="tools-settings">
+        <label>Tema <select value={state?.themePreference ?? 'system'} disabled={!state} onChange={event => {
+          const preference = event.currentTarget.value;
+          if (isThemePreference(preference)) void command(() => window.browser.setThemePreference(preference));
+        }}>
+          <option value="system">Sistem</option>
+          <option value="light">Açık</option>
+          <option value="dark">Koyu</option>
+        </select></label>
         <label>Persona <select value={preference ?? 'default'} disabled={saving} onChange={event => {
           const next = event.target.value;
           if (isPersonaPreference(next)) void choose(next);

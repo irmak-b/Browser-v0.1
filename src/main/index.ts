@@ -1,7 +1,7 @@
 import { join } from 'node:path';
 import { mkdirSync } from 'node:fs';
 import { app, BrowserWindow, nativeTheme, protocol, safeStorage, session } from 'electron';
-import { DEV_UI_ORIGIN, UI_URL } from '../shared/contracts';
+import { DEV_UI_ORIGIN, UI_URL, isThemePreference } from '../shared/contracts';
 import { BrowserController, SECURE_PREFERENCES } from './browser/controller';
 import { startFixture } from './browser/fixture';
 import { isTrustedUiUrl } from './browser/policy';
@@ -14,6 +14,7 @@ import { MascotPopup } from './browser/mascot-popup';
 import { SyncAccount } from './browser/account';
 import { CredentialVault } from './browser/vault';
 import { PasswordCapture } from './browser/password-capture';
+import { readPreference } from './browser/preference-file';
 import release from '../../app-version.json';
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
@@ -65,10 +66,12 @@ async function createWindow() {
     callback({ cancel: !allowed });
   });
   if (!development) await registerUiProtocol(uiSession, join(__dirname, '../renderer'));
+  const themePreference = await readPreference(paths.theme, isThemePreference).catch(() => null) ?? 'system';
+  const dark = themePreference === 'system' ? nativeTheme.shouldUseDarkColors : themePreference === 'dark';
   const win = new BrowserWindow({
     width: 1200, height: 820, minWidth: 880, minHeight: 580,
     ...(process.platform === 'win32' ? { icon: join(__dirname, 'wizuard.ico') } : {}),
-    title: release.product, backgroundColor: nativeTheme.shouldUseDarkColors ? '#171a21' : '#edf1f8', show: false,
+    title: release.product, backgroundColor: dark ? '#171a21' : '#edf1f8', show: false,
     webPreferences: {
       ...SECURE_PREFERENCES, session: uiSession,
       preload: join(__dirname, '../preload/index.cjs'), navigateOnDragDrop: false,
@@ -85,7 +88,8 @@ async function createWindow() {
     decrypt: async bytes => (await safeStorage.decryptStringAsync(bytes)).result,
   });
   const capture = vault.available ? new PasswordCapture(join(__dirname, 'site-credentials.cjs'), vault, win) : undefined;
-  const controller = new BrowserController(win, fixture!.url, (bounds, available, epoch) => mascotPopup.align(bounds, available, epoch), account, capture);
+  const controller = new BrowserController(win, fixture!.url, { file: paths.theme, preference: themePreference },
+    (bounds, available, epoch) => mascotPopup.align(bounds, available, epoch), account, capture);
   // Existing isolated browser smoke tests exercise navigation with the default UI.
   const bypassPersonaSetup = paths.scoped && process.env.BROWSER_CORE_TEST_SKIP_PERSONA === '1';
   const removeIpc = registerBrowserIpc(win, controller, development, bookmarks, paths.persona, bypassPersonaSetup, mascotPopup, account, vault);

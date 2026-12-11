@@ -1,9 +1,10 @@
 # Wizuard — özellikler ve eksikler
 
-**Uygulama:** V1.0.24.1
+**Uygulama:** V1.0.25.0
 
 | Alan | Mevcut kapsam |
 | --- | --- |
+| Görünüm | Sistem, açık ve koyu tema tercihi ile persona seçimi. Tercihler yerelde saklanır. |
 | Sekme ve gezinme | Aç/seç/kapat, geri/ileri, adres/Google araması, durdur/yenile ve klavye kısayolları |
 | Sekme geri açma | Son 10 kapalı adres ve mute tercihi; kapalı sayfa süreçleri tutulmaz |
 | Ses | Native ses etkinliği göstergesi ve sekme başına mute; sessiz sayfada simge yok |

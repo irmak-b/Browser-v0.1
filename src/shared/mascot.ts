@@ -1,11 +1,11 @@
 import type { MascotSourceId } from './mascot-sources';
 import type { PersonaPreference } from './character';
-import type { CommandResult, DevelopmentTheme } from './contracts';
+import type { BrowserTheme, CommandResult } from './contracts';
 
 export interface MascotAnchor { x: number; top: number; bottom: number }
 export interface MascotPlacement { edge: 'top' | 'bottom' | 'left' | 'right'; tail: number }
 export interface MascotPopupApi {
-  appearance(): Promise<CommandResult<{ persona: PersonaPreference; theme: DevelopmentTheme; placement: MascotPlacement }>>;
+  appearance(): Promise<CommandResult<{ persona: PersonaPreference; theme: BrowserTheme; placement: MascotPlacement }>>;
   onPlacement(callback: (placement: MascotPlacement) => void): () => void;
   conversation(): Promise<CommandResult<MascotConversation>>;
   onConversation(callback: (conversation: MascotConversation) => void): () => void;

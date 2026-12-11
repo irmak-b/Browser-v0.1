@@ -266,8 +266,7 @@ function App() {
       <div className="panel-controls">
         <span>{status} · {state?.tabs.length ?? 0} sekme</span>
         <button type="button" onClick={openTest}>Test sayfasını aç</button>
-        {state?.developmentControls && <><label>Test bağlamı <select aria-label="Test kullanıcısı" value={state.developmentIdentity} onChange={event => void command(() => window.browser.switchDevelopmentIdentity(event.target.value as 'test-a' | 'test-b'))}><option value="test-a">Test-A</option><option value="test-b">Test-B</option></select></label>
-          <button type="button" className="theme-toggle" onClick={() => void command(() => window.browser.setDevelopmentTheme(state.theme === 'light' ? 'dark' : 'light'))}>Tema: {state.theme === 'light' ? 'Açık' : 'Koyu'}</button></>}
+        {state?.developmentControls && <label>Test bağlamı <select aria-label="Test kullanıcısı" value={state.developmentIdentity} onChange={event => void command(() => window.browser.switchDevelopmentIdentity(event.target.value as 'test-a' | 'test-b'))}><option value="test-a">Test-A</option><option value="test-b">Test-B</option></select></label>}
         <span className="page-tools" role="group" aria-label="Sayfa araçları">
           <button type="button" disabled={toolsDisabled} title="Sayfada ara (Ctrl+F)" onClick={() => tab && void command(() => window.browser.openFind(tab.tabId))}>Sayfada ara</button>
           <button type="button" aria-label="Uzaklaştır" disabled={toolsDisabled || (state?.zoomFactor ?? 1) <= 0.5} onClick={() => tab && void command(() => window.browser.zoom(tab.tabId, 'out'))}>−</button>

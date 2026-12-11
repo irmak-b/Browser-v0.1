@@ -47,7 +47,7 @@ export const CHANNEL = {
   viewport: 'browser:set-viewport',
   state: 'browser:state-changed',
   switchIdentity: 'browser:development-identity',
-  theme: 'browser:development-theme',
+  setThemePreference: 'browser:set-theme-preference',
   approveDownload: 'browser:approve-download',
   cancelDownload: 'browser:cancel-download',
   download: 'browser:download-changed',
@@ -78,7 +78,11 @@ export type CommandResult<T> = { requestId: string; contextEpoch: string; ok: tr
   | { requestId: string; contextEpoch: string; ok: false; errorCode: ErrorCode; message: string };
 
 export type DevelopmentIdentity = 'test-a' | 'test-b';
-export type DevelopmentTheme = 'light' | 'dark';
+export type BrowserTheme = 'light' | 'dark';
+export type ThemePreference = 'system' | BrowserTheme;
+export function isThemePreference(value: unknown): value is ThemePreference {
+  return value === 'system' || value === 'light' || value === 'dark';
+}
 export const BOOKMARK_LIMITS = { title: 256, url: 8192 } as const;
 export interface BookmarkDraft { title: string; url: string }
 export interface Bookmark extends BookmarkDraft { id: string; starterId?: string }
@@ -150,7 +154,8 @@ export interface BrowserSnapshot {
   notice: string | null;
   developmentIdentity: DevelopmentIdentity;
   developmentControls: boolean;
-  theme: DevelopmentTheme;
+  theme: BrowserTheme;
+  themePreference: ThemePreference;
   downloads: DownloadSnapshot[];
   history: HistorySnapshot;
 }
@@ -211,7 +216,7 @@ export interface BrowserApi {
   onStateChanged(callback: (state: BrowserSnapshot) => void): () => void;
   onFocusAddress(callback: () => void): () => void;
   switchDevelopmentIdentity(identity: DevelopmentIdentity): Promise<CommandResult<null>>;
-  setDevelopmentTheme(theme: DevelopmentTheme): Promise<CommandResult<null>>;
+  setThemePreference(preference: ThemePreference): Promise<CommandResult<null>>;
   approveDownload(downloadId: string): Promise<CommandResult<null>>;
   cancelDownload(downloadId: string): Promise<CommandResult<null>>;
   onDownloadChanged(callback: (event: DownloadEvent) => void): () => void;

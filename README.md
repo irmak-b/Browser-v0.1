@@ -2,9 +2,13 @@
 
 Electron, React ve TypeScript tabanlı masaüstü tarayıcı çekirdeği. Chromium sayfaları ayrı `WebContentsView` içinde çalışır.
 
-**Sürüm:** V1.0.24.1 · **Temel plan:** BrowserPlan V1.0.1.0
+**Sürüm:** V1.0.25.0 · **Temel plan:** BrowserPlan V1.0.1.0
 
 ## Sürüm notları
+
+### V1.0.25.0 — Wizuard tema tercihi
+
+**Ayarlar → Görünüm → Tema** altında **Sistem**, **Açık** ve **Koyu** seçilebilir. Sistem seçeneği Windows görünümünü izler. Açık ve Koyu, Wizuard arayüzüne uygulanır. Tercih bu kurulumda saklanır ve yeniden açılışta uygulanır.
 
 ### V1.0.24.1 — Koyu araç çubuğu ve simge düzeltmeleri
 

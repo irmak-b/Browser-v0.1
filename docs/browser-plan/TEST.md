@@ -114,3 +114,9 @@ V1.0.17.0 menüden yer imi işlemlerini, yeniden başlatmada kalıcılığı, pr
 [YAPILDI] Windows x64 üzerinde `npm run typecheck`, `npm test` (96 test), `npm run build`, hedefli Electron paketi (8 test) ve `npm run test:packaged -- windows.spec.ts` (1 test) çıkış 0. Paketli uygulama işletim sistemi tema olayını aldı. Açık ve koyu temada adres arka planı, yazı rengi ve yazılan metin doğrulandı. 1, 1,25 ve 1,5 ölçeklerinde araç çubuğu yerleşimi ve sayfa gezinmesi doğrulandı.
 
 [YAPILDI] Gerçek YouTube ve Google simgeleri paketli uygulamada 16 piksel olarak görüntülendi. Google, aynı kaynaklı standart simge adresini kullandı. Windows kabuğunun yeni EXE’den çıkardığı şeffaf 32×32 simgenin çizim sınırları 28×28 piksel. Önceki paket 21×22 piksel kullanıyordu. Yeni EXE’nin SHA-256 değeri paket manifestiyle eşleşti.
+
+## V1.0.25.0 — Kalıcı tema tercihi
+
+[YAPILDI] Windows x64 üzerinde `npm run typecheck`, `npm test` (96 test), `npm run build` ve `npm run test:packaged -- windows.spec.ts` (1 test) çıkış 0. Paketli EXE’de iki zıt tema tercihi, Sistem’e dönüş, geçersiz tercih reddi ve uygulamanın yeniden açılmasından sonra kaydın korunması doğrulandı.
+
+[YAPILDI] `npm run test:electron -- tests/electron/a3.spec.ts tests/electron/browser-tools.spec.ts tests/electron/persona.spec.ts` çıkış 0, 17 test. Tema seçimi açık sayfanın WebContents, DOM ve oturum durumunu korudu. Persona seçimleri ve kayıtları çalıştı. Windows EXE’nin SHA-256 değeri paket manifestiyle eşleşti.
