@@ -1,11 +1,12 @@
 import { randomUUID } from 'node:crypto';
-import { ipcMain, type BrowserWindow, type IpcMainInvokeEvent } from 'electron';
+import { ipcMain, type BrowserWindow, type IpcMainInvokeEvent, type WebContents } from 'electron';
 import { isTrustedCaller } from '../browser/policy';
 import {
   createMasterKeyRecord,
   decryptSecret,
   encryptSecret,
   formatPasswordHint,
+  generateStrongPassword,
   verifyMasterKey,
   type EncryptedPayload,
   type MasterPasswordRecord,
@@ -30,12 +31,14 @@ const VAULT_CHANNELS = [
   'vault:list',
   'vault:add',
   'vault:reveal',
+  'vault:delete',
+  'vault:generateAndSave',
 ] as const;
 
 let masterRecord: MasterPasswordRecord | null = null;
 const entries: StoredVaultEntry[] = [];
 
-export function registerVaultIpc(window: BrowserWindow, development: boolean): () => void {
+export function registerVaultIpc(window: BrowserWindow, development: boolean, getActiveWebContents?: () => WebContents | null): () => void {
   function authorize(event: IpcMainInvokeEvent) {
     const frame = event.senderFrame;
     if (
@@ -118,9 +121,76 @@ export function registerVaultIpc(window: BrowserWindow, development: boolean): (
       }
 
       return { secret: decryptSecret(found.payload, input.masterKey) };
-    },
-  );
+  },
+);
 
+ipcMain.handle(
+  'vault:delete',
+  (event, input: { id: string; masterKey: string }): { deleted: boolean } => {
+    authorize(event);
+    if (!masterRecord || !verifyMasterKey(input.masterKey, masterRecord)) {
+      throw new Error('INVALID_MASTER_KEY');
+    }
+
+    const id = String(input?.id ?? '').trim();
+    const index = entries.findIndex((item) => item.id === id);
+    if (index === -1) {
+      throw new Error('ENTRY_NOT_FOUND');
+    }
+    entries.splice(index, 1);
+    return { deleted: true };
+  },
+);
+ipcMain.handle(
+  'vault:generateAndSave',
+  async (
+    event,
+    input: { masterKey: string },
+  ): Promise<{ id: string; label: string; hint: string; password: string }> => {
+    authorize(event);
+    if (!masterRecord || !verifyMasterKey(input.masterKey, masterRecord)) {
+      throw new Error('INVALID_MASTER_KEY');
+    }
+
+    const activeWc = getActiveWebContents?.();
+    if (!activeWc || activeWc.isDestroyed()) {
+      throw new Error('NO_ACTIVE_TAB');
+    }
+
+    const password = generateStrongPassword(16);
+
+    const hostname: string = await activeWc.executeJavaScript(
+      `(() => {
+        const passInput = document.querySelector('input[type="password"]');
+        if (passInput) {
+          passInput.focus();
+          passInput.value = ${JSON.stringify(password)};
+          passInput.dispatchEvent(new Event('input', { bubbles: true }));
+          passInput.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        return window.location.hostname || 'site';
+      })()`,
+      true,
+    );
+
+    const label = String(hostname || 'site').trim().slice(0, 80);
+    const payload = encryptSecret(password, input.masterKey);
+    const entry: StoredVaultEntry = {
+      id: randomUUID(),
+      label,
+      hint: formatPasswordHint(password),
+      payload,
+    };
+    entries.unshift(entry);
+
+    return {
+      id: entry.id,
+      label: entry.label,
+      hint: entry.hint,
+      password,
+    };
+  },
+);
   return () => {
     for (const channel of VAULT_CHANNELS) {
       ipcMain.removeHandler(channel);

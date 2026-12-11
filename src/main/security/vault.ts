@@ -93,3 +93,30 @@ export function formatPasswordHint(plainSecret: string): string {
   const last = plainSecret[plainSecret.length - 1];
   return `${first}_____${last}`;
 }
+export function generateStrongPassword(length = 16): string {
+  const upper = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const lower = 'abcdefghijklmnopqrstuvwxyz';
+  const digits = '23456789';
+  const symbols = '!@#$%&*+-=';
+  const all = `${upper}${lower}${digits}${symbols}`;
+
+  const pick = (pool: string): string => {
+    const idx = randomBytes(4).readUInt32BE(0) % pool.length;
+    return pool.charAt(idx);
+  };
+
+  const chars: string[] = [pick(upper), pick(lower), pick(digits), pick(symbols)];
+  while (chars.length < length) {
+    chars.push(pick(all));
+  }
+
+  for (let i = chars.length - 1; i > 0; i--) {
+    const j = randomBytes(4).readUInt32BE(0) % (i + 1);
+    const left = chars[i] ?? '';
+    const right = chars[j] ?? '';
+    chars[i] = right;
+    chars[j] = left;
+  }
+
+  return chars.join('');
+}

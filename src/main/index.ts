@@ -76,7 +76,15 @@ async function createWindow() {
   const bypassPersonaSetup = paths.scoped && process.env.BROWSER_CORE_TEST_SKIP_PERSONA === '1';
   const removeIpc = registerBrowserIpc(win, controller, development, paths.persona, bypassPersonaSetup);
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
-  const removeVaultIpc = registerVaultIpc(win, development);
+  const removeVaultIpc = registerVaultIpc(win, development, () => {
+  const tabs = (controller as unknown as {
+    tabs?: {
+      activeId?: string;
+      peekContents?: (id: string) => Electron.WebContents | null;
+    };
+  }).tabs;
+  return tabs?.activeId && tabs.peekContents ? tabs.peekContents(tabs.activeId) ?? null : null;
+});
   win.webContents.on('will-frame-navigate', (details) => {
     if (!details.isMainFrame || !isTrustedUiUrl(details.url, development)) details.preventDefault();
   });

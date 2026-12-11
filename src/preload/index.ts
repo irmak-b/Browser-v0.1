@@ -70,6 +70,15 @@ const vaultApi = Object.freeze({
   }): Promise<{ id: string; label: string; hint: string }> => ipcRenderer.invoke('vault:add', input),
   reveal: (input: { id: string; masterKey: string }): Promise<{ secret: string }> =>
     ipcRenderer.invoke('vault:reveal', input),
+  delete: (input: { id: string; masterKey: string }): Promise<{ deleted: boolean }> =>
+    ipcRenderer.invoke('vault:delete', input),
+  generateAndSave: (masterKey: string) =>
+    ipcRenderer.invoke('vault:generateAndSave', { masterKey }) as Promise<{
+      id: string;
+      label: string;
+      hint: string;
+      password: string;
+    }>,
 });
 
 contextBridge.exposeInMainWorld('vault', vaultApi);

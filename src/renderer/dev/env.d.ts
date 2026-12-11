@@ -10,6 +10,8 @@ export interface VaultApi {
     masterKey: string;
   }): Promise<{ id: string; label: string; hint: string }>;
   reveal(input: { id: string; masterKey: string }): Promise<{ secret: string }>;
+ delete(input: { id: string; masterKey: string }): Promise<{ deleted: boolean }>;
+ generateAndSave: (masterKey: string) => Promise<{ id: string; label: string; hint: string; password: string }>;
 }
 
 declare global {

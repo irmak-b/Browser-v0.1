@@ -15,6 +15,7 @@ export function DemoPassword() {
   const [labelInput, setLabelInput] = useState('');
   const [secretInput, setSecretInput] = useState('');
   const [statusText, setStatusText] = useState('');
+  const [confirmingDeleteId, setConfirmingDeleteId] = useState<string | null>(null);
 
   useEffect(() => {
     void (async () => {
@@ -51,6 +52,15 @@ export function DemoPassword() {
       setStatusText('Kayıt eklenemedi. Master Key doğrulamasını kontrol edin.');
     }
   }
+  async function handleGenerateAndSave() {
+    try {
+      const created = await window.vault.generateAndSave(masterInput);
+      setEntries((prev) => [created, ...prev]);
+      setStatusText(`Güçlü şifre üretildi, forma dolduruldu ve kaydedildi (${created.label}).`);
+    } catch {
+      setStatusText('Şifre üretilemedi/kaydedilemedi. Master Key ve aktif sekmeyi kontrol edin.');
+    }
+  }
 
   async function handleToggleReveal(id: string) {
     if (revealedMap[id]) {
@@ -68,6 +78,27 @@ export function DemoPassword() {
       setStatusText('');
     } catch {
       setStatusText('Master Key yanlış, şifre çözülemedi.');
+    }
+  }
+
+  async function handleConfirmDelete(id: string) {
+    if (!masterInput) {
+      setStatusText('Parola silmek için önce Master Key girin.');
+      return;
+    }
+
+    try {
+      await window.vault.delete({ id, masterKey: masterInput });
+      setEntries((prev) => prev.filter((item) => item.id !== id));
+      setRevealedMap((prev) => {
+        const next = { ...prev };
+        delete next[id];
+        return next;
+      });
+      setConfirmingDeleteId(null);
+      setStatusText('Parola kasadan silindi.');
+    } catch {
+      setStatusText('Master Key yanlış veya parola silinemedi.');
     }
   }
 
@@ -122,6 +153,9 @@ export function DemoPassword() {
           />
         </label>
         <button type="submit">Şifrele ve Ekle</button>
+        <button type="button" onClick={() => void handleGenerateAndSave()}>
+    Şifre Üret ve Kaydet
+  </button>
       </form>
 
       {entries.length === 0 ? (
@@ -155,16 +189,56 @@ export function DemoPassword() {
                   {revealed && <path d="m3 3 18 18" />}
                 </svg>
               </button>
+
+              <button
+                type="button"
+                aria-label="Parolayı sil"
+                onClick={() => {
+                  if (!masterInput) {
+                    setStatusText('Parola silmek için önce Master Key girin.');
+                    return;
+                  }
+                  setStatusText('');
+                  setConfirmingDeleteId(entry.id);
+                }}
+              >
+                Sil
+              </button>
             </div>
           );
         })
+      )}
+
+      {confirmingDeleteId && (
+        <div role="dialog" aria-label="Silme onayı">
+          <p>Emin misiniz?</p>
+          <p>
+            <strong>
+              {entries.find((item) => item.id === confirmingDeleteId)?.label ?? ''}
+            </strong>{' '}
+            kaydı kasadan kalıcı olarak silinecek.
+          </p>
+          <div>
+            <button
+              type="button"
+              onClick={() => void handleConfirmDelete(confirmingDeleteId)}
+            >
+              Sil
+            </button>
+            <button
+              type="button"
+              onClick={() => setConfirmingDeleteId(null)}
+            >
+              Vazgeç
+            </button>
+          </div>
+        </div>
       )}
 
       {statusText && <p role="status">{statusText}</p>}
     </div>
   );
 }
-
 export function DatabasePanel() {
   const [records, setRecords] = useState<DatabaseRecord[] | null>(null);
   const [pending, setPending] = useState(false);
@@ -203,7 +277,7 @@ export function DatabasePanel() {
         setMessage('Veritabanı bağlı değil. Kayıt eklenmedi.');
         return;
       }
-      setRecords(previous => [result, ...(previous ?? []).filter(record => record.id !== result.id)]);
+      setRecords((previous) => [result, ...(previous ?? []).filter((record) => record.id !== result.id)]);
       form.reset();
       setMessage('Kayıt eklendi.');
     } catch {
@@ -213,18 +287,39 @@ export function DatabasePanel() {
     }
   }
 
-  return <>
-    <p>Formu örnek verilerle deneyebilirsiniz.</p>
-    <button type="button" className="tools-action" disabled={pending} onClick={() => void readRecords()}>Verileri getir</button>
-    {records && (records.length ? <ul className="tools-list">
-      {records.map(record => <li key={record.id}><strong>{record.label}</strong><span>{record.value}</span></li>)}
-    </ul> : <p>Kayıt bulunamadı.</p>)}
-    <form className="database-form" onSubmit={event => void addRecord(event)} autoComplete="off">
-      <label>Başlık <input name="label" maxLength={80} required /></label>
-      <label>Değer <input name="value" maxLength={300} required /></label>
-      <button type="submit" disabled={pending}>Veri ekle</button>
-    </form>
-    {message && <p role="status">{message}</p>}
-    <DemoPassword />
-  </>;
+  return (
+    <>
+      <p>Formu örnek verilerle deneyebilirsiniz.</p>
+      <button type="button" className="tools-action" disabled={pending} onClick={() => void readRecords()}>
+        Verileri getir
+      </button>
+      {records && (records.length ? (
+        <ul className="tools-list">
+          {records.map((record) => (
+            <li key={record.id}>
+              <strong>{record.label}</strong>
+              <span>{record.value}</span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p>Kayıt bulunamadı.</p>
+      ))}
+      <form className="database-form" onSubmit={(event) => void addRecord(event)} autoComplete="off">
+        <label>
+          Başlık
+          <input name="label" maxLength={80} required />
+        </label>
+        <label>
+          Değer
+          <input name="value" maxLength={300} required />
+        </label>
+        <button type="submit" disabled={pending}>
+          Veri ekle
+        </button>
+      </form>
+      {message && <p role="status">{message}</p>}
+      <DemoPassword />
+    </>
+  );
 }
