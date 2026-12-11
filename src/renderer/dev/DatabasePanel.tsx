@@ -1,24 +1,168 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { addDatabaseRecord, fetchDatabaseRecords, type DatabaseRecord } from './database-service';
 
-const DEMO_PASSWORD = 'ornek-parola-42';
+interface VaultEntryItem {
+  id: string;
+  label: string;
+  hint: string;
+}
 
 export function DemoPassword() {
-  const [revealed, setRevealed] = useState(false);
-  return <div className="tools-password">
+  const [hasMaster, setHasMaster] = useState(false);
+  const [masterInput, setMasterInput] = useState('');
+  const [entries, setEntries] = useState<VaultEntryItem[]>([]);
+  const [revealedMap, setRevealedMap] = useState<Record<string, string>>({});
+  const [labelInput, setLabelInput] = useState('');
+  const [secretInput, setSecretInput] = useState('');
+  const [statusText, setStatusText] = useState('');
+
+  useEffect(() => {
+    void (async () => {
+      const status = await window.vault.status();
+      setHasMaster(status.hasMaster);
+      setEntries(await window.vault.list());
+    })();
+  }, []);
+
+  async function handleSetupMaster(event: FormEvent) {
+    event.preventDefault();
+    try {
+      await window.vault.setupMaster(masterInput);
+      setHasMaster(true);
+      setStatusText('Master Key oluşturuldu.');
+    } catch {
+      setStatusText('Master Key en az 6 karakter olmalı.');
+    }
+  }
+
+  async function handleAddEntry(event: FormEvent) {
+    event.preventDefault();
+    try {
+      const created = await window.vault.add({
+        label: labelInput,
+        secret: secretInput,
+        masterKey: masterInput,
+      });
+      setEntries((prev) => [created, ...prev]);
+      setLabelInput('');
+      setSecretInput('');
+      setStatusText('Parola AES-256 ile şifrelenip kasaya eklendi.');
+    } catch {
+      setStatusText('Kayıt eklenemedi. Master Key doğrulamasını kontrol edin.');
+    }
+  }
+
+  async function handleToggleReveal(id: string) {
+    if (revealedMap[id]) {
+      setRevealedMap((prev) => {
+        const next = { ...prev };
+        delete next[id];
+        return next;
+      });
+      return;
+    }
+
+    try {
+      const result = await window.vault.reveal({ id, masterKey: masterInput });
+      setRevealedMap((prev) => ({ ...prev, [id]: result.secret }));
+      setStatusText('');
+    } catch {
+      setStatusText('Master Key yanlış, şifre çözülemedi.');
+    }
+  }
+
+  if (!hasMaster) {
+    return (
+      <form className="database-form" onSubmit={(event) => void handleSetupMaster(event)}>
+        <label>
+          Master Key Belirle (min 6 karakter)
+          <input
+            type="password"
+            value={masterInput}
+            onChange={(event) => setMasterInput(event.target.value)}
+            required
+          />
+        </label>
+        <button type="submit">Kasayı Başlat</button>
+        {statusText && <p role="status">{statusText}</p>}
+      </form>
+    );
+  }
+
+  return (
     <div>
-      <span>Örnek parola</span>
-      <code>{revealed ? DEMO_PASSWORD : '••••••••••'}</code>
+      <label>
+        Master Key (Kilit Açma Anahtarı)
+        <input
+          type="password"
+          value={masterInput}
+          onChange={(event) => setMasterInput(event.target.value)}
+          placeholder="Master Key girin"
+        />
+      </label>
+
+      <form className="database-form" onSubmit={(event) => void handleAddEntry(event)}>
+        <label>
+          Site / Hesap Adı
+          <input
+            value={labelInput}
+            onChange={(event) => setLabelInput(event.target.value)}
+            placeholder="Örn: Netflix"
+            required
+          />
+        </label>
+        <label>
+          Parola
+          <input
+            type="password"
+            value={secretInput}
+            onChange={(event) => setSecretInput(event.target.value)}
+            placeholder="Şifrelenecek parola"
+            required
+          />
+        </label>
+        <button type="submit">Şifrele ve Ekle</button>
+      </form>
+
+      {entries.length === 0 ? (
+        <p>Kasada henüz kayıtlı parola yok.</p>
+      ) : (
+        entries.map((entry) => {
+          const revealed = revealedMap[entry.id];
+          return (
+            <div key={entry.id} className="tools-password">
+              <div>
+                <span>{entry.label}</span>
+                <code>{revealed ?? entry.hint}</code>
+              </div>
+              <button
+                type="button"
+                className="tools-icon"
+                aria-label={revealed ? 'Parolayı gizle' : 'Parolayı çöz'}
+                onClick={() => void handleToggleReveal(entry.id)}
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  width="18"
+                  height="18"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.7"
+                  aria-hidden="true"
+                >
+                  <path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z" />
+                  <circle cx="12" cy="12" r="2.5" />
+                  {revealed && <path d="m3 3 18 18" />}
+                </svg>
+              </button>
+            </div>
+          );
+        })
+      )}
+
+      {statusText && <p role="status">{statusText}</p>}
     </div>
-    <button type="button" className="tools-icon" aria-label={revealed ? 'Örnek parolayı gizle' : 'Örnek parolayı göster'}
-      onClick={() => setRevealed(value => !value)}>
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
-        <path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z" />
-        <circle cx="12" cy="12" r="2.5" />
-        {revealed && <path d="m3 3 18 18" />}
-      </svg>
-    </button>
-  </div>;
+  );
 }
 
 export function DatabasePanel() {

@@ -10,6 +10,7 @@ import { registerUiProtocol } from './ui-protocol';
 import { denyPermissions } from './browser/permission-policy';
 import { instanceDirectory } from './browser/instance-key';
 import version from '../../app-version.json';
+import { registerVaultIpc } from './security/vault-ipc';
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
 app.setName('Browser Core');
@@ -71,6 +72,7 @@ async function createWindow() {
   win.setMenu(null);
   const controller = new BrowserController(win, fixture!.url);
   const removeIpc = registerBrowserIpc(win, controller, development);
+  const removeVaultIpc = registerVaultIpc(win, development);
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-frame-navigate', (details) => {
     if (!details.isMainFrame || !isTrustedUiUrl(details.url, development)) details.preventDefault();
@@ -88,7 +90,7 @@ async function createWindow() {
   let allowClose = false;
   let closing = false;
   win.on('close', (event) => {
-    if (allowClose) { removeIpc(); controller.dispose(); return; }
+    if (allowClose) { removeIpc(); removeVaultIpc(); controller.dispose(); return; }
     event.preventDefault();
     if (closing) return;
     closing = true;
