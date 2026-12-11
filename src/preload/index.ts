@@ -78,6 +78,32 @@ const api: BrowserApi = Object.freeze<BrowserApi>({
     return () => { ipcRenderer.removeListener(CHANNEL.focusAddress, listener); };
   },
 });
+contextBridge.exposeInMainWorld('browser', api);
+const vaultApi = Object.freeze({
+  status: (): Promise<{ hasMaster: boolean }> => ipcRenderer.invoke('vault:status'),
+  setupMaster: (masterKey: string): Promise<{ hasMaster: boolean }> =>
+    ipcRenderer.invoke('vault:setupMaster', masterKey),
+  list: (): Promise<Array<{ id: string; label: string; hint: string }>> =>
+    ipcRenderer.invoke('vault:list'),
+  add: (input: {
+    label: string;
+    secret: string;
+    masterKey: string;
+  }): Promise<{ id: string; label: string; hint: string }> => ipcRenderer.invoke('vault:add', input),
+  reveal: (input: { id: string; masterKey: string }): Promise<{ secret: string }> =>
+    ipcRenderer.invoke('vault:reveal', input),
+  delete: (input: { id: string; masterKey: string }): Promise<{ deleted: boolean }> =>
+    ipcRenderer.invoke('vault:delete', input),
+  generateAndSave: (masterKey: string) =>
+    ipcRenderer.invoke('vault:generateAndSave', { masterKey }) as Promise<{
+      id: string;
+      label: string;
+      hint: string;
+      password: string;
+    }>,
+});
+
+contextBridge.exposeInMainWorld('vault', vaultApi);
 if (location.pathname === '/mascot.html') {
   const popup: MascotPopupApi = {
     appearance: () => ipcRenderer.invoke(CHANNEL.mascotAppearance),

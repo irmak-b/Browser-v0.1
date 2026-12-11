@@ -8,6 +8,7 @@ import { isTrustedUiUrl } from './browser/policy';
 import { registerBrowserIpc } from './ipc';
 import { registerUiProtocol } from './ui-protocol';
 import { denyPermissions } from './browser/permission-policy';
+import { registerVaultIpc } from './security/vault-ipc';
 import { instancePaths } from './browser/instance-key';
 import { LocalBookmarkStore } from './browser/bookmarks';
 import { MascotPopup } from './browser/mascot-popup';
@@ -94,6 +95,15 @@ async function createWindow() {
   const bypassPersonaSetup = paths.scoped && process.env.BROWSER_CORE_TEST_SKIP_PERSONA === '1';
   const removeIpc = registerBrowserIpc(win, controller, development, bookmarks, paths.persona, bypassPersonaSetup, mascotPopup, account, vault);
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  registerVaultIpc(win, development, () => {
+  const tabs = (controller as unknown as {
+    tabs?: {
+      activeId?: string;
+      peekContents?: (id: string) => Electron.WebContents | null;
+    };
+  }).tabs;
+  return tabs?.activeId && tabs.peekContents ? tabs.peekContents(tabs.activeId) ?? null : null;
+});
   win.webContents.on('will-frame-navigate', (details) => {
     if (!details.isMainFrame || !isTrustedUiUrl(details.url, development)) details.preventDefault();
   });
