@@ -20,6 +20,9 @@ export function faviconCandidates(page: string, urls: string[]): string[] {
     }
     if (candidates.size === 3) break;
   }
+  // Sites sometimes provide only a CDN link, or Chromium reports no custom URL.
+  // Try the standard path on the page's own origin without following redirects.
+  candidates.add(new URL('/favicon.ico', origin).href);
   return [...candidates];
 }
 
@@ -55,7 +58,8 @@ async function fetchBytes(session: Session, url: string, signal: AbortSignal) {
   let length = 0;
   let complete = false;
   try {
-    if (!response.ok || Number(response.headers.get('content-length')) > maxBytes) return;
+    if (!response.ok || Number(response.headers.get('content-length')) > maxBytes
+      || /^text\//i.test(response.headers.get('content-type') ?? '')) return;
     while (true) {
       const chunk = await reader.read();
       if (chunk.done) { complete = true; return Buffer.concat(chunks, length); }
@@ -70,11 +74,11 @@ async function fetchBytes(session: Session, url: string, signal: AbortSignal) {
 }
 
 export async function loadFavicon(session: Session, urls: string[], abort: AbortSignal) {
-  const signal = AbortSignal.any([abort, AbortSignal.timeout(3000)]);
   for (const url of urls) {
-    if (signal.aborted) break;
+    if (abort.aborted) break;
     try {
-      const bytes = url.startsWith('data:')
+      const signal = AbortSignal.any([abort, AbortSignal.timeout(2500)]);
+      const bytes = /^data:/i.test(url)
         ? Buffer.from(url.slice(url.indexOf(',') + 1), 'base64')
         : await fetchBytes(session, url, signal);
       if (!bytes || bytes.length > maxBytes || signal.aborted) continue;

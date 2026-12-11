@@ -1,11 +1,10 @@
-:root[data-character='creational'] { --c-title-from: #f5c242; --c-title-to: #a97be8; --c-address: #d9aea4; }
-:root[data-character='cyber']      { --c-title-from: #4f9a45; --c-title-to: #bff560; --c-address: #9a9fb5; }
-:root[data-character='developer']  { --c-title-from: #1d2a4d; --c-title-to: #2f64b3; --c-address: #94b5a8; }
+:root[data-character='creational'] { --c-title-from: #f5c242; --c-title-to: #a97be8; }
+:root[data-character='cyber']      { --c-title-from: #4f9a45; --c-title-to: #bff560; }
+:root[data-character='developer']  { --c-title-from: #1d2a4d; --c-title-to: #2f64b3; }
 
-:root[data-character] .tabs-row {
+:root[data-character] .shell[data-theme='light'] .tabs-row {
   background: linear-gradient(90deg, var(--c-title-from), var(--c-title-to));
 }
-:root[data-character] .address { background: var(--c-address); }
 
 /* Yeni sekme: yalnız normal boş sekme; "yanıt vermiyor" uyarısı (role=alert) hariç */
 :root[data-character] .site-area .empty:not([role='alert']) {

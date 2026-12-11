@@ -83,6 +83,27 @@ test('B38/B41: standalone Windows folder launches packaged app without Node modu
   await expect(ui.getByLabel('Geçmiş servisi denemesi')).toHaveCount(0);
   expect(await ui.evaluate(()=>window.browser.switchDevelopmentIdentity('test-b'))).toMatchObject({ok:false,errorCode:'POLICY_BLOCKED'});
   expect(await ui.evaluate(()=>window.browser.setDevelopmentHistoryMode('offline'))).toMatchObject({ok:false,errorCode:'POLICY_BLOCKED'});
+  // Exercise persona styling with the packaged shell's live native-theme events.
+  await ui.evaluate(() => { document.documentElement.dataset.character = 'cyber'; });
+  const address = ui.getByRole('textbox', { name: 'Sayfa adresi' });
+  const addressField = ui.locator('.address');
+  await mainEvaluate("require('electron').nativeTheme.themeSource = 'dark'");
+  await expect(ui.locator('.shell')).toHaveAttribute('data-theme', 'dark');
+  await expect(ui.locator('header')).toHaveCSS('background-color', 'rgb(23, 26, 33)');
+  await expect(ui.locator('.tabs-row')).toHaveCSS('background-image', 'none');
+  await expect(ui.getByRole('tab').first()).toHaveCSS('color', 'rgb(242, 244, 251)');
+  await address.fill('youtube.com');
+  await expect(addressField).toHaveCSS('background-color', 'rgb(36, 40, 49)');
+  await expect(address).toHaveCSS('color', 'rgb(242, 244, 251)');
+  await mainEvaluate("require('electron').nativeTheme.themeSource = 'light'");
+  await expect(ui.locator('.shell')).toHaveAttribute('data-theme', 'light');
+  await expect(ui.locator('header')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await expect(addressField).toHaveCSS('background-color', 'rgb(243, 245, 250)');
+  await expect(address).toHaveCSS('color', 'rgb(36, 54, 88)');
+  await expect(address).toHaveValue('youtube.com');
+  await address.fill('');
+  await ui.evaluate(() => { delete document.documentElement.dataset.character; });
+  await mainEvaluate("require('electron').nativeTheme.themeSource = 'system'");
   await ui.getByRole('button',{name:'Test sayfasını aç',exact:true}).click();
   await expect(ui.getByTestId('page-status')).toHaveText('Hazır');
   await expect(ui.getByTestId('page-title')).toHaveText('Wizuard — Test Sayfası');

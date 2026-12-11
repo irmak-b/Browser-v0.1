@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { app, dialog, type BrowserWindow, type WebContents } from 'electron';
+import { app, dialog, nativeTheme, type BrowserWindow, type WebContents } from 'electron';
 import { BrowserFault, CHANNEL, LAYOUT, type DevelopmentIdentity, type DevelopmentTheme, type DevelopmentHistoryMode, type BrowserSnapshot, type ViewportRequest, type Bounds, type ResourceSnapshot } from '../../shared/contracts';
 import version from '../../../app-version.json';
 import { safeBounds } from './layout';
@@ -23,7 +23,14 @@ export class BrowserController {
   private revision = 0;
   private contextEpoch = randomUUID();
   private identity: DevelopmentIdentity = 'test-a';
-  private theme: DevelopmentTheme = 'light';
+  private themeOverride?: DevelopmentTheme;
+  private systemTheme: DevelopmentTheme = nativeTheme.shouldUseDarkColors ? 'dark' : 'light';
+  private readonly onSystemThemeUpdated = () => {
+    const theme = nativeTheme.shouldUseDarkColors ? 'dark' : 'light';
+    if (theme === this.systemTheme) return;
+    this.systemTheme = theme;
+    if (!this.themeOverride) this.publish();
+  };
   private switching = false;
   private modalDepth = 0;
   private readonly sessions: SiteSessions;
@@ -80,6 +87,7 @@ export class BrowserController {
     this.idleMemory=new IdleMemory(window,()=>this.tabs?.entries().length??0);
     this.tabs = this.createTabs();
     this.tabs.open();
+    nativeTheme.on('updated', this.onSystemThemeUpdated);
   }
   get epoch() { return this.contextEpoch; }
   bookmarkIdentity(expectedEpoch: unknown) {
@@ -144,7 +152,7 @@ export class BrowserController {
   }
   setTheme(theme: DevelopmentTheme) {
     if (app.isPackaged) throw new BrowserFault('POLICY_BLOCKED', 'Tema denemesi yalnız geliştirmede.');
-    this.available(); this.theme = theme; this.publish(); return null;
+    this.available(); this.themeOverride = theme; this.publish(); return null;
   }
   approveDownload(id: string) { this.available(); return this.downloads.approve(id); }
   cancelDownload(id: string) { this.available(); return this.downloads.cancel(id); }
@@ -166,7 +174,7 @@ export class BrowserController {
       canRestoreClosedTab: this.tabs.canRestoreClosedTab,
       dataMode: 'mock', persistenceStatus: 'not-connected', fixtureUrl: this.fixtureUrl,
       appVersion: version.display, viewportRevision: this.lastViewportRevision, notice: this.notice,
-      developmentIdentity: this.identity, developmentControls: !app.isPackaged, theme: this.theme,
+      developmentIdentity: this.identity, developmentControls: !app.isPackaged, theme: this.themeOverride ?? this.systemTheme,
       downloads: this.downloads.snapshots(),
       history: this.history.snapshot(this.historySink.mode),
     };
@@ -411,5 +419,5 @@ export class BrowserController {
     this.placeMascot?.(bounds, request.visible && this.modalDepth === 0 && !this.fullscreen.contents, this.contextEpoch);
     return bounds;
   }
-  dispose() { this.disposed = true; clearImmediate(this.stateNotification); this.stateNotification = undefined; this.downloadNotification = false; this.pageTools.dispose(); this.permissions.dispose(); this.fullscreen.dispose(); this.idleMemory.dispose();this.sessions.dispose();this.history.dispose(); this.downloads.dispose(); this.tabs.dispose(); }
+  dispose() { this.disposed = true; nativeTheme.off('updated', this.onSystemThemeUpdated); clearImmediate(this.stateNotification); this.stateNotification = undefined; this.downloadNotification = false; this.pageTools.dispose(); this.permissions.dispose(); this.fullscreen.dispose(); this.idleMemory.dispose();this.sessions.dispose();this.history.dispose(); this.downloads.dispose(); this.tabs.dispose(); }
 }

@@ -2,9 +2,14 @@
 
 Electron, React ve TypeScript tabanlı masaüstü tarayıcı çekirdeği. Chromium sayfaları ayrı `WebContentsView` içinde çalışır.
 
-**Sürüm:** V1.0.24.0 · **Temel plan:** BrowserPlan V1.0.1.0
+**Sürüm:** V1.0.24.1 · **Temel plan:** BrowserPlan V1.0.1.0
 
 ## Sürüm notları
+
+### V1.0.24.1 — Koyu araç çubuğu ve simge düzeltmeleri
+
+- Sekme ve adres çubuğu Windows’un açık veya koyu temasını izler. Adres alanı yazarken okunabilir kalır.
+- Sekme simgesi eksik olduğunda Wizuard sitenin kendi alanındaki standart simge adresini dener. Pusula görev çubuğunda daha büyük görünür.
 
 ### V1.0.24.0 — Wizuard logosu ve site simgeleri
 

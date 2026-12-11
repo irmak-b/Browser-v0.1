@@ -108,3 +108,9 @@ V1.0.17.0 menüden yer imi işlemlerini, yeniden başlatmada kalıcılığı, pr
 [YAPILDI] Windows x64 ortamında `npm run typecheck`, `npm test` (96 test), `npm run build` ve `npm run test:packaged -- windows.spec.ts` (1 test) çıkış 0. Windows kabuğu EXE’den mor-altın 32×32 şeffaf simgeyi çıkardı. EXE’nin SHA-256 değeri paket manifestiyle eşleşti.
 
 [YAPILDI] `npm run test:electron -- tests/electron/tab-favicon.spec.ts tests/electron/a1.spec.ts tests/electron/tab-audio.spec.ts tests/electron/navigation-cancel.spec.ts tests/electron/persona.spec.ts` çıkış 0, 22 test. Farklı sekmeler kendi simgelerini korudu. Eksik simgede varsayılan gösterge döndü. Simge isteği site çerezi taşımadı. Gerçek YouTube sayfası, bağımsız EXE’de kendi 48×48 ICO dosyasını sekme satırında 16 piksel olarak gösterdi.
+
+## V1.0.24.1 — Açık ve koyu araç çubuğu, okunur simgeler
+
+[YAPILDI] Windows x64 üzerinde `npm run typecheck`, `npm test` (96 test), `npm run build`, hedefli Electron paketi (8 test) ve `npm run test:packaged -- windows.spec.ts` (1 test) çıkış 0. Paketli uygulama işletim sistemi tema olayını aldı. Açık ve koyu temada adres arka planı, yazı rengi ve yazılan metin doğrulandı. 1, 1,25 ve 1,5 ölçeklerinde araç çubuğu yerleşimi ve sayfa gezinmesi doğrulandı.
+
+[YAPILDI] Gerçek YouTube ve Google simgeleri paketli uygulamada 16 piksel olarak görüntülendi. Google, aynı kaynaklı standart simge adresini kullandı. Windows kabuğunun yeni EXE’den çıkardığı şeffaf 32×32 simgenin çizim sınırları 28×28 piksel. Önceki paket 21×22 piksel kullanıyordu. Yeni EXE’nin SHA-256 değeri paket manifestiyle eşleşti.

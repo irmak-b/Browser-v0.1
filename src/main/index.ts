@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 import { mkdirSync } from 'node:fs';
-import { app, BrowserWindow, protocol, safeStorage, session } from 'electron';
+import { app, BrowserWindow, nativeTheme, protocol, safeStorage, session } from 'electron';
 import { DEV_UI_ORIGIN, UI_URL } from '../shared/contracts';
 import { BrowserController, SECURE_PREFERENCES } from './browser/controller';
 import { startFixture } from './browser/fixture';
@@ -68,7 +68,7 @@ async function createWindow() {
   const win = new BrowserWindow({
     width: 1200, height: 820, minWidth: 880, minHeight: 580,
     ...(process.platform === 'win32' ? { icon: join(__dirname, 'wizuard.ico') } : {}),
-    title: release.product, backgroundColor: '#edf1f8', show: false,
+    title: release.product, backgroundColor: nativeTheme.shouldUseDarkColors ? '#171a21' : '#edf1f8', show: false,
     webPreferences: {
       ...SECURE_PREFERENCES, session: uiSession,
       preload: join(__dirname, '../preload/index.cjs'), navigateOnDragDrop: false,

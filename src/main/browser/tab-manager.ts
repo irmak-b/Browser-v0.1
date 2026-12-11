@@ -489,6 +489,7 @@ export class TabManager {
         void wc.executeJavaScriptInIsolatedWorld(1001, [{ code: `window.scrollTo(${x},${y});void 0` }]).catch(() => {});
       }
       record.resuming = false;
+      if (!record.faviconRequest) updateFavicon([]);
       this.scheduleSleep();
       if (id === this.selectedId) this.watchdog.activity();
     };
@@ -497,9 +498,9 @@ export class TabManager {
         pageState({ title: wc.getTitle().slice(0, 512) });
       }
     };
-    const faviconUpdated = (_event: Electron.Event, favicons: string[]) => {
+    const updateFavicon = (favicons: string[]) => {
       const current = () => this.live(record) && record.view === view && !record.closing && !record.awaitingStart
-        && !record.sleepClosing && !wc.isDestroyed() && record.committedEpoch === record.epoch;
+        && !record.sleepClosing && !wc.isDestroyed() && record.committedEpoch === record.epoch && !record.state.errorCode;
       if (!current() || !/^https?:/.test(wc.getURL())) return;
       const urls = faviconCandidates(wc.getURL(), favicons);
       const previous = record.faviconRequest;
@@ -514,6 +515,7 @@ export class TabManager {
         this.publish(record, { faviconRevision: icon ? record.faviconRevision : undefined });
       });
     };
+    const faviconUpdated = (_event: Electron.Event, favicons: string[]) => updateFavicon(favicons);
     const inPage = (_event: Electron.Event, nextUrl: string, mainFrame: boolean) => {
       if (!this.live(record) || !mainFrame) return;
       // A same-document address-bar/history request emits no did-navigate or

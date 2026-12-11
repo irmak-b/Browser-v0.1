@@ -7,8 +7,15 @@ import { resolve } from 'node:path';
 test('tabs display their own icons and replace an icon on navigation or missing artwork', async () => {
   const icon = readFileSync(resolve('src/renderer/assets/wizuard-mark.png'));
   const otherIcon = 'R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+  let defaultIconAvailable = false;
+  let defaultIconRequests = 0;
   const server = createServer((request, response) => {
     if (request.url === '/first.png') {
+      response.writeHead(200, { 'Content-Type': 'image/png' }).end(icon);
+      return;
+    }
+    if (request.url === '/favicon.ico' && defaultIconAvailable) {
+      defaultIconRequests++;
       response.writeHead(200, { 'Content-Type': 'image/png' }).end(icon);
       return;
     }
@@ -20,6 +27,8 @@ test('tabs display their own icons and replace an icon on navigation or missing 
       response.end(`<title>Second icon</title><link rel="icon" href="data:image/gif;base64,${otherIcon}">`);
     } else if (request.url === '/missing') {
       response.end('<title>Missing icon</title><link rel="icon" href="/no-image">');
+    } else if (request.url === '/default') {
+      response.end('<title>Standard icon</title><link rel="icon" href="https://images.invalid/custom.ico">');
     } else {
       response.writeHead(404).end('Missing icon');
     }
@@ -57,6 +66,12 @@ test('tabs display their own icons and replace an icon on navigation or missing 
       await expect(missing.locator('.tab-favicon')).toHaveText('◇');
       await expect(missing.locator('img')).toHaveCount(0);
       await expect(first).toHaveJSProperty('naturalWidth', 256);
+
+      defaultIconAvailable = true;
+      expect((await openTab('/default')).ok).toBe(true);
+      const standard = ui.getByRole('tab', { name: 'Standard icon', exact: true }).locator('.tab-favicon img');
+      await expect(standard).toHaveJSProperty('naturalWidth', 256);
+      expect(defaultIconRequests).toBeGreaterThan(0);
     } finally { await app.close(); }
   } finally {
     server.closeAllConnections();
