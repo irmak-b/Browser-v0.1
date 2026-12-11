@@ -9,7 +9,7 @@ import { PackagedDriver } from '../tests/packaged/driver';
 async function main() {
   const output = process.argv[2], cycles = Number(process.argv[3] ?? 6);
   if (!output || existsSync(output) || !Number.isInteger(cycles) || cycles < 3 || cycles > 10) throw Error('New output path and 3–10 cycles required');
-  const executable = resolve(`artifacts/BrowserCore_${version.display}_Windows_x64/BrowserCore.exe`);
+  const executable = resolve(`artifacts/${version.product}_${version.display}_Windows_x64/${version.product}.exe`);
   if (!existsSync(executable)) throw Error('Existing packaged runtime required; no download started');
   const d = new PackagedDriver(), env = {...process.env}; delete env.ELECTRON_RUN_AS_NODE; delete env.ELECTRON_RENDERER_URL; delete env.NODE_OPTIONS;
   const wait = (ms: number) => new Promise(done => setTimeout(done, ms));
@@ -30,7 +30,7 @@ async function main() {
   try {
     await d.launch(executable, env, false, [], {mainOnly:true});
     report.stage='ready'; let ready=false;
-    for (let i=0;i<100;i++) { try { if (await d.evaluateUi("!!window.browser && document.body.innerText.includes('Browser Core bağlı')")) {ready=true;break;} } catch {} await wait(50); }
+    for (let i=0;i<100;i++) { try { if (await d.evaluateUi("!!window.browser && document.body.innerText.includes('Wizuard bağlı')")) {ready=true;break;} } catch {} await wait(50); }
     if (!ready) throw Error('UI readiness timeout');
     await d.evaluate("require('electron').dialog.showMessageBox=async()=>({response:0,checkboxChecked:false});void 0");
     await wait(2000); report.baseline=await sample(); save();

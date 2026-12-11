@@ -6,7 +6,7 @@ $taskOutput=[IO.Path]::GetFullPath((Join-Path $taskRoot $OutputPath))
 if(-not $taskExe.StartsWith((Join-Path $taskRoot 'artifacts')+'\',[StringComparison]::OrdinalIgnoreCase)-or-not $taskOutput.StartsWith((Join-Path $taskRoot 'docs/evidence')+'\',[StringComparison]::OrdinalIgnoreCase)){throw 'Owned package and workspace evidence only'}
 $report=if(Test-Path -LiteralPath $taskOutput){Get-Content -LiteralPath $taskOutput -Raw|ConvertFrom-Json}else{[pscustomobject]@{rootPid=$RootPid;method='Exact owned executable and root descendant graph; native CPU seconds/private committed MiB/working set. Stage snapshots only, no process commandlines/environment/profile reads. Working sets can double-count shared pages. No physical-memory or fixed-duration CPU benchmark claim.';samples=@()}}
 if($report.rootPid-ne$RootPid-or@($report.samples|Where-Object stage -EQ $Stage).Count){throw 'New stage and same owned root required'}
-$rows=@(Get-CimInstance Win32_Process -Filter "Name='BrowserCore.exe'"|Where-Object ExecutablePath -EQ $taskExe)
+$rows=@(Get-CimInstance Win32_Process -Filter "Name='Wizuard.exe' OR Name='BrowserCore.exe'"|Where-Object ExecutablePath -EQ $taskExe)
 if($RootPid-notin$rows.ProcessId){throw 'Owned root closed'}
 $ids=[Collections.Generic.HashSet[int]]::new();[void]$ids.Add($RootPid)
 do{$added=$false;foreach($row in $rows){if($ids.Contains([int]$row.ParentProcessId)-and$ids.Add([int]$row.ProcessId)){$added=$true}}}while($added)

@@ -5,8 +5,9 @@ import { readFileSync, existsSync } from 'node:fs';
 import { once } from 'node:events';
 import version from '../../app-version.json';
 
-const directory=resolve('artifacts',`BrowserCore_${version.display}_Windows_x64`);
-const executablePath=resolve(directory,'BrowserCore.exe');
+const versionedDirectory=resolve('artifacts',`${version.product}_${version.display}_Windows_x64`);
+const directory=existsSync(versionedDirectory)?versionedDirectory:resolve('artifacts',version.product);
+const executablePath=resolve(directory,`${version.product}.exe`);
 let child: ChildProcess;
 let browser: Browser;
 let ui: Page;
@@ -64,18 +65,20 @@ test('B38/B41: standalone Windows folder launches packaged app without Node modu
   browser=await chromium.connectOverCDP(endpoint);
   const context=browser.contexts()[0]!;
   ui=context.pages().find(p=>p.url()==='app://browser/index.html')??await context.waitForEvent('page');
-  await expect(ui.getByText('Browser Core bağlı',{exact:true})).toBeVisible();
+  await expect(ui).toHaveTitle(version.product);
+  await expect(ui.getByText('Wizuard bağlı',{exact:true})).toBeVisible();
   await ui.getByRole('button',{name:'Bilgi paneli',exact:true}).click();
   await expect(ui.getByText(version.display,{exact:true})).toBeVisible();
   expect(ui.url()).toBe('app://browser/index.html');
-  expect(await mainEvaluate("({packaged:require('electron').app.isPackaged,version:require('electron').app.getVersion()})")).toEqual({packaged:true,version:version.package});
+  expect(await mainEvaluate("({packaged:require('electron').app.isPackaged,version:require('electron').app.getVersion(),name:require('electron').app.getName()})"))
+    .toEqual({packaged:true,version:version.package,name:version.product});
   await expect(ui.getByLabel('Test kullanıcısı')).toHaveCount(0);
   await expect(ui.getByLabel('Geçmiş servisi denemesi')).toHaveCount(0);
   expect(await ui.evaluate(()=>window.browser.switchDevelopmentIdentity('test-b'))).toMatchObject({ok:false,errorCode:'POLICY_BLOCKED'});
   expect(await ui.evaluate(()=>window.browser.setDevelopmentHistoryMode('offline'))).toMatchObject({ok:false,errorCode:'POLICY_BLOCKED'});
   await ui.getByRole('button',{name:'Test sayfasını aç',exact:true}).click();
   await expect(ui.getByTestId('page-status')).toHaveText('Hazır');
-  await expect(ui.getByTestId('page-title')).toHaveText('Browser Core — Test Sayfası');
+  await expect(ui.getByTestId('page-title')).toHaveText('Wizuard — Test Sayfası');
   const result=await ui.evaluate(()=>window.browser.getState());
   expect(result.ok&&result.data.developmentControls).toBe(false);
   expect(result.ok&&result.data.history.entries.length).toBe(0);
@@ -84,6 +87,7 @@ test('B38/B41: standalone Windows folder launches packaged app without Node modu
   await ui.screenshot({path:'docs/evidence/p2-v1.0.14.0-packaged-shell.png'});
   const manifest=JSON.parse(readFileSync(resolve(directory,'PACKAGE_INFO.json'),'utf8').replace(/^\uFEFF/,''));
   expect(manifest.appVersion).toBe(version.display);expect(manifest.newDownloads).toBe(0);
+  expect(manifest.productName).toBe(version.product);expect(manifest.executable).toBe(`${version.product}.exe`);
   const exit=once(child,'exit');await mainEvaluate("require('electron').BrowserWindow.getAllWindows()[0].close()");await exit;
   expect(child.exitCode).toBe(0);
 });

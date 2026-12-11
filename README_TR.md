@@ -1,4 +1,4 @@
-# Geliştirme ve çalıştırma
+# Wizuard — geliştirme ve çalıştırma
 
 ## Teknoloji
 

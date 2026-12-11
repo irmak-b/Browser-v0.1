@@ -90,7 +90,7 @@ function App() {
     void window.browser.getState().then((result) => {
       if (mounted && result.ok) accept(result.data);
       else if (mounted && !result.ok) setError(result.message);
-    }).catch(() => { if (mounted) setError('Browser Core bağlantısı kurulamadı.'); });
+    }).catch(() => { if (mounted) setError('Wizuard bağlantısı kurulamadı.'); });
     return () => { mounted = false; unsubscribe(); unsubscribeFocus(); unsubscribeFind(); };
   }, []);
 
@@ -144,7 +144,7 @@ function App() {
       if (expectedTabId && expectedTabId !== latestSnapshot.current?.activeTabId) return;
       if (!result.ok) setError(result.message);
     }
-    catch { setError('Browser Core yanıt vermedi. Tekrar deneyebilirsiniz.'); }
+    catch { setError('Wizuard yanıt vermedi. Tekrar deneyebilirsiniz.'); }
   }
   function navigate(event: FormEvent) {
     event.preventDefault();
@@ -231,7 +231,7 @@ function App() {
         {state?.popups && <button type="button" className="panel-toggle" aria-label="Popup ayarları" aria-controls="browser-info-panel"
           title={`${state.popups.blockedCount} popup engellendi · Ayarları aç`} onClick={() => { closeMascot(); setPanel('info'); }}>▣{state.popups.blockedCount > 0 && <span className="panel-badge">{state.popups.blockedCount > 9 ? '9+' : state.popups.blockedCount}</span>}</button>}
         <button type="submit" className="go-button" aria-label="Adrese git" title="Adrese git (Enter)">→</button>
-        <span className="connection-state" role="status" title={state ? 'Browser Core bağlı' : 'Bağlanıyor…'}><span className={`dot ${state ? 'ready' : ''}`} /><span className="sr-only">{state ? 'Browser Core bağlı' : 'Bağlanıyor…'}</span></span>
+        <span className="connection-state" role="status" title={state ? 'Wizuard bağlı' : 'Bağlanıyor…'}><span className={`dot ${state ? 'ready' : ''}`} /><span className="sr-only">{state ? 'Wizuard bağlı' : 'Bağlanıyor…'}</span></span>
         <button ref={panelButton} type="button" className="panel-toggle" aria-label="Bilgi paneli" aria-controls="browser-info-panel" aria-expanded={panelOpen}
           title={error || state?.notice || (tab?.errorCode ? `Sayfa hatası: ${tab.errorCode}` : 'Bilgi panelini aç/kapat')}
           onClick={() => { closeMascot(); setPanel(current => current === 'info' ? null : 'info'); }}>ⓘ{(error || state?.notice || tab?.errorCode || state?.downloads.some(item => item.status === 'awaiting-approval')) && <span className="panel-badge" aria-label="İlgilenilmesi gereken bildirim">!</span>}</button>

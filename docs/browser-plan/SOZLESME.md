@@ -1,4 +1,4 @@
-# UI–Browser Core sözleşmesi
+# Wizuard UI–çekirdek sözleşmesi
 
 **ProtocolVersion:** 1. Asıl tip kaynağı [contracts.ts](../../src/shared/contracts.ts) dosyasıdır. Sabit komut köprüsü [preload](../../src/preload/index.ts) üzerinden sunulur.
 

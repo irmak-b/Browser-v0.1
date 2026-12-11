@@ -68,7 +68,7 @@ async function main(){
   for(let i=0;i<100;i++){try{if(await d.evaluateUi('!!window.browser'))break;}catch{}await wait(50);}
   const state=await command('getState');if(!state.ok)throw new Error('State unavailable');
   launchInfo={version:state.data.appVersion,gpuStatusTiming:'Startup snapshot can precede gpu-info-update and is not authoritative. Compare post-initialization feature status in samples.',...await d.evaluate("({electron:process.versions.electron,chrome:process.versions.chrome,discardableGpuCacheMiB:require('electron').app.commandLine.getSwitchValue('force-gpu-mem-discardable-limit-mb'),hardwareAcceleration:require('electron').app.isHardwareAccelerationEnabled(),gpuFeatures:require('electron').app.getGPUFeatureStatus()})")};
-  await d.evaluate(`(()=>{const w=require('electron').BrowserWindow.getAllWindows()[0];w.setTitle('Browser Core · Yerel GPU tanısı');${background?'w.hide();':'if(w.isMinimized())w.restore();w.show();w.focus();'}})()`);
+  await d.evaluate(`(()=>{const w=require('electron').BrowserWindow.getAllWindows()[0];w.setTitle('Wizuard · Yerel GPU tanısı');${background?'w.hide();':'if(w.isMinimized())w.restore();w.show();w.focus();'}})()`);
   await wait(2000);await sample('empty-baseline',0);
   for(let cycle=1;cycle<=cycles;cycle++){
    const ids:string[]=[];

@@ -19,7 +19,7 @@ test.beforeAll(async()=>{
   await new Promise<void>(resolve=>server.listen(0,'127.0.0.1',resolve));origin=`http://127.0.0.1:${(server.address() as {port:number}).port}`;
   const env=Object.fromEntries(Object.entries(process.env).filter((entry):entry is [string,string]=>entry[1]!==undefined));delete env.ELECTRON_RUN_AS_NODE;delete env.ELECTRON_RENDERER_URL;
   app=await electron.launch({args:[resolve('.')],env,chromiumSandbox:true});app.process().stderr?.on('data',(chunk:Buffer)=>{if(/UnhandledPromiseRejection|Uncaught Exception|FATAL:/.test(chunk.toString()))errors.push(chunk.toString());});
-  ui=await app.firstWindow();await expect(ui.getByText('Browser Core bağlı',{exact:true})).toBeVisible();
+  ui=await app.firstWindow();await expect(ui.getByText('Wizuard bağlı',{exact:true})).toBeVisible();
 });
 test.beforeEach(async()=>{const s=await state();await ui.evaluate(id=>window.browser.switchDevelopmentIdentity(id as 'test-a'|'test-b'),s.developmentIdentity==='test-a'?'test-b':'test-a');});
 test.afterEach(async()=>{await app.evaluate(()=>{if((globalThis as any).__audioClock){Date.now=(globalThis as any).__audioClock;delete (globalThis as any).__audioClock;}});});

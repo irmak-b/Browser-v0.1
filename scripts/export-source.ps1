@@ -8,9 +8,9 @@ if (Test-Path -LiteralPath $artifactDirectory) {
     if ((Get-Item -LiteralPath $artifactDirectory).Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'Artifact directory is a link' }
 } else { New-Item -ItemType Directory -Path $artifactDirectory | Out-Null }
 $appVersion = Get-Content -LiteralPath (Join-Path $projectRoot 'app-version.json') -Raw | ConvertFrom-Json
-if ($appVersion.display -notmatch '^V\d+\.\d+\.\d+\.\d+$') { throw 'Invalid display version' }
+if ($appVersion.display -notmatch '^V\d+\.\d+\.\d+\.\d+$' -or $appVersion.product -notmatch '^[A-Za-z][A-Za-z0-9-]{1,31}$') { throw 'Invalid release name or version' }
 $recordSuffix = if ($SnapshotLabel) { '_' + $SnapshotLabel } else { '' }
-$archivePath = Join-Path $artifactDirectory ('BrowserCore_{0}_{1}{2}_Source.zip' -f $appVersion.display, $Stage, $recordSuffix)
+$archivePath = Join-Path $artifactDirectory ('{0}_{1}_{2}{3}_Source.zip' -f $appVersion.product, $appVersion.display, $Stage, $recordSuffix)
 if (Test-Path -LiteralPath $archivePath) { throw 'Archive already exists; preserve it or choose a new revision before exporting' }
 # Use the reviewed publication manifest for every export. Local agent/session
 # journals and raw measurements must never slip into a shared source archive.

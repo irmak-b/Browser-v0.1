@@ -3,7 +3,7 @@ import { MASCOT_QUESTION_LIMIT, type MascotConversation, type MascotPopupApi } f
 import { MASCOT_SOURCES } from '../../shared/mascot-sources';
 import './mascot-chat.css';
 
-const GREETING = 'Merhaba! Ben Browser Core maskotu. Bana bir soru sorabilirsin.';
+const GREETING = 'Merhaba! Ben Wizuard maskotu. Bana bir soru sorabilirsin.';
 
 export function MascotChat({ mascot, api }: { mascot: string; api: MascotPopupApi }) {
   const input = useRef<HTMLInputElement>(null);

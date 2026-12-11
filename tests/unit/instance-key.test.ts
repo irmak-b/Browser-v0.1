@@ -24,6 +24,14 @@ test('different installations and scoped tests cannot share a lock or bookmark f
   assert.equal(dirname(copies[1]!.bookmarks), join('C:/Temp', 'BrowserCore-bookmarks'));
 });
 
+test('the Wizuard Windows packages keep the same lock, persona, bookmarks, and vault as their old names', () => {
+  const paths = (folder: string) => instancePaths('C:/Temp', 'C:/AppData', `C:/Packages/${folder}/resources/app`);
+  assert.deepEqual(paths('Wizuard'), paths('BrowserCore'));
+  assert.deepEqual(paths('Wizuard_V1.0.23.1_Windows_x64'), paths('BrowserCore_V1.0.23.0_Windows_x64'));
+  assert.notEqual(paths('Wizuard').lockRoot, paths('Wizuard_V1.0.23.1_Windows_x64').lockRoot);
+  assert.notEqual(paths('Wizuard').persona, instancePaths('C:/Temp', 'C:/AppData', 'C:/Other/Wizuard/resources/app').persona);
+});
+
 test('namespace is bounded data and never used as a path', () => {
   const ordinary = instancePaths('C:/Temp', 'C:/AppData', 'C:/A');
   for (const scope of ['../other', 'C:\\Profiles', 'x'.repeat(65), 'with space', '\0']) {

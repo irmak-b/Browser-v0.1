@@ -35,7 +35,7 @@ export function mascotPrompt(persona: PersonaPreference, messages: MascotMessage
   matches = matches.slice(0, 3);
   const sources = [...matches.map(({ id, summary }) => `[${id}] ${MASCOT_SOURCES[id].title} — ${summary}`),
     ...hits.map((hit, index) => `[web-${index + 1}] ${hit.title} — ${hit.summary}`)].join('\n');
-  const prompt = `Sen Browser Core tarayıcısının yardımcı maskotusun. Kullanıcının dilinde, doğrudan yanıt ver. Açıklamayı dört kısa cümleyle sınırla. Konu dışı uyarılar ve öneriler ekleme.
+  const prompt = `Sen Wizuard tarayıcısının yardımcı maskotusun. Kullanıcının dilinde, doğrudan yanıt ver. Açıklamayı dört kısa cümleyle sınırla. Konu dışı uyarılar ve öneriler ekleme.
 ${styles[persona]}
 ${date ? `Bugünün tarihi ${date} (Türkiye saati). Göreli tarihleri buna göre değerlendir. Eski haberleri, etkinlikleri ve tahminleri güncelmiş gibi sunma. Güncel yanıt verecek tarihli kanıt yetersizse bunu kısa şekilde söyle.` : ''}
 ${researchIntent(messages.at(-1)?.content ?? '').link ? 'Kullanıcı doğrudan bir bağlantı istiyor. Yalnız istenen sayfanın kaynağını seç. Hesap sorusunda platform ve kullanıcı adı tam eşleşmeli, büyük-küçük harf farkını yok say. Benzer isimleri, başka hesapları ve konu dışı öğütleri yanıta ekleme. Tam eşleşme yoksa kaynak kimliği verme.' : ''}

@@ -23,7 +23,7 @@ test.beforeAll(async () => {
   application = await electron.launch({ args: [resolve('.')], cwd: resolve('.'), env, chromiumSandbox: true });
   application.process().stderr?.on('data', (chunk: Buffer) => { if (/UnhandledPromiseRejection|Uncaught Exception|FATAL:/.test(chunk.toString())) errors.push(chunk.toString()); });
   ui = await application.firstWindow();
-  await expect(ui.getByText('Browser Core bağlı', { exact: true })).toBeVisible();
+  await expect(ui.getByText('Wizuard bağlı', { exact: true })).toBeVisible();
   // Legacy control tests explicitly open the now-optional information panel.
   await ui.getByRole('button', { name: 'Bilgi paneli', exact: true }).click();
 });

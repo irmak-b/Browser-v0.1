@@ -1,5 +1,11 @@
 # Test planı
 
+## V1.0.23.1 — Wizuard adı
+
+[YAPILDI] Windows `npm run typecheck`, 96 birim testi, `npm run build` ve `npm run package:windows` çıkış 0. Sabit ve sürüm numaralı Windows paketleri doğrulandı. Yer imi, persona ve kasa yollarının önceki paketle eşleştiği birim testinde doğrulandı.
+
+[YAPILDI] 23 hedefli Electron testi geçti. Site izni testleri Bilgi panelini açarak tekrar çalıştırıldı. `npm run test:packaged -- windows.spec.ts` çıkış 0. EXE adı, uygulama başlığı ve paket bilgileri Wizuard gösterdi. Canlı maskot da tarayıcının adını Wizuard olarak yanıtladı.
+
 ## V1.0.23.0 — Maskot sohbet oturumu
 
 [YAPILDI] Windows `npm run typecheck`, 95 unit testi, `electron-vite build` ve `npm run package:windows` çıkış 0. 110 dosyalık Windows paketi doğrulandı.

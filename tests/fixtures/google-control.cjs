@@ -1,4 +1,4 @@
-// Temporary control window: same Electron/Chromium, no Browser Core controller,
+// Temporary control window: same Electron/Chromium, no Wizuard controller,
 // ad filters, preload, scriptlets or URL rewriting. Fixed public query only.
 const {app,BrowserWindow,session}=require('electron');
 const {join}=require('node:path');const {randomUUID}=require('node:crypto');

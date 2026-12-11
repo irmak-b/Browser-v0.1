@@ -1,10 +1,14 @@
-# Browser Core
+# Wizuard
 
 Electron, React ve TypeScript tabanlı masaüstü tarayıcı çekirdeği. Chromium sayfaları ayrı `WebContentsView` içinde çalışır.
 
-**Sürüm:** V1.0.23.0 · **Temel plan:** BrowserPlan V1.0.1.0
+**Sürüm:** V1.0.23.1 · **Temel plan:** BrowserPlan V1.0.1.0
 
 ## Sürüm notları
+
+### V1.0.23.1 — Wizuard adı
+
+Masaüstü uygulaması, maskot, izin pencereleri, Windows paketi ve belgeler Wizuard adını kullanır. Aynı üst klasördeki V1.0.23.0 kurulumu ile yer imleri, persona tercihi ve şifreli kasa korunur. Sabit paket ile sürüm numaralı paket kendi kurulum verilerini kullanır.
 
 ### V1.0.23.0 — Maskot sohbeti oturum boyunca sürer
 
@@ -120,7 +124,7 @@ Proje klasöründe `npm run dev` yeterlidir. Git ile klonlanan kopyayı güncell
 
 ### Windows'ta çift tıklayarak açma
 
-Windows'ta `npm run build` tamamlandığında `artifacts/BrowserCore/BrowserCore.exe` güncellenir. Sonraki açılışlarda bu dosyaya çift tıklayın. Yeni bir derleme almadan önce bu klasörden açtığınız Browser Core'u kapatın. EXE'yi çalışma dosyalarıyla aynı klasörde tutun. İsterseniz masaüstüne EXE'nin kısayolunu ekleyin.
+Windows'ta `npm run build` tamamlandığında `artifacts/Wizuard/Wizuard.exe` güncellenir. Sonraki açılışlarda bu dosyaya çift tıklayın. Yeni bir derleme almadan önce bu klasörden açtığınız Wizuard'ı kapatın. EXE'yi çalışma dosyalarıyla aynı klasörde tutun. İsterseniz masaüstüne EXE'nin kısayolunu ekleyin.
 
 ### Sık karşılaşılan durumlar
 
@@ -137,7 +141,7 @@ Windows'ta `npm run build` tamamlandığında `artifacts/BrowserCore/BrowserCore
 | Veritabanı ekranı ve geçmiş | Sunum panelinin servis bağlantıları `database-service.ts` dosyasındadır. Ziyaretler `HistorySink` üzerinden işlenir. |
 | Yerel kasa ve TOTP | Cihaz kasası `src/main/browser/vault.ts` içinde. Hesap MFA/TOTP katmanı backend tarafına eklenebilir. |
 | Maskot asistanı | `workers/mascot/` model ve arama servisini içerir. [Kurulum](workers/mascot/README_TR.md) |
-| Browser Core | `src/main/browser/`, `src/preload/`, `src/shared/` ve ilgili `tests/` dosyaları |
+| Tarayıcı çekirdeği | `src/main/browser/`, `src/preload/`, `src/shared/` ve ilgili `tests/` dosyaları |
 
 Yeni kaynak kökleri eklenince `scripts/build-github-inventory.mjs` ve ilgili build/export kapsamı da güncellenmelidir.
 
@@ -160,7 +164,7 @@ Modül çalışmaları için ayrı Git dalları kullanılması önerilir. Başla
 
 ## Proje durumu
 
-Browser Core ve DevShell çalışır. Hesap doğrulaması, geçmiş ve yer imi API’si yerel PostgreSQL motoruyla sınandı. Canlı Neon kurulumu ve iki cihaz eşitleme doğrulaması bekliyor. TOTP ve nihai React/Tailwind arayüzü sonraki entegrasyonlar arasında. [Özellikler ve eksikler](docs/CORE_DURUM_TR.md)
+Wizuard'ın masaüstü çekirdeği ve geliştirme arayüzü çalışır. Hesap doğrulaması, geçmiş ve yer imi API’si yerel PostgreSQL motoruyla sınandı. Canlı Neon kurulumu ve iki cihaz eşitleme doğrulaması bekliyor. TOTP ve nihai React/Tailwind arayüzü sonraki entegrasyonlar arasında. [Özellikler ve eksikler](docs/CORE_DURUM_TR.md)
 
 ## Yapılacaklar
 

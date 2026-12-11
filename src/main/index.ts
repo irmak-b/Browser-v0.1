@@ -14,9 +14,10 @@ import { MascotPopup } from './browser/mascot-popup';
 import { SyncAccount } from './browser/account';
 import { CredentialVault } from './browser/vault';
 import { PasswordCapture } from './browser/password-capture';
+import release from '../../app-version.json';
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
-app.setName('Browser Core');
+app.setName(release.product);
 // Bound only Chromium's discardable GPU image/transfer cache. This is not a
 // limit on total GPU-process memory; acceleration and live textures stay on.
 // Verified with the pinned Electron 45 / Chromium 156 runtime and local images.
@@ -37,7 +38,7 @@ try {
     app.setPath('sessionData', runtimeRoot);
   }
 } catch {
-  console.error('Browser Core tek örnek başlatması tamamlanamadı.');
+  console.error(`${release.product} tek örnek başlatması tamamlanamadı.`);
   app.exit(1);
 }
 
@@ -66,7 +67,7 @@ async function createWindow() {
   if (!development) await registerUiProtocol(uiSession, join(__dirname, '../renderer'));
   const win = new BrowserWindow({
     width: 1200, height: 820, minWidth: 880, minHeight: 580,
-    title: 'Browser Core · Performans', backgroundColor: '#edf1f8', show: false,
+    title: release.product, backgroundColor: '#edf1f8', show: false,
     webPreferences: {
       ...SECURE_PREFERENCES, session: uiSession,
       preload: join(__dirname, '../preload/index.cjs'), navigateOnDragDrop: false,
@@ -133,7 +134,7 @@ else {
     await createWindow();
   }).catch(() => {
     // No raw URLs, credentials, stack traces or user profiles in logs.
-    console.error('Browser Core başlatılamadı. Yerel derleme çıktısını kontrol edin.');
+    console.error(`${release.product} başlatılamadı. Yerel derleme çıktısını kontrol edin.`);
     app.exit(1);
   });
   app.on('window-all-closed', () => app.quit());

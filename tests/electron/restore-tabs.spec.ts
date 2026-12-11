@@ -11,7 +11,7 @@ test.beforeAll(async()=>{
   delete env.ELECTRON_RUN_AS_NODE;delete env.ELECTRON_RENDERER_URL;
   app=await electron.launch({args:[resolve('.')],env,chromiumSandbox:true});
   app.process().stderr?.on('data',(chunk:Buffer)=>{if(/UnhandledPromiseRejection|Uncaught Exception|FATAL:/.test(chunk.toString()))errors.push(chunk.toString());});
-  ui=await app.firstWindow();await expect(ui.getByText('Browser Core bağlı',{exact:true})).toBeVisible();
+  ui=await app.firstWindow();await expect(ui.getByText('Wizuard bağlı',{exact:true})).toBeVisible();
 });
 test.beforeEach(async()=>{
   const s=await state();

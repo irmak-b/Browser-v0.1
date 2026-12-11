@@ -25,7 +25,7 @@ test.beforeEach(async () => {
   const env = {...process.env}; delete env.ELECTRON_RUN_AS_NODE; delete env.ELECTRON_RENDERER_URL;
   driver = new PackagedDriver();
   await driver.launch(resolve('node_modules/electron/dist/electron.exe'),env,false,[resolve('.')]);
-  await expect.poll(async()=>{try{return await driver.evaluateUi("document.body.innerText.includes('Browser Core bağlı')");}catch{return false;}}).toBe(true);
+  await expect.poll(async()=>{try{return await driver.evaluateUi("document.body.innerText.includes('Wizuard bağlı')");}catch{return false;}}).toBe(true);
 });
 test.afterEach(async () => { await driver?.close();expect(driver.errors).toEqual([]); });
 async function state(): Promise<BrowserSnapshot> { const r=await driver.evaluateUi('window.browser.getState()');if(!r.ok)throw new Error();return r.data; }

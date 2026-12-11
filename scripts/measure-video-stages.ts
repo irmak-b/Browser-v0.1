@@ -25,7 +25,7 @@ const probe = String.raw`(()=>{
 
 async function main(){
   const output=process.argv[2],runCount=Number(process.argv[3]??3);if(!output||existsSync(output)||!Number.isInteger(runCount)||runCount<1||runCount>3)throw Error('New output and 1–3 runs required');
-  const executable=resolve(`artifacts/BrowserCore_${version.display}_Windows_x64/BrowserCore.exe`);
+  const executable=resolve(`artifacts/${version.product}_${version.display}_Windows_x64/${version.product}.exe`);
   if(!existsSync(executable))throw Error('Existing packaged runtime required');
   const d=new PackagedDriver(),env={...process.env};delete env.ELECTRON_RUN_AS_NODE;delete env.ELECTRON_RENDERER_URL;delete env.NODE_OPTIONS;
   const wait=(ms:number)=>new Promise(r=>setTimeout(r,ms));
@@ -34,7 +34,7 @@ async function main(){
   const command=(name:string,...args:unknown[])=>d.evaluateUi(`window.browser.${name}(...${JSON.stringify(args)})`);
   try{
     await d.launch(executable,env,false,[],{mainOnly:true,visible:true});let ready=false;
-    for(let i=0;i<100;i++){try{if(await d.evaluateUi("!!window.browser && document.body.innerText.includes('Browser Core bağlı')")){ready=true;break;}}catch{}await wait(50);}
+    for(let i=0;i<100;i++){try{if(await d.evaluateUi("!!window.browser && document.body.innerText.includes('Wizuard bağlı')")){ready=true;break;}}catch{}await wait(50);}
     if(!ready)throw Error('UI readiness timeout');
     await d.evaluate("(()=>{const w=require('electron').BrowserWindow.getAllWindows()[0];w.show();w.focus();w.moveTop();})();");await wait(300);
     await d.evaluate(`(()=>{const e=require('electron');e.dialog.showMessageBox=async()=>({response:0,checkboxChecked:false});

@@ -2,7 +2,7 @@
 
 | Modül | Mevcut sınır | Eklenmesi gereken bağlantı |
 | --- | --- | --- |
-| Browser Core | Main/browser/preload/shared ve browser testleri | Nihai UI ve yetkili veri adaptörleri |
+| Tarayıcı çekirdeği | Main/browser/preload/shared ve tarayıcı testleri | Nihai UI ve yetkili veri adaptörleri |
 | UI/persona | React görünümü, Tailwind, tema ve maskot | BrowserApi tüketimi, viewport/odak/modal davranışı |
 | Backend/veri | Auth, yetkili API, Neon şema/migration, geçmiş ve yer imi | HistorySink uygulaması ve sunucu sahiplik kontrolü |
 | Güvenlik | TOTP/kasa ve politika incelemesi | Dar yetkili bağlantı ve test senaryoları |

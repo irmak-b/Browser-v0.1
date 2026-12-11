@@ -24,7 +24,7 @@ test('BK-01: bookmark menu CRUD persists and stays isolated by profile', async (
     let ui = await app.firstWindow();
     const { url, epoch } = await ui.evaluate(async () => {
       const state = await window.browser.getState();
-      if (!state.ok || !state.data.activeTabId) throw new Error('Browser Core unavailable');
+      if (!state.ok || !state.data.activeTabId) throw new Error('Wizuard unavailable');
       const url = new URL('/page/1?bookmark=test#section', state.data.fixtureUrl).href;
       const result = await window.browser.navigate(state.data.activeTabId, url);
       if (!result.ok) throw new Error('Could not open fixture');

@@ -28,7 +28,7 @@ test.beforeEach(()=>{driver=new PackagedDriver();});
 test.afterEach(async()=>{if(secondary?.exitCode===null)secondary.kill();await driver.close();expect(driver.errors).toEqual([]);});
 
 test('portable: verified ZIP extracts to a new path and runs with no Node/npm on PATH',async()=>{
-  const originalManifest=readFileSync(resolve('artifacts',`BrowserCore_${version.display}_Windows_x64`,'SHA256SUMS.txt'),'utf8').trim().split(/\r?\n/);
+  const originalManifest=readFileSync(resolve('artifacts',`${version.product}_${version.display}_Windows_x64`,'SHA256SUMS.txt'),'utf8').trim().split(/\r?\n/);
   expect(extracted.verifiedFiles).toBe(originalManifest.length+1);
   expect(existsSync(resolve(extracted.directory,'resources/app/third-party-adblock/NOTICE.txt'))).toBe(true);
   await driver.launch(extracted.executable,env);
@@ -54,7 +54,7 @@ test('bounded real workload: UI opens another tab while site JS is blocked and o
   await driver.launch(extracted.executable,env,false);
   // DOM reads avoid a nested UI->main invoke while a main inspector command is
   // awaiting executeJavaScript. Commands below schedule UI intent and return.
-  const snapshot=()=>driver.evaluate("(()=>{const win=require('electron').BrowserWindow.getAllWindows()[0];if(!win||win.webContents.isLoadingMainFrame())return null;return win.webContents.executeJavaScript(\"({connected:document.body.innerText.includes('Browser Core bağlı'),status:document.querySelector('[data-testid=page-status]')?.textContent,error:document.querySelector('[role=alert]')?.textContent,tabs:document.querySelectorAll('[role=tab]').length})\");})()");
+  const snapshot=()=>driver.evaluate("(()=>{const win=require('electron').BrowserWindow.getAllWindows()[0];if(!win||win.webContents.isLoadingMainFrame())return null;return win.webContents.executeJavaScript(\"({connected:document.body.innerText.includes('Wizuard bağlı'),status:document.querySelector('[data-testid=page-status]')?.textContent,error:document.querySelector('[role=alert]')?.textContent,tabs:document.querySelectorAll('[role=tab]').length})\");})()");
   await expect.poll(async()=>{try{return (await snapshot())?.connected?'ready':'loading';}catch(error){return String(error);}},{timeout:15000}).toBe('ready');
   await driver.evaluateUi(`(()=>{document.querySelector('button[aria-label="Bilgi paneli"]').click();return true;})()`);
   await driver.evaluate("require('electron').BrowserWindow.getAllWindows()[0].webContents.executeJavaScript(\"Array.from(document.querySelectorAll('button')).find(b=>b.textContent==='Test sayfasını aç').click();void 0\")");

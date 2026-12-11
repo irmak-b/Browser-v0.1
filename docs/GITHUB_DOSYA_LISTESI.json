@@ -1,5 +1,5 @@
 {
-  "version": "V1.0.23.0",
+  "version": "V1.0.23.1",
   "method": "Explicit source allowlist; no Git index, remote, commit or push. Never reads excluded secret/profile/cache/tool files. Limited pattern scan of included text is not a comprehensive secret guarantee. Review flags contain category and file name only, never matching content.",
   "manifestSelf": "This JSON is intended for the repository too, but excludes its own hash to avoid a circular manifest.",
   "files": [
@@ -11,8 +11,8 @@
     },
     {
       "path": "app-version.json",
-      "bytes": 77,
-      "sha256": "c781b24d7f31f9b8089b48cb49725bde1556aaac8e000e3d15f899c7187e1be7",
+      "bytes": 101,
+      "sha256": "e5237896e8be4e6a31966b6afadeb26f59f9664e106866b7a81ffea20d396db8",
       "reviewFlags": []
     },
     {
@@ -65,8 +65,8 @@
     },
     {
       "path": "docs/browser-plan/EKIP.md",
-      "bytes": 1583,
-      "sha256": "5b9dcb51effa2e3bab0c8f6a5313391b28250cd2631e880de7c1b9f0dadbdb99",
+      "bytes": 1596,
+      "sha256": "06d811a4ee0a615358b187432c5ce1ccd2552f8fd76acf5bd79316e374871c3b",
       "reviewFlags": []
     },
     {
@@ -77,32 +77,32 @@
     },
     {
       "path": "docs/browser-plan/README_TR.md",
-      "bytes": 968,
-      "sha256": "79d7d4fd4ce3e34d5e82b4379728e966f5ce9e8f4c00a62a08d2786b3b7f2863",
+      "bytes": 986,
+      "sha256": "9c7d1deecbb93ae2f2c3b43ddb8068872bd27f228232807a64ca4b19e02a947c",
       "reviewFlags": []
     },
     {
       "path": "docs/browser-plan/SOZLESME.md",
-      "bytes": 4651,
-      "sha256": "800dae04ebe3e3041582f73fee3326c6535bad018ee21a422520509ec9210069",
+      "bytes": 4656,
+      "sha256": "74a79167c766efd5e53ba4fa4186af93bf6184c7ca96bdfb1c7ef7a203ea3ec5",
       "reviewFlags": []
     },
     {
       "path": "docs/browser-plan/TEST.md",
-      "bytes": 8536,
-      "sha256": "1d973685ca0dfe2c6c35bc390d2b5c4df589bae75d8ed644615701b239e17164",
+      "bytes": 9143,
+      "sha256": "152e00077525dbf617a840e0d22e6e3f711c18aedae3a4a0b5d2d53434e504a9",
       "reviewFlags": []
     },
     {
       "path": "docs/CORE_DURUM_TR.md",
-      "bytes": 3213,
-      "sha256": "080980b0dc3ac62fe0d2557e9d424ea99ef7bc171bcdcc998a2ccb5ff6a3eacc",
+      "bytes": 3506,
+      "sha256": "273c90740aa819b91060af2fb179400cf7463658d44fd442743e0bdc1c36d8ed",
       "reviewFlags": []
     },
     {
       "path": "docs/GITHUB_DEVIR_TR.md",
-      "bytes": 7345,
-      "sha256": "5d12012f5c71acb5f579a0faa240272d28dc6e96f9ffe129b9374da33dc6bbd4",
+      "bytes": 7340,
+      "sha256": "08e4049b66c6e7acd6eaf8ff23191361225c7d75a838d70360cd64bbe129d857",
       "reviewFlags": []
     },
     {
@@ -179,8 +179,8 @@
     },
     {
       "path": "docs/third-party/adblock/NOTICE.txt",
-      "bytes": 798,
-      "sha256": "c6e0e9929f668c1057f60ae32e74f139cf87427b31fc26846589ef295c08c59a",
+      "bytes": 793,
+      "sha256": "65279877d0c678bdf55e01da4b73d4c8e565c51811ba46b21cbcdc55e2c6dedf",
       "reviewFlags": []
     },
     {
@@ -251,8 +251,8 @@
     },
     {
       "path": "docs/WINDOWS_CALISTIR_TR.txt",
-      "bytes": 1039,
-      "sha256": "dc587f4cfbbf766353cbc710758e467b5fa7ca2406ec52ac084fff850c654add",
+      "bytes": 1048,
+      "sha256": "5759f86d0e07e7af739d29087db3a5cdfdf1204e72f9c21d535aeea7dbbf6abe",
       "reviewFlags": []
     },
     {
@@ -263,14 +263,14 @@
     },
     {
       "path": "package-lock.json",
-      "bytes": 88425,
-      "sha256": "bbb962ca93002f1f91fceaa3ab23b88618520e0d7f461ae327c2aace9db7bc79",
+      "bytes": 88415,
+      "sha256": "633f690238a9864b3c202e4460a55d3e0e4bfbccf67373916794a8f13e96c69b",
       "reviewFlags": []
     },
     {
       "path": "package.json",
-      "bytes": 1523,
-      "sha256": "9eba4767286d9d63a04a41fc3e9cf9d1b13a4f0f8fe34bcd09d411a9726d2623",
+      "bytes": 1511,
+      "sha256": "5439fdaf44a974337668cf224fc3dae8df23fcb97f2f5e3f80af1e9686f040b0",
       "reviewFlags": []
     },
     {
@@ -287,14 +287,14 @@
     },
     {
       "path": "README_TR.md",
-      "bytes": 2717,
-      "sha256": "39e8ba45ad8dbcb6d88672b8961bc8c80e256cc7021e959d32d0e6ee93569c10",
+      "bytes": 2729,
+      "sha256": "0d040453030dda9b166b5e0980c985eec198555ab84a7a7335a3bc53d2826439",
       "reviewFlags": []
     },
     {
       "path": "README.md",
-      "bytes": 18633,
-      "sha256": "8c2f226398f8c0511efbcb66f6f49c5aee6727cc9def474b2434f27fcd3eaaf3",
+      "bytes": 18974,
+      "sha256": "74e98807d716776149249f2b6644c4b8f36e6f54b69156f794ff98221d14c0be",
       "reviewFlags": []
     },
     {
@@ -311,20 +311,20 @@
     },
     {
       "path": "scripts/compare-browser-headers.ts",
-      "bytes": 2070,
-      "sha256": "7189e709c2c4ebcb8075a6bf0a43bfcbbe1c70033fb8ea1b6b7fecd11e028cea",
+      "bytes": 2065,
+      "sha256": "68524413df1312420142e523767dfe452b9cd6816a0cf0b16d87649dab01a476",
       "reviewFlags": []
     },
     {
       "path": "scripts/compare-google-engine.ts",
-      "bytes": 3066,
-      "sha256": "0a0ce220d4809cd9a1b8dbc11e9b8afbc4bbf25c11882687751cdb31c269bcb0",
+      "bytes": 3061,
+      "sha256": "a0ef058733a30608fa4e31c0eede02ea1851fd7132d69fef1039c466dca3fcf2",
       "reviewFlags": []
     },
     {
       "path": "scripts/compare-video-filters.ts",
-      "bytes": 21850,
-      "sha256": "9e23bf0f6fad44b3d39b642121753a31b7dbc1f2ced99964f2e55625ccd47f9f",
+      "bytes": 21859,
+      "sha256": "e220a3fbfa0244b613dfb4c4a3600128eed98d802f466930416227d562ccf20c",
       "reviewFlags": []
     },
     {
@@ -347,8 +347,8 @@
     },
     {
       "path": "scripts/diagnose-live-idle.ts",
-      "bytes": 5786,
-      "sha256": "adea844e81d18089b73245b1de81967471348043f564bdcd1a4d67f89c243258",
+      "bytes": 5781,
+      "sha256": "7ae1479e0851601f2f090c71e743d486a732f540fa03ee49f65ed2c9d0eb1f1d",
       "reviewFlags": []
     },
     {
@@ -359,14 +359,14 @@
     },
     {
       "path": "scripts/diagnose-native-watchdog.ts",
-      "bytes": 4344,
-      "sha256": "3761f4f3ed4b3f30ee54ff422139fc29b13538d2353fa63881efd7c4023b8458",
+      "bytes": 4348,
+      "sha256": "d3679f81daddcdc63802f85841e683b605452c5ed7f7ba9620b3a1f486e46afb",
       "reviewFlags": []
     },
     {
       "path": "scripts/diagnose-video-player-errors.ts",
-      "bytes": 10688,
-      "sha256": "862b20f905e744da3b363f19c5427880e3a3019e01a57ac85d69d9a5cf0b117b",
+      "bytes": 10697,
+      "sha256": "936b1f246fc50561c56f82ec2917c3c900351091bb6e4c7934650d8488de6159",
       "reviewFlags": []
     },
     {
@@ -383,20 +383,20 @@
     },
     {
       "path": "scripts/export-source.ps1",
-      "bytes": 4877,
-      "sha256": "d55a3dfb225d9406b53946b3a7ecb088e23576b3f691d4296f432c793650877c",
+      "bytes": 4963,
+      "sha256": "a19dc1a2f1ca57390d106d70aa0e071a3d12cdacc7b47db3379faee92ad215a0",
       "reviewFlags": []
     },
     {
       "path": "scripts/export-windows.ps1",
-      "bytes": 3463,
-      "sha256": "4ee8a7f21379bbfa059a17ad30bb4cf2505235514047472ed0b1c4790e01c97c",
+      "bytes": 3553,
+      "sha256": "e0d59aa7c2b841dd6fc0a14469992c98d9489f7116785d700909fa2521036aec",
       "reviewFlags": []
     },
     {
       "path": "scripts/extract-test-package.ps1",
-      "bytes": 2546,
-      "sha256": "39c9364186c14ea9cc50d8361a2511e7cc74b72a6ad2cd0c0c329f9bfbad7c08",
+      "bytes": 2642,
+      "sha256": "aa847b48ac5566ce7800baf64fd75da02c0fcc538c880297355030866dfb31f7",
       "reviewFlags": []
     },
     {
@@ -437,8 +437,8 @@
     },
     {
       "path": "scripts/measure-gpu-retention.ts",
-      "bytes": 11180,
-      "sha256": "fada543c5591cd960d7a129a3846d12c9bab4c76e35029c2e5051f49c7a276a0",
+      "bytes": 11175,
+      "sha256": "bdcb73a2611c933029e4178d3ee7627891a85fff5fa49838641eaacbc186a428",
       "reviewFlags": []
     },
     {
@@ -455,26 +455,26 @@
     },
     {
       "path": "scripts/measure-memory-cycles.ts",
-      "bytes": 7714,
-      "sha256": "46876e224e91f73a06430b32b880e8dcfeaa6216fee931363194f33867e68ca3",
+      "bytes": 7723,
+      "sha256": "a274ab1a7ddc21e5e4112b98738cee25801a5c9fb007d7a5de77a9a19b669293",
       "reviewFlags": []
     },
     {
       "path": "scripts/measure-mixed-cache.ts",
-      "bytes": 11715,
-      "sha256": "c1c92322298bfec5187bcacf2bdb4b580ea4692fdc59c605bd6a49d3238ba677",
+      "bytes": 11729,
+      "sha256": "c8d8851a622e69ac5af37c4f92175088130ae3358f90b8ce1b019836e358f626",
       "reviewFlags": []
     },
     {
       "path": "scripts/measure-native-processes.ps1",
-      "bytes": 4193,
-      "sha256": "654cfaca868f9339bed1b76061fdd9f772ab7287fa005992f5d68547015b3eec",
+      "bytes": 4215,
+      "sha256": "38a00cdf6cd303ced5dfb2681ba75dcc2beb2a6ad08a92b4636da68e4b6238d9",
       "reviewFlags": []
     },
     {
       "path": "scripts/measure-real-sites-soak.ts",
-      "bytes": 18327,
-      "sha256": "f4e75edd4a620254099a9cef9baa72965fa8437a481450f1ce1156e71bc58d71",
+      "bytes": 18341,
+      "sha256": "ca2fa80b0e0f2a0a65b2f55ab5b7c1bc20efac93f1f5666f3d5c308affce3de7",
       "reviewFlags": []
     },
     {
@@ -503,8 +503,8 @@
     },
     {
       "path": "scripts/measure-video-stages.ts",
-      "bytes": 12057,
-      "sha256": "e52a65cc8a14e9a40d9cd5e367c6786c578eae10591d9c810292d5b1c0b01301",
+      "bytes": 12066,
+      "sha256": "1f60472633cddc4282673dd94919a4099c285897756bdee94ed119477caba34c",
       "reviewFlags": []
     },
     {
@@ -515,8 +515,8 @@
     },
     {
       "path": "scripts/package-windows.ps1",
-      "bytes": 8292,
-      "sha256": "bccef28f558d17358c456a63f5ab2c3148daa6139c361e71ec8daf107470ef82",
+      "bytes": 8432,
+      "sha256": "c540c35fd56996b3a93f193ce2e55fe3ce6487a049d39ed0c42e66587d83fd4f",
       "reviewFlags": []
     },
     {
@@ -533,8 +533,8 @@
     },
     {
       "path": "scripts/sample-owned-processes.ps1",
-      "bytes": 2355,
-      "sha256": "0401209d3f8c8878ec19fbaf64193c2f22ea1793fa267a3848c047bd9e0c685d",
+      "bytes": 2377,
+      "sha256": "98978d7ed99dbf7ba3b1e25d9a94d11f0a360f834b8adb9f7926dc0435162826",
       "reviewFlags": []
     },
     {
@@ -701,8 +701,8 @@
     },
     {
       "path": "src/main/browser/filter-data/browser-core.txt",
-      "bytes": 864,
-      "sha256": "c38f666ece1b2667162bca2998891614f5a9048d5f2bb4af411be3ca887e170d",
+      "bytes": 859,
+      "sha256": "28995a61e829976e29dc4583406c2a8bfc18266c35bdc5cda701f1acf643f2e1",
       "reviewFlags": []
     },
     {
@@ -714,7 +714,7 @@
     {
       "path": "src/main/browser/filter-data/engine.json",
       "bytes": 260,
-      "sha256": "65d2f42d89c0e2c1f3ebde385094c04de0f2d55326f79f28bd993eef96715a7b",
+      "sha256": "d76c0fd94a46c7ea7fb028c7f17f3a54adcf52fd2645c57a0bd28a7bb8fdfd3d",
       "reviewFlags": []
     },
     {
@@ -755,8 +755,8 @@
     },
     {
       "path": "src/main/browser/instance-key.ts",
-      "bytes": 961,
-      "sha256": "eb790b4006dae9252c298aa4fdfcb574ff9444c5853b72107a03247aab8705f3",
+      "bytes": 1699,
+      "sha256": "c3a714ce6769bce6957b319a1795a8bee6862efe17e120978b5907879fa93beb",
       "reviewFlags": []
     },
     {
@@ -863,14 +863,14 @@
     },
     {
       "path": "src/main/browser/site-identity.ts",
-      "bytes": 443,
-      "sha256": "6459b10fb8a69f2a2e584f3eb2793fce42ff23388c3946755843f51ef605a355",
+      "bytes": 452,
+      "sha256": "23d75ded72f5ad9bb683328dbcc3090a7db4803953661c2dcf8ea65971d16b6a",
       "reviewFlags": []
     },
     {
       "path": "src/main/browser/site-permissions.ts",
-      "bytes": 8092,
-      "sha256": "7d16698fd81d11f645dc9c111d3dc4a334db78d34da4a0a927186963d6b2e008",
+      "bytes": 8087,
+      "sha256": "a3d866986ca22fc0340e86c8e1877ff5ef29880d3a864ab967bffb4b9c6f78e7",
       "reviewFlags": []
     },
     {
@@ -893,8 +893,8 @@
     },
     {
       "path": "src/main/index.ts",
-      "bytes": 7098,
-      "sha256": "e8a1c259f10288cecc00e87753b79050c27bfb2ba8ce87aea74b9f7eef1aa4b1",
+      "bytes": 7144,
+      "sha256": "0ea8e46caeab1523af73c0066ef67e522cbc27439356f7be94142ef09e4dbbba",
       "reviewFlags": []
     },
     {
@@ -959,8 +959,8 @@
     },
     {
       "path": "src/renderer/dev/main.tsx",
-      "bytes": 29710,
-      "sha256": "74848e43e60670366c3a2de956c4a8f5d9734c77a1f9a72072bd95faf269e1d9",
+      "bytes": 29690,
+      "sha256": "5a652eed8cdc4fba9b35108a3832bed24a18ac1a38f4fea1eed00969b557fdfa",
       "reviewFlags": []
     },
     {
@@ -977,8 +977,8 @@
     },
     {
       "path": "src/renderer/dev/MascotChat.tsx",
-      "bytes": 6338,
-      "sha256": "826d2a3f643ab559dae30c1a2a6e278375d8742e20907f891c76c004a0ad9e4f",
+      "bytes": 6333,
+      "sha256": "8a9c892ada9225ede5936169ce75f0858da659164c8fecf6de7047c3955ba9b5",
       "reviewFlags": []
     },
     {
@@ -1001,14 +1001,14 @@
     },
     {
       "path": "src/renderer/index.html",
-      "bytes": 576,
-      "sha256": "7326046109b251a7f538d2a89c45c0d29aa1615f29a860b4094f5b2cef2ab000",
+      "bytes": 565,
+      "sha256": "7625dc8b19423747bddf995a92ae9f243d2e443acf42386161f470a8973b6e02",
       "reviewFlags": []
     },
     {
       "path": "src/renderer/mascot.html",
-      "bytes": 612,
-      "sha256": "53c2c7fac75f61f2a9846f2717d9ce634df4504382b7e71fb4bb7b9f3d7994d7",
+      "bytes": 623,
+      "sha256": "a5b1734a66667e14313750f3a3d354aeb03c81c975d0d5eda4deaca74cc3d5bc",
       "reviewFlags": []
     },
     {
@@ -1175,92 +1175,92 @@
     },
     {
       "path": "tests/diagnostics/native-watchdog.spec.ts",
-      "bytes": 5486,
-      "sha256": "26a96ce7c197ea7267df94ac313d5e45187eae6452f7fb08a38bf30f3b6a5de1",
+      "bytes": 5481,
+      "sha256": "d0f7ec1962ca408bc6537c8fe82486407377e10efca9cf415749eb61ccf74de6",
       "reviewFlags": []
     },
     {
       "path": "tests/electron/a1.spec.ts",
-      "bytes": 13091,
-      "sha256": "824a9349da1af75a3b5e9d73d3b075b4c23626dec576e371a250bcf004687840",
+      "bytes": 13071,
+      "sha256": "7489523cfc795c0e1510c59df9751be76c23dd1e3c6ca3bf6d312ebd4b0a9bb9",
       "reviewFlags": []
     },
     {
       "path": "tests/electron/a2.spec.ts",
-      "bytes": 16187,
-      "sha256": "14a3f4850cb384b441e5c83e396a55983fce348467f1b01b0292928bcb157327",
+      "bytes": 16172,
+      "sha256": "b934769584e7ab40bcdbf33422e9ef87986dc5bc3bf47dc18e7ad39d5570cb03",
       "reviewFlags": []
     },
     {
       "path": "tests/electron/a3.spec.ts",
-      "bytes": 19308,
-      "sha256": "a8578fade97e2a95e99a71ca9f6d0b21f78ed5303a74ff088207a51315a635ed",
+      "bytes": 19298,
+      "sha256": "3bbf2883375eb7072e74d58f0ac2cf4e2645a92fbc87f71c09f9e80671ac4e2a",
       "reviewFlags": []
     },
     {
       "path": "tests/electron/a4.spec.ts",
-      "bytes": 13767,
-      "sha256": "30c019cbbe4f278b5f90af0e5d1e6b0a79e15eb37dff6af07143014bebc894bb",
+      "bytes": 13762,
+      "sha256": "b4187f93f05ff651dae4cf2d41f4ca66cbbc11595185cb70eb06f5d6e66dbf82",
       "reviewFlags": []
     },
     {
       "path": "tests/electron/a5.spec.ts",
-      "bytes": 6869,
-      "sha256": "0973f8deb4f4fe6c86262914e9c7d4858c0850aec0c009fbc30b34c86982a11c",
+      "bytes": 6859,
+      "sha256": "f13c2788b9b0ef7a15010fa09eaad0f6c55370dbbcf16003e942a6709018b2f8",
       "reviewFlags": []
     },
     {
       "path": "tests/electron/bookmarks.spec.ts",
-      "bytes": 5573,
-      "sha256": "482dcef2cfbf807784d042361c711392278088b07ef1e87b711cc9eb22d214d2",
+      "bytes": 5568,
+      "sha256": "f2b8676919699cefd205860c3273f9dd50e315ddbea17953911845189d206ca9",
       "reviewFlags": []
     },
     {
       "path": "tests/electron/browser-tools.spec.ts",
-      "bytes": 5175,
-      "sha256": "fd82ea4f316b28ceadddb1c505d67b9630e16714c4da4b922081acc01981da89",
+      "bytes": 5170,
+      "sha256": "ea8cc52dae55249a3d4fa4fd854c2f89986422558b8527ff1d6bad87b6a0c14e",
       "reviewFlags": []
     },
     {
       "path": "tests/electron/compact-layout.spec.ts",
-      "bytes": 5024,
-      "sha256": "bc0241d748f217e27e3a17ede02cec15c4ca01cf3afc97a3ac49220c6d4f73b4",
+      "bytes": 5019,
+      "sha256": "452212fd3b8ef587ceeedfe6bfc517474dcae2b1ca488eca23cfc8be1f3ff358",
       "reviewFlags": []
     },
     {
       "path": "tests/electron/context-menu.spec.ts",
-      "bytes": 11850,
-      "sha256": "c02d5db0173a0b7762a590fddbb0044b7cc057a6d52d9d07238358c8a2dfb79a",
+      "bytes": 11845,
+      "sha256": "a4119d3efb01c7f23f22bd613e5096ad8512facb5c43a41add57f5a149223748",
       "reviewFlags": []
     },
     {
       "path": "tests/electron/download-notifications.spec.ts",
-      "bytes": 4431,
-      "sha256": "76dd039121a6ffa3765de07ebe202fd584b120b208433605e629e6832ab7667a",
+      "bytes": 4426,
+      "sha256": "ac230a95d60294b6131083e650f516b7367f58810f85846cdc7ab42df8fda9c4",
       "reviewFlags": []
     },
     {
       "path": "tests/electron/fullscreen.spec.ts",
-      "bytes": 12807,
-      "sha256": "c42a4babbd8afb7846e704656f6a3cde56823fde36f689648abafc419daf132c",
+      "bytes": 12802,
+      "sha256": "c37a9103bd8724a3ef08aeda95b90a9adaf6b36e561cf1fba2fb4ba9b03958e1",
       "reviewFlags": []
     },
     {
       "path": "tests/electron/hard-reload.spec.ts",
-      "bytes": 10577,
-      "sha256": "52f2928fe510820238656427ead5015b43b0c0e0fab79e5e67c076461d811a1a",
+      "bytes": 10572,
+      "sha256": "4b5f70ec28f236eea3d87fab08de3e066976a8de77b43383fb7b0ff0dc04d606",
       "reviewFlags": []
     },
     {
       "path": "tests/electron/http-cache.spec.ts",
-      "bytes": 4406,
-      "sha256": "a39c2e2de2af2e0cdcbea0b44a56afda6857a2cf5e4c833930fec4b139dbc4ea",
+      "bytes": 4401,
+      "sha256": "37aab2c82cb64701638a109fcbd6106568fd2d44c4814bc78d7ef9c2bbb0ed21",
       "reviewFlags": []
     },
     {
       "path": "tests/electron/idle-workers.spec.ts",
-      "bytes": 6434,
-      "sha256": "a3dc37adc86929a9f6a0f7de57af103b51006395fa2700c173bd89056ec7a4fe",
+      "bytes": 6429,
+      "sha256": "7e1b8c118a45d932faed845d7d53dadf088e3883d474f10e2a1113b1d4056dfa",
       "reviewFlags": []
     },
     {
@@ -1271,86 +1271,86 @@
     },
     {
       "path": "tests/electron/navigation-cancel.spec.ts",
-      "bytes": 9341,
-      "sha256": "98fc572b87a12478b09accd33cfc227b18a15c6ac8e1c0bbd0b09c5fa9dae5ae",
+      "bytes": 9336,
+      "sha256": "a8da99d3f638a5a0ca4dc0a0fb62454e98f8361cc33311e69206c5af30b7b16e",
       "reviewFlags": []
     },
     {
       "path": "tests/electron/navigation-stop.spec.ts",
-      "bytes": 8848,
-      "sha256": "1a7da01eead00e9d8d375a47354b4d3447c2e1a76aea8ef87e1b496a06e94224",
+      "bytes": 8843,
+      "sha256": "3d7a7e6753acf182e14b744dd34494b456f21133e25a8185ba0174d27f50b692",
       "reviewFlags": []
     },
     {
       "path": "tests/electron/p2.spec.ts",
-      "bytes": 31478,
-      "sha256": "5826a72a6b6177501dc5e60189d66495a85def28dab503763c2fcfdb03ae8a54",
+      "bytes": 31473,
+      "sha256": "5b1da7359e15b17f1e615b01abdc1f0f92684def7d152c4e590c143267a77b21",
       "reviewFlags": []
     },
     {
       "path": "tests/electron/page-tools.spec.ts",
-      "bytes": 10449,
-      "sha256": "6c95721fc0c953b0009d4c5c19b7ca58e68db7e02bd30812df41646b2c3d478f",
+      "bytes": 10444,
+      "sha256": "bb38fa29b35f628d9de23d63860e091e4420f630ad70c47340120d8b4a3b58fd",
       "reviewFlags": []
     },
     {
       "path": "tests/electron/performance.spec.ts",
-      "bytes": 20055,
-      "sha256": "107e241f2402aca26fec5805095ea19b099c5840f6f2f3fcd6a13fda3882cccf",
+      "bytes": 20050,
+      "sha256": "c47193c65f2a4ca927c740e68b656bdccc09c272f25c9fba3ecaf6475fc45e8f",
       "reviewFlags": []
     },
     {
       "path": "tests/electron/persona.spec.ts",
-      "bytes": 10475,
-      "sha256": "c114c456018c0e14c3f7346ce4acd986610e3ce4183b642e8a9b2ea0bea92641",
+      "bytes": 10470,
+      "sha256": "faf657bf31633f8012b0596d7a12fc433f787e9f0a2633221b64eae7591a3bfa",
       "reviewFlags": []
     },
     {
       "path": "tests/electron/popup-navigation.spec.ts",
-      "bytes": 21078,
-      "sha256": "3f015a3dc24563040eda76f2036eaddcc2e58f5e9e6f11c340fa34143fbcd778",
+      "bytes": 21073,
+      "sha256": "e0e8c0e03b5fd24d65b3a94d1b8b827206fb870165225e695232b42e4fcf7d1b",
       "reviewFlags": []
     },
     {
       "path": "tests/electron/restore-tabs.spec.ts",
-      "bytes": 10335,
-      "sha256": "5f4afcab8218c6b6938f5a4268b6efc5605c29aace20118be0bed0d5fb613d88",
+      "bytes": 10330,
+      "sha256": "5750dcab6431a850aaf9939f99c6767e757c42358380866e66764bf0a041c36a",
       "reviewFlags": []
     },
     {
       "path": "tests/electron/shortcuts.spec.ts",
-      "bytes": 7358,
-      "sha256": "dcdf06ef8f53cebabab4dc9ac50c129268ade2f8a3f31360b970a000917a541e",
+      "bytes": 7353,
+      "sha256": "a56b0e0d7abe11d64312038ee62896dc3f6952bcf692cd639ae236bd1d6e1c8d",
       "reviewFlags": []
     },
     {
       "path": "tests/electron/single-instance.spec.ts",
-      "bytes": 4695,
-      "sha256": "782c5e072197ad0e433fb26b17066d800e0837fcdcc45a84581ef9baf2f42aee",
+      "bytes": 4690,
+      "sha256": "d50407a9c9270d4ac60cd3f33adc6f6bdf39dcf4b2029625c279a3967d8bb7fc",
       "reviewFlags": []
     },
     {
       "path": "tests/electron/site-identity.spec.ts",
-      "bytes": 2632,
-      "sha256": "e98c1a890eda2d6b0f21766e9e34446acd32a8f3e5b3189690ae28d1fb8f48a4",
+      "bytes": 2650,
+      "sha256": "f9a16b540f263859211c4c03ada7ea918f33ce475e8619eeafcbaf6f2b274e5f",
       "reviewFlags": []
     },
     {
       "path": "tests/electron/site-permissions.spec.ts",
-      "bytes": 9015,
-      "sha256": "0165e6a80cc2fa3dc71bacdddb716768d17e3a46a24764cd008dfd556b844831",
+      "bytes": 9376,
+      "sha256": "24455249830f69bd672eb3aacf08862e30f36431a66551d082f76297ee764004",
       "reviewFlags": []
     },
     {
       "path": "tests/electron/state-notifications.spec.ts",
-      "bytes": 3756,
-      "sha256": "1ed44f731b851c9cf99c33a6536e9e77ba154ee642c00bdb8eda6c651d6fe63f",
+      "bytes": 3751,
+      "sha256": "be1b95123c9bd665a0b51cf7dffef767358c9571b46b93af6060273e8bf964a1",
       "reviewFlags": []
     },
     {
       "path": "tests/electron/tab-audio.spec.ts",
-      "bytes": 14988,
-      "sha256": "4f95ee176a526175060886cc9640f36f707bbba5ce5f138147859f45f7a14c9f",
+      "bytes": 14983,
+      "sha256": "244f3bb4196898fbc992662ac1417f1319780359195aac1c2bc3ce9a35e67376",
       "reviewFlags": []
     },
     {
@@ -1367,8 +1367,8 @@
     },
     {
       "path": "tests/electron/watchdog.spec.ts",
-      "bytes": 11898,
-      "sha256": "506f9c38e9941c3733fe509247f620716efc76f52f69f1a02c7ad3caf943df8f",
+      "bytes": 11893,
+      "sha256": "27d48f5661961a57eb3a50bffb57522f8ec315d2c9470fcc41ed593e2a4d49ab",
       "reviewFlags": []
     },
     {
@@ -1379,8 +1379,8 @@
     },
     {
       "path": "tests/fixtures/browserbench-control.cjs",
-      "bytes": 3496,
-      "sha256": "8e858b67038c10326550f11fafa9326e50ed1f218afd36d9823fdda97acc236a",
+      "bytes": 3491,
+      "sha256": "d356b81a9597d3c24763befee0cf1488ff65199d9aeae0a3ff934e4e68154125",
       "reviewFlags": []
     },
     {
@@ -1391,8 +1391,8 @@
     },
     {
       "path": "tests/fixtures/google-control.cjs",
-      "bytes": 2313,
-      "sha256": "1877b568a6f74f58f99d6260d826f8c1b09c1090810b74fa0cd454e39548e12a",
+      "bytes": 2308,
+      "sha256": "011020e54d12c486224ccafc68b5d3dccef387852937a1ab859e56ce7a6df95f",
       "reviewFlags": []
     },
     {
@@ -1403,8 +1403,8 @@
     },
     {
       "path": "tests/fixtures/page.html",
-      "bytes": 1355,
-      "sha256": "b818c9dd94d114770992420dc1d95493bf87d7eee870d1d5c63b40b460a55bf0",
+      "bytes": 1345,
+      "sha256": "24420ed9f7239888b2da0e0616aec20e647dbd570029c708b7597c2bbbb2769e",
       "reviewFlags": []
     },
     {
@@ -1421,14 +1421,14 @@
     },
     {
       "path": "tests/packaged/portable.spec.ts",
-      "bytes": 7688,
-      "sha256": "44cabe6abb9575652314bfd0af10e5567553ec419c9d1bda556d9a9e5766c714",
+      "bytes": 7690,
+      "sha256": "60396726ea9bf49f82ef1699afae3119ee1626cddf7f694ca3b9e73d43e5baef",
       "reviewFlags": []
     },
     {
       "path": "tests/packaged/windows.spec.ts",
-      "bytes": 5671,
-      "sha256": "e5a3d1e041dce03039926673156699aada45d87248133b33ac3579c748d04152",
+      "bytes": 6015,
+      "sha256": "26f5ee5bc514b4c0f31ec61ace2d805c6c7990e7f89eed2e1f809416b56e179f",
       "reviewFlags": []
     },
     {
@@ -1487,8 +1487,8 @@
     },
     {
       "path": "tests/unit/instance-key.test.ts",
-      "bytes": 1634,
-      "sha256": "abcc325aa9cae82e5beaaa6306c0acb471afa3d5ca14414bed91b2f4f813aae7",
+      "bytes": 2254,
+      "sha256": "7adfd68556d92e2b4e3621baeeebe58e3735fd122e9b207f9593e33cd988f7f8",
       "reviewFlags": []
     },
     {
@@ -1595,20 +1595,20 @@
     },
     {
       "path": "workers/mascot/prompt.ts",
-      "bytes": 6783,
-      "sha256": "06f8d339a784a95f905fe0400dcdd45137ef78a369b69af617ea82e8f66e80a2",
+      "bytes": 6778,
+      "sha256": "223d9ab4f34009d85746b5c97f0de58029d4ae6b2b66a4c14d77238e55403a18",
       "reviewFlags": []
     },
     {
       "path": "workers/mascot/README_TR.md",
-      "bytes": 4044,
-      "sha256": "58749854c05b5996db71c39da645ec34dbd86e1d3119cf8fdae5ee25263d507f",
+      "bytes": 4040,
+      "sha256": "ba5ca506b24f64c820cbad840548e68e694e38aa98a209be66aa0c3e1794d1b4",
       "reviewFlags": []
     },
     {
       "path": "workers/mascot/search.ts",
-      "bytes": 1876,
-      "sha256": "e00d33db12235b6494a10f4bec2318b9ca38978ba4c16e71a8f164ef7f441d57",
+      "bytes": 1872,
+      "sha256": "e210e0597b07b50bb6edda16ec5839ccb0940f0e741d793cb73979563123a63a",
       "reviewFlags": []
     },
     {
@@ -1625,7 +1625,7 @@
     }
   ],
   "fileCount": 270,
-  "totalBytes": 11660284,
+  "totalBytes": 11663973,
   "reviewFlaggedFiles": 0,
   "excluded": [
     "node_modules/",

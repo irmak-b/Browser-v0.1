@@ -7,7 +7,7 @@ let app:ElectronApplication,ui:Page;
 const children:ChildProcess[]=[],errors:string[]=[];
 const executable=resolve('node_modules/electron/dist/electron.exe');
 function env(){const value=Object.fromEntries(Object.entries(process.env).filter((entry):entry is [string,string]=>entry[1]!==undefined));delete value.ELECTRON_RUN_AS_NODE;delete value.ELECTRON_RENDERER_URL;return value;}
-async function launch(){app=await electron.launch({args:[resolve('.')],env:env(),chromiumSandbox:true});app.process().stderr?.on('data',(data:Buffer)=>{if(/UnhandledPromiseRejection|Uncaught Exception|FATAL:/.test(data.toString()))errors.push(data.toString());});ui=await app.firstWindow();await expect(ui.getByText('Browser Core bağlı',{exact:true})).toBeVisible();}
+async function launch(){app=await electron.launch({args:[resolve('.')],env:env(),chromiumSandbox:true});app.process().stderr?.on('data',(data:Buffer)=>{if(/UnhandledPromiseRejection|Uncaught Exception|FATAL:/.test(data.toString()))errors.push(data.toString());});ui=await app.firstWindow();await expect(ui.getByText('Wizuard bağlı',{exact:true})).toBeVisible();}
 test.beforeEach(launch);
 test.afterEach(async()=>{for(const child of children.splice(0))if(child.exitCode===null)child.kill();if(app)await app.close();expect(errors).toEqual([]);});
 async function state():Promise<BrowserSnapshot>{return ui.evaluate(async()=>{const r=await window.browser.getState();if(!r.ok)throw Error('State failed');return r.data;});}

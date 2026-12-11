@@ -10,7 +10,7 @@ for(const scale of [1,1.25,1.5])test(`CL-01: compact native viewport, optional p
  const env=Object.fromEntries(Object.entries(process.env).filter((entry):entry is [string,string]=>entry[1]!==undefined));delete env.ELECTRON_RUN_AS_NODE;delete env.ELECTRON_RENDERER_URL;
  app=await electron.launch({args:[`--force-device-scale-factor=${scale}`,resolve('.')],env,chromiumSandbox:true});errors=[];
  app.process().stderr?.on('data',(b:Buffer)=>{if(/UnhandledPromiseRejection|Uncaught Exception|FATAL:/.test(b.toString()))errors.push(b.toString());});
- ui=await app.firstWindow();await expect(ui.getByText('Browser Core bağlı',{exact:true})).toBeVisible();
+ ui=await app.firstWindow();await expect(ui.getByText('Wizuard bağlı',{exact:true})).toBeVisible();
  const panel=ui.getByRole('complementary',{name:'Bilgi paneli',includeHidden:true}),toggle=ui.getByRole('button',{name:'Bilgi paneli',exact:true});
  await expect(panel).toBeHidden();await expect(toggle).toHaveAttribute('aria-expanded','false');
  await expect(ui.locator('.brand-row,.context-row')).toHaveCount(0);

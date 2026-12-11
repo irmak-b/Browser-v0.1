@@ -86,7 +86,7 @@ test.beforeEach(async()=>{
  driver=new PackagedDriver();
  // Test child only: even disabled-filter ad-host fixtures resolve to loopback.
  await driver.launch(resolve('node_modules/electron/dist/electron.exe'),env,false,['--host-resolver-rules=MAP * 127.0.0.1','--no-proxy-server',resolve('.')]);
- await expect.poll(async()=>{try{return await driver.evaluateUi("document.body.innerText.includes('Browser Core bağlı')");}catch{return false;}}).toBe(true);
+ await expect.poll(async()=>{try{return await driver.evaluateUi("document.body.innerText.includes('Wizuard bağlı')");}catch{return false;}}).toBe(true);
  hits.clear();
 });
 test.afterEach(async()=>{await driver.close();expect(driver.errors).toEqual([]);});

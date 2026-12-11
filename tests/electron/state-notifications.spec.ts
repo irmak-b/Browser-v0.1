@@ -7,7 +7,7 @@ test.beforeAll(async()=>{
   const env=Object.fromEntries(Object.entries(process.env).filter((e):e is [string,string]=>e[1]!==undefined));
   delete env.ELECTRON_RUN_AS_NODE;delete env.ELECTRON_RENDERER_URL;delete env.NODE_OPTIONS;
   application=await electron.launch({args:[resolve('.')],env,chromiumSandbox:true});
-  ui=await application.firstWindow();await expect(ui.getByText('Browser Core bağlı',{exact:true})).toBeVisible();
+  ui=await application.firstWindow();await expect(ui.getByText('Wizuard bağlı',{exact:true})).toBeVisible();
 });
 test.afterAll(async()=>{await application?.close();});
 

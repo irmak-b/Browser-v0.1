@@ -65,7 +65,7 @@ test('first launch recommends, saves, restores and allows changing a persona', a
     expect(await install.readPreference()).toBe('cyber');
     expect(await ui.evaluate(async () => {
       const state = await window.browser.getState();
-      if (!state.ok) throw new Error('Browser Core unavailable');
+      if (!state.ok) throw new Error('Wizuard unavailable');
       return window.browser.listBookmarks(state.contextEpoch);
     })).toMatchObject({ ok: true, data: [] });
 

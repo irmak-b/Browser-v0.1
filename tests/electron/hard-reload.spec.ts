@@ -32,7 +32,7 @@ test.beforeAll(async () => {
   delete env.ELECTRON_RUN_AS_NODE; delete env.ELECTRON_RENDERER_URL;
   app = await electron.launch({ args: [resolve('.')], env, chromiumSandbox: true });
   app.process().stderr?.on('data', (chunk: Buffer) => { if (/UnhandledPromiseRejection|Uncaught Exception|FATAL:/.test(chunk.toString())) errors.push(chunk.toString()); });
-  ui = await app.firstWindow(); await expect(ui.getByText('Browser Core bağlı', { exact: true })).toBeVisible();
+  ui = await app.firstWindow(); await expect(ui.getByText('Wizuard bağlı', { exact: true })).toBeVisible();
 });
 test.beforeEach(async () => { const s = await state(); await ui.evaluate(id => window.browser.switchDevelopmentIdentity(id as 'test-a' | 'test-b'), s.developmentIdentity === 'test-a' ? 'test-b' : 'test-a'); });
 test.afterEach(async () => { await app.evaluate(async ({ webContents }) => { for (const wc of webContents.getAllWebContents()) if (wc.getURL().startsWith('http://127.0.0.1:')) await wc.executeJavaScript('window.onbeforeunload=null;void 0').catch(() => {}); }); });

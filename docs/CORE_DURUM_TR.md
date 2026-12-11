@@ -1,6 +1,6 @@
-# Özellikler ve eksikler
+# Wizuard — özellikler ve eksikler
 
-**Uygulama:** V1.0.23.0
+**Uygulama:** V1.0.23.1
 
 | Alan | Mevcut kapsam |
 | --- | --- |
@@ -23,13 +23,17 @@
 | Kasa | Desteklenen HTTPS girişlerinde parola kaydetme onayı ve cihazda şifreli saklama |
 | Dağıtım | Ayrı Windows klasör/ZIP paketi ve yerel paket testleri |
 
-## Tamamlanmamış entegrasyonlar
+## Tarayıcı çekirdeğinde kalan işler
 
-- Nihai React/Tailwind arayüzü.
-- Canlı Neon şemasının kurulumu ve iki cihazda geçmiş/yer imi eşitlemesinin doğrulanması. [Backend rehberi](../backend/README.md)
-- TOTP ve uyumlu eklentiler için yükleme akışı.
-- Farklı Windows/gerçek DPI ortamlarında doğrulama.
-- Kontrollü ön plan video CPU/RAM karşılaştırması.
+- Ekip Neon ve HTTPS API kurulumundan sonra iki cihazda geçmiş ve yer imi eşitlemesini doğrulamak. [Backend rehberi](../backend/README.md)
+- Var olan yerel yer imlerini isteğe bağlı olarak hesaba aktarmak.
+- Uyumlu eklentiler için kurulum, izin ve kaldırma akışını tamamlamak.
+- Farklı Windows cihazlarında DPI ve paket açılışını doğrulamak. Ön planda video oynatma ve uzun gezinmede CPU, RAM ve sekme kapanışı ölçümlerini güncel pakette tekrarlamak.
+
+## Ekip entegrasyonları
+
+- Nihai React/Tailwind arayüzünün Core sözleşmesine bağlanması.
+- Hesap oturumuna TOTP eklenmesi.
 
 ## Bilinen sınırlar
 

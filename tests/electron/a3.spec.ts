@@ -17,7 +17,7 @@ test.beforeEach(async ({}, info) => {
     if (/UnhandledPromiseRejection|Uncaught Exception|FATAL:/.test(chunk.toString())) runtimeErrors.push(chunk.toString());
   });
   ui = await application.firstWindow();
-  await expect(ui.getByText('Browser Core bağlı', { exact: true })).toBeVisible();
+  await expect(ui.getByText('Wizuard bağlı', { exact: true })).toBeVisible();
   // Legacy control tests explicitly open the now-optional information panel.
   await ui.getByRole('button', { name: 'Bilgi paneli', exact: true }).click();
   const directory = resolve('.cache/a3-downloads'); mkdirSync(directory, { recursive: true });
@@ -179,7 +179,7 @@ test('B20: no save before size approval; approved local download completes at ch
   expect(statSync(target).size).toBe(4096); expect(readFileSync(target).every((byte) => byte === 65)).toBe(true);
   const exposed = JSON.stringify(await state()); expect(exposed).not.toContain(target); expect(exposed).not.toContain('savePath');
   await expect(ui.getByTestId('page-status')).toHaveText('Hazır');
-  await expect(ui.getByTestId('page-title')).toHaveText('Browser Core — Test Sayfası');
+  await expect(ui.getByTestId('page-title')).toHaveText('Wizuard — Test Sayfası');
   await ui.evaluate(async () => {
     const s = await window.browser.getState(); if (s.ok) await window.browser.navigate(s.data.activeTabId!, new URL('/download', s.data.fixtureUrl).href);
   });

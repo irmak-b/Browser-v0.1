@@ -17,7 +17,7 @@ test.beforeEach(async () => {
     if (/UnhandledPromiseRejection|Uncaught Exception|FATAL:/.test(chunk.toString())) runtimeErrors.push(chunk.toString());
   });
   ui = await application.firstWindow();
-  await expect(ui.getByText('Browser Core bağlı', { exact: true })).toBeVisible();
+  await expect(ui.getByText('Wizuard bağlı', { exact: true })).toBeVisible();
   // Legacy control tests explicitly open the now-optional information panel.
   await ui.getByRole('button', { name: 'Bilgi paneli', exact: true }).click();
 });
@@ -197,7 +197,7 @@ test('B13: Ctrl+L/T/W and F5 work while the native site owns focus', async () =>
 
 test('scripted popup remains denied with a visible policy explanation', async () => {
   await ui.getByRole('button', { name: 'Test sayfasını aç', exact: true }).click();
-  await ready('Browser Core — Test Sayfası');
+  await ready('Wizuard — Test Sayfası');
   await application.evaluate(async ({ webContents }) => {
     const site = webContents.getAllWebContents().find((wc) => wc.getURL().startsWith('http://127.0.0.1:'))!;
     await site.executeJavaScript("window.open('/popup')");
@@ -225,7 +225,7 @@ test('B10: unavailable, foreign and malformed tab commands return defined errors
 });
 
 test('B11: old document title while a newer page loads cannot replace its state', async () => {
-  await navigate('/late-title'); await ready('Browser Core — Test Sayfası');
+  await navigate('/late-title'); await ready('Wizuard — Test Sayfası');
   await navigate('/slow');
   await ui.waitForTimeout(500); // Old document changes its title at 400ms; new response arrives at 900ms.
   await expect(ui.getByTestId('page-title')).not.toHaveText('Eski sayfa başlığı');

@@ -9,7 +9,7 @@ async function main() {
 const output = process.argv[2];
 if (!output) throw new Error('Evidence output path required');
 const rows: unknown[] = [];
-const executable = resolve(`artifacts/BrowserCore_${version.display}_Windows_x64/BrowserCore.exe`);
+const executable = resolve(`artifacts/${version.product}_${version.display}_Windows_x64/${version.product}.exe`);
 for (const detach of process.argv[3] === 'detached' ? [true] : [false, true]) {
   const driver = new PackagedDriver();
   const env = { ...process.env };
@@ -18,7 +18,7 @@ for (const detach of process.argv[3] === 'detached' ? [true] : [false, true]) {
     await driver.launch(executable, env, false, [], { mainOnly: true });
     const deadline = Date.now() + 15000;
     while (true) {
-      const ready = await driver.evaluateUi("document.body.innerText.includes('Browser Core bağlı')").catch(() => false);
+      const ready = await driver.evaluateUi("document.body.innerText.includes('Wizuard bağlı')").catch(() => false);
       if (ready) break;
       if (Date.now() > deadline) throw new Error('Own fixture UI not ready');
       await new Promise(resolve => setTimeout(resolve, 100));
@@ -44,7 +44,7 @@ for (const detach of process.argv[3] === 'detached' ? [true] : [false, true]) {
       return {beforeDebugger:before,duringDebugger:wc.debugger.isAttached(),visible:win.isVisible(),focused:win.isFocused(),electron:process.versions.electron,chrome:process.versions.chrome};
     })()`);
     await new Promise(resolve => setTimeout(resolve, 3500));
-    const uiDuringHang = await driver.evaluateUi("window.browser.getState().then(s=>({ok:s.ok,connected:document.body.innerText.includes('Browser Core bağlı')}))");
+    const uiDuringHang = await driver.evaluateUi("window.browser.getState().then(s=>({ok:s.ok,connected:document.body.innerText.includes('Wizuard bağlı')}))");
     await new Promise(resolve => setTimeout(resolve, 9500));
     const observed = await driver.evaluate('globalThis.coreHangProbe');
     const after = await driver.evaluateUi("window.browser.getState().then(s=>s.ok?{status:s.data.tabs[0].status,error:s.data.tabs[0].errorCode}:null)");

@@ -13,7 +13,7 @@ export async function searchWikipedia(question: string): Promise<SearchHit[]> {
     url.searchParams.set('q', query);
     url.searchParams.set('limit', '3');
     const response = await fetch(url, {
-      headers: { 'User-Agent': 'BrowserCoreMascot/1.0 (https://github.com/irmak-b/Browser-v0.1)' },
+      headers: { 'User-Agent': 'WizuardMascot/1.0 (https://github.com/irmak-b/Browser-v0.1)' },
       redirect: 'manual', signal: AbortSignal.timeout(1800),
     });
     if (!response.ok) return [];
