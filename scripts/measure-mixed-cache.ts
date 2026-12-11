@@ -9,7 +9,7 @@ import version from '../app-version.json';
 async function main(){
   const output=process.argv[2],rounds=Number(process.argv[3]??20);
   if(!output||existsSync(output)||!Number.isInteger(rounds)||rounds<8||rounds>30||rounds%2)throw Error('New output and even8–30rounds required');
-  const executable=resolve(`artifacts/BrowserCore_${version.display}_Windows_x64/BrowserCore.exe`);
+  const executable=resolve(`artifacts/${version.product}_${version.display}_Windows_x64/${version.product}.exe`);
   if(!existsSync(executable))throw Error('Existing package required; no download');
   const d=new PackagedDriver(),servers:Server[]=[],origins:string[]=[],roles=['article','interactive','worker'];
   const env={...process.env};delete env.ELECTRON_RUN_AS_NODE;delete env.ELECTRON_RENDERER_URL;delete env.NODE_OPTIONS;

@@ -13,7 +13,7 @@ test.beforeEach(async () => {
     if (/UnhandledPromiseRejection|Uncaught Exception|FATAL:/.test(chunk.toString())) runtimeErrors.push(chunk.toString());
   });
   ui = await application.firstWindow();
-  await expect(ui.getByText('Browser Core bağlı', { exact: true })).toBeVisible();
+  await expect(ui.getByText('Wizuard bağlı', { exact: true })).toBeVisible();
   await application.evaluate(({ BrowserWindow }) => {
     const win = BrowserWindow.getAllWindows()[0]!; win.focus(); win.webContents.focus();
   });

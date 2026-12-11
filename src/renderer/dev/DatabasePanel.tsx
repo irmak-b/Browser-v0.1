@@ -287,39 +287,18 @@ export function DatabasePanel() {
     }
   }
 
-  return (
-    <>
-      <p>Formu örnek verilerle deneyebilirsiniz.</p>
-      <button type="button" className="tools-action" disabled={pending} onClick={() => void readRecords()}>
-        Verileri getir
-      </button>
-      {records && (records.length ? (
-        <ul className="tools-list">
-          {records.map((record) => (
-            <li key={record.id}>
-              <strong>{record.label}</strong>
-              <span>{record.value}</span>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p>Kayıt bulunamadı.</p>
-      ))}
-      <form className="database-form" onSubmit={(event) => void addRecord(event)} autoComplete="off">
-        <label>
-          Başlık
-          <input name="label" maxLength={80} required />
-        </label>
-        <label>
-          Değer
-          <input name="value" maxLength={300} required />
-        </label>
-        <button type="submit" disabled={pending}>
-          Veri ekle
-        </button>
-      </form>
-      {message && <p role="status">{message}</p>}
-      <DemoPassword />
-    </>
-  );
+  return <>
+    <p>Formu örnek verilerle deneyebilirsiniz.</p>
+    <button type="button" className="tools-action" disabled={pending} onClick={() => void readRecords()}>Verileri getir</button>
+    {records && (records.length ? <ul className="tools-list">
+      {records.map(record => <li key={record.id}><strong>{record.label}</strong><span>{record.value}</span></li>)}
+    </ul> : <p>Kayıt bulunamadı.</p>)}
+    <form className="tools-form" onSubmit={event => void addRecord(event)} autoComplete="off">
+      <label>Başlık <input name="label" maxLength={80} required /></label>
+      <label>Değer <input name="value" maxLength={300} required /></label>
+      <button type="submit" disabled={pending}>Veri ekle</button>
+    </form>
+    {message && <p role="status">{message}</p>}
+    <DemoPassword />
+  </>;
 }

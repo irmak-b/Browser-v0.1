@@ -13,7 +13,7 @@ test.beforeAll(async () => {
   await new Promise<void>(done => server.listen(0,'127.0.0.1',done)); origin = `http://127.0.0.1:${(server.address() as {port:number}).port}`;
   const env = Object.fromEntries(Object.entries(process.env).filter((e): e is [string,string] => e[1] !== undefined)); delete env.ELECTRON_RUN_AS_NODE; delete env.ELECTRON_RENDERER_URL;
   application = await electron.launch({ args:[resolve('.')], cwd:resolve('.'), env, chromiumSandbox:true });
-  ui=await application.firstWindow(); await expect(ui.getByText('Browser Core bağlı',{exact:true})).toBeVisible();
+  ui=await application.firstWindow(); await expect(ui.getByText('Wizuard bağlı',{exact:true})).toBeVisible();
 });
 test.afterAll(async()=>{ if(application)await application.close(); if(server){server.closeAllConnections();await new Promise<void>(done=>server.close(()=>done()));} });
 const resources=()=>ui.evaluate(async()=>{const r=await window.browser.getResources();if(!r.ok)throw Error();return r.data;});

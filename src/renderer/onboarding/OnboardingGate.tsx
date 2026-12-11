@@ -3,7 +3,7 @@ import { useCharacter } from '../theme/ThemeProvider';
 import { CharacterForm } from './CharacterForm';
 import './onboarding.css';
 
-export function OnboardingGate({ firstRun, onClose }: { firstRun: boolean; onClose(): void }) {
+export function OnboardingGate({ firstRun, contextEpoch, onClose }: { firstRun: boolean; contextEpoch?: string; onClose(): void }) {
   const { loadFailed, saving, retry, useDefaultForSession } = useCharacter();
   const dialog = useRef<HTMLDialogElement>(null);
   useLayoutEffect(() => {
@@ -23,6 +23,6 @@ export function OnboardingGate({ firstRun, onClose }: { firstRun: boolean; onClo
         <button type="button" onClick={useDefaultForSession}>Bu oturum için devam et</button>
         <button type="button" className="primary" onClick={retry}>Tekrar dene</button>
       </div>
-    </> : <CharacterForm firstRun={firstRun} onClose={onClose} />}
+    </> : <CharacterForm firstRun={firstRun} contextEpoch={contextEpoch} onClose={onClose} />}
   </dialog>;
 }

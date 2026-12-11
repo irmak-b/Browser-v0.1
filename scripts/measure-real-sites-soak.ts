@@ -51,7 +51,7 @@ async function main(){
   const output=resolve(argument),evidenceRoot=resolve('docs/evidence')+sep;
   if(!output.startsWith(evidenceRoot)||!output.endsWith('.json')||existsSync(output))throw Error('Fresh workspace evidence path required');
   const stop=output+'.stop';if(existsSync(stop))throw Error('Stale stop marker');
-  const executable=resolve(`artifacts/BrowserCore_${version.display}_Windows_x64/BrowserCore.exe`);
+  const executable=resolve(`artifacts/${version.product}_${version.display}_Windows_x64/${version.product}.exe`);
   if(!existsSync(executable))throw Error('Existing package required; no download started');
   const selfcheck=mode==='selfcheck';
   const durations=selfcheck?{baseline:1000,news:800,video:1200,closed:6500,final:1000,interval:500,cycles:2}

@@ -1,10 +1,71 @@
-# Browser Core
+# Wizuard
 
 Electron, React ve TypeScript tabanlı masaüstü tarayıcı çekirdeği. Chromium sayfaları ayrı `WebContentsView` içinde çalışır.
 
-**Sürüm:** V1.0.16.0 · **Temel plan:** BrowserPlan V1.0.1.0
+**Sürüm:** V1.0.25.0 · **Temel plan:** BrowserPlan V1.0.1.0
 
 ## Sürüm notları
+
+### V1.0.25.0 — Wizuard tema tercihi
+
+**Ayarlar → Görünüm → Tema** altında **Sistem**, **Açık** ve **Koyu** seçilebilir. Sistem seçeneği Windows görünümünü izler. Açık ve Koyu, Wizuard arayüzüne uygulanır. Tercih bu kurulumda saklanır ve yeniden açılışta uygulanır.
+
+### V1.0.24.1 — Koyu araç çubuğu ve simge düzeltmeleri
+
+- Sekme ve adres çubuğu Windows’un açık veya koyu temasını izler. Adres alanı yazarken okunabilir kalır.
+- Sekme simgesi eksik olduğunda Wizuard sitenin kendi alanındaki standart simge adresini dener. Pusula görev çubuğunda daha büyük görünür.
+
+### V1.0.24.0 — Wizuard logosu ve site simgeleri
+
+- Mor-altın sihirli pusula Wizuard’ın Windows ve uygulama simgesi oldu.
+- Sekmelerde sitelerin küçük simgeleri başlık yanında görünür. Boş sekmeler ve kullanılabilir simgesi olmayan sayfalar varsayılan göstergeyi kullanır.
+
+### V1.0.23.1 — Wizuard adı
+
+Masaüstü uygulaması, maskot, izin pencereleri, Windows paketi ve belgeler Wizuard adını kullanır. Aynı üst klasördeki V1.0.23.0 kurulumu ile yer imleri, persona tercihi ve şifreli kasa korunur. Sabit paket ile sürüm numaralı paket kendi kurulum verilerini kullanır.
+
+### V1.0.23.0 — Maskot sohbeti oturum boyunca sürer
+
+Maskot kutusunu kapatıp yeniden açınca sohbet kaldığı yerden devam eder. Açık istek tamamlanınca yanıt sohbete eklenir. **Sohbeti sıfırla** geçmişi temizler ve bekleyen yanıtı iptal eder. Geçmiş tarayıcı oturumunun belleğinde tutulur.
+
+### V1.0.22.2 — Maskotta doğrudan bağlantı istekleri
+
+“Profil linkini ver” ve “site adresini bul” gibi istekler otomatik web aramasını başlatır. Arama, hesabın tam kullanıcı adıyla eşleşmesini hedefler.
+
+### V1.0.22.1 — Maskotta otomatik web araması
+
+- Maskot güncel ve araştırma gerektiren sorularda web’i otomatik arar, bulduğu kaynaklardan yanıt oluşturur ve bağlantıları sohbet içinde gösterir. [Maskot kurulum rehberi](workers/mascot/README_TR.md)
+- Sohbetten Wikipedia seçeneği, sesli okuma ve servis bildirimi kaldırıldı.
+
+### V1.0.21.0 — Şifreli parola kasası, hesap eşitlemesi ve maskot kaynakları
+
+- Desteklenen HTTPS girişlerinde **Parola kaydedilsin mi?** sorusu gelir. Onaylanan kayıt Windows'un şifreleme altyapısıyla cihazda saklanır. **Parolalar** menüsünden kopyalanabilir veya silinebilir.
+- **Hesap ve eşitleme** menüsü, doğrulanmış oturumla kişisel yer imlerini ve izin verilirse yeni ziyaretleri PostgreSQL API’sine bağlar. Neon kurulumu için sunucu yapılandırması ve ekip veritabanında şema kurulumu gerekir. [Backend kurulum rehberi](backend/README.md)
+- Maskotun **Wikipedia’da ara** seçeneği, Türkçe ve gerektiğinde İngilizce Wikipedia’da kaynak arar. Katalog ve arama bağlantıları yeni sekmede açılır. [Maskot kurulum rehberi](workers/mascot/README_TR.md)
+
+### V1.0.20.1 — Personaya göre yer imleri ve kompakt liste
+
+Başlangıç önerileri etkin personaya göre görüntülenir. Yeni kurulumlarda önerilere bir kez izin verildiğinde, her personanın paketi ilk açılışta hazırlanır. Daha önce sunulmuş ve silinmiş öneriler geri dönmez. Eski kayıtlarda eksik öneriler **Eksik önerileri ekle** düğmesiyle eklenebilir. Kişisel yer imleri ortaktır. Her kayıt tek satırda başlık ve **Sil** düğmesiyle görünür. Düzenlemek için başlığa sağ tıklayın veya `F2` kullanın.
+
+### V1.0.20.0 — Personaya özel başlangıç yer imleri
+
+Anket sonucunda seçilen persona için beş öneri önizlenebilir ve isteğe bağlı olarak eklenebilir. Kayıtlar **☰ → Yer imleri → Başlangıç önerileri** grubunda görünür. Silinen öneriler yeniden açılışta veya persona değişiminde geri gelmez. Kullanıcı hazır bağlantıları **Eksik önerileri ekle** düğmesiyle yeniden ekleyebilir.
+
+### V1.0.19.1 — Maskota bağlı sohbet kutusu
+
+Sohbet, maskotun konumuna göre bir konuşma kutusu olarak açılır. Web sayfası mevcut genişliğini korur. Gönderilen soru hemen sohbette görünür ve yazma alanı boşalır. İlk metne kadar **Düşünüyor…** yükleme göstergesi gösterilir. Kaynak bağlantıları yanıt doğrulandıktan sonra eklenir.
+
+### V1.0.19.0 — Sürüklenebilir maskot ve akışlı yanıt
+
+Yeni sekmedeki çerçevesiz maskot sürüklenebilir, çarpısıyla gizlenebilir ve **☰ → Maskotu geri getir** ile yeniden gösterilebilir. Bu sürümde sohbet sağ panelde açılır. Gemma 4 yanıtları parça parça görünür ve kaynak bağlantıları tamamlanan yanıta eklenir.
+
+### V1.0.18.0 — Persona yanıtları ve kaynak bağlantıları
+
+Gemma 4, Security için doğrulama adımlarına, Developer için teknik örneklere ve Yaratıcı için benzetmelere ağırlık verir. NIST, MDN ve OWASP gibi katalog kaynakları yeni sekmede açılan bağlantılar olarak gösterilir. Canlı web araması bu sürümün kapsamında değildir.
+
+### V1.0.17.0 — Yer imleri
+
+**☰ → Yer imleri → Yer imi ekle** açık sayfanın başlığını ve adresini forma doldurur. Boş sekmede adres elle girilebilir. Listeden yer imini açabilir, başlığını ve adresini değiştirebilir veya silmeyi onaylayabilirsiniz. Kayıtlar bu kurulumda uygulama yeniden başlatıldığında korunur. [Doğrulama](docs/validation/V1.0.17.0.md)
 
 ### V1.0.16.0 — Tarayıcı menüsü ve ilk açılış anketi
 
@@ -77,11 +138,7 @@ Proje klasöründe `npm run dev` yeterlidir. Git ile klonlanan kopyayı güncell
 
 ### Windows'ta çift tıklayarak açma
 
-Windows'ta `npm run build` tamamlandığında `artifacts/BrowserCore/BrowserCore.exe` güncellenir. Sonraki açılışlarda bu dosyaya çift tıklayın. Yeni bir derleme almadan önce bu klasörden açtığınız Browser Core'u kapatın. EXE'yi çalışma dosyalarıyla aynı klasörde tutun. İsterseniz masaüstüne EXE'nin kısayolunu ekleyin.
-
-### İlk açılışta görünüm seçimi
-
-10 soruluk anket Security, Developer veya Yaratıcı temasını önerir. Temayı daha sonra **☰ → Ayarlar → Görünüm** üzerinden değiştirebilir veya anketi yeniden çözebilirsiniz. Uygulama yalnız seçilen görünümü yerelde saklar.
+Windows'ta `npm run build` tamamlandığında `artifacts/Wizuard/Wizuard.exe` güncellenir. Sonraki açılışlarda bu dosyaya çift tıklayın. Yeni bir derleme almadan önce bu klasörden açtığınız Wizuard'ı kapatın. EXE'yi çalışma dosyalarıyla aynı klasörde tutun. İsterseniz masaüstüne EXE'nin kısayolunu ekleyin.
 
 ### Sık karşılaşılan durumlar
 
@@ -94,11 +151,13 @@ Windows'ta `npm run build` tamamlandığında `artifacts/BrowserCore/BrowserCore
 | Alan | Konum ve bağlantı |
 | --- | --- |
 | UI / Tailwind / tema / maskot | Mevcut örnek `src/renderer/dev/`; renderer giriş dosyası `src/renderer/index.html`. Nihai UI, `window.browser` API'sini tüketir |
-| Backend / auth / Neon | Servis kodu `backend/` altında. Veritabanı ekranının bağlantı noktaları `database-service.ts`, ziyaret yazma bağlantısı `HistorySink` |
-| TOTP / kasa | Masaüstü modülü için `src/main/security/` önerilir; server tarafındaki MFA/auth işlemleri backend servisinde kalır. UI bağlantısı dar preload/IPC sözleşmesiyle yapılır |
-| Browser Core | `src/main/browser/`, `src/preload/`, `src/shared/` ve ilgili `tests/` dosyaları |
+| Backend / auth / Neon | `backend/` oturum ve PostgreSQL API’sini sağlar. Masaüstü `src/main/browser/account.ts` üzerinden bağlanır. [Kurulum](backend/README.md) |
+| Veritabanı ekranı ve geçmiş | Sunum panelinin servis bağlantıları `database-service.ts` dosyasındadır. Ziyaretler `HistorySink` üzerinden işlenir. |
+| Yerel kasa ve TOTP | Cihaz kasası `src/main/browser/vault.ts` içinde. Hesap MFA/TOTP katmanı backend tarafına eklenebilir. |
+| Maskot asistanı | `workers/mascot/` model ve arama servisini içerir. [Kurulum](workers/mascot/README_TR.md) |
+| Tarayıcı çekirdeği | `src/main/browser/`, `src/preload/`, `src/shared/` ve ilgili `tests/` dosyaları |
 
-`src/main/security/` kasa ve TOTP modülü için önerilen konumdur. Yeni kaynak kökleri eklenince `scripts/build-github-inventory.mjs` ve ilgili build/export kapsamı da güncellenmelidir.
+Yeni kaynak kökleri eklenince `scripts/build-github-inventory.mjs` ve ilgili build/export kapsamı da güncellenmelidir.
 
 Modül çalışmaları için ayrı Git dalları kullanılması önerilir. Başlangıç sözleşmesi: [`src/shared/contracts.ts`](src/shared/contracts.ts). Ayrıntılı [modül ve değiştirme noktaları](docs/GITHUB_DEVIR_TR.md) rehberde açıklanır. Ortak DB parolası veya kasa sırları renderer'a eklenmez.
 
@@ -112,11 +171,14 @@ Modül çalışmaları için ayrı Git dalları kullanılması önerilir. Başla
 - Hafif boş sekmeler, korumalı uyutma/dondurma ve önbellek.
 - Kompakt sekme/adres alanı ve açılıp kapanabilen Bilgi paneli.
 - Tarayıcı menüsü, oturum geçmişi ve mevcut indirmelere erişim.
+- Yerelde kalıcı yer imleri ve ekleme, düzenleme, silme işlemleri.
 - İlk açılışta persona anketi ve Ayarlar'dan görünümü değiştirme.
+- Persona uyumlu maskot sohbeti, otomatik web araması, tıklanabilir kaynaklar ve oturum boyunca sohbet geçmişi.
+- Desteklenen HTTPS girişlerinde yerel şifreli kasa ve kaydetme onayı.
 
 ## Proje durumu
 
-Browser Core ve geçici DevShell çalışır. Geçmiş servisi bellekte tutulur. Nihai React/Tailwind arayüzü, gerçek kimlik doğrulama, backend API, Neon PostgreSQL ve TOTP/kasa entegrasyonları henüz tamamlanmamıştır.
+Wizuard'ın masaüstü çekirdeği ve geliştirme arayüzü çalışır. Hesap doğrulaması, geçmiş ve yer imi API’si yerel PostgreSQL motoruyla sınandı. Canlı Neon kurulumu ve iki cihaz eşitleme doğrulaması bekliyor. TOTP ve nihai React/Tailwind arayüzü sonraki entegrasyonlar arasında. [Özellikler ve eksikler](docs/CORE_DURUM_TR.md)
 
 ## Yapılacaklar
 
@@ -129,13 +191,30 @@ Browser Core ve geçici DevShell çalışır. Geçmiş servisi bellekte tutulur.
 | `fetchDatabaseRecords()` | Oturuma ait kayıtları yetkili API'den getir. Sunum için yer imleriyle başlanabilir. Başarılı boş listeyi `[]` olarak döndür. |
 | `addDatabaseRecord(record)` | Form verisini API'ye gönder. Sunucu girdiyi ve kayıt sahipliğini doğruladıktan sonra oluşan kaydı kimliğiyle döndür. |
 
-Backend ekibi API sözleşmesini, oturum doğrulamasını, kayıt sahipliğini, Neon şemasını ve sunucudaki PostgreSQL bağlantısını hazırlar. UI ekibi bu paneli nihai arayüze taşır ve form alanlarını API sözleşmesine göre düzenler. Tarayıcı ekibi, gerekiyorsa API'yi dar bir main/preload adaptöründen çağırır. Ziyaretlerin yazılması için [`HistorySink`](src/main/browser/history.ts) kullanılır. [Mimari plan](docs/browser-plan/ARCH.md)
+Bu panel, sunum verileri için boş servis bağlantısını gösterir. Gerçek hesap işlemleri **Hesap ve eşitleme**, **Yer imleri** ve **Geçmiş** ekranlarında yapılır. [Mimari plan](docs/browser-plan/ARCH.md)
+
+### Yer imlerini backend'e bağlama
+
+[`BookmarkStore`](src/main/browser/bookmarks.ts) yerel kayıtları ve persona önerilerini saklar. [`SyncAccount`](src/main/browser/account.ts) oturum açıldığında hesaba ait kişisel yer imlerini HTTPS API üzerinden yönetir. Mevcut yerel kayıtlar oturum kapandığında tekrar görünür. Hesaba aktarma akışı bekliyor. [UI–Core sözleşmesi](docs/browser-plan/SOZLESME.md)
+
+### Hesaba bağlı eşitleme ve parola kaydetme
+
+| Veri | Hesap eşitlemesi |
+| --- | --- |
+| Kişisel yer imleri | Hesap oturumu varken ekleme, düzenleme ve silme PostgreSQL API’sinden yapılır. Persona önerileri yereldir. |
+| Geçmiş | Yeni ziyaretler kullanıcının seçimiyle eşitlenir. Test ziyaretleri ve adreslerdeki sorgu parametreleri ile `#` bölümü hariç tutulur. |
+| Uzantılar | Kurulum ve eşitleme bekliyor. |
+| Site parolaları | Yalnız cihazdaki şifreli kasada saklanır. |
+
+Backend hesap kimliğini doğrulanmış oturumdan alır ve her veri işleminde kayıt sahipliğini denetler. Neon bağlantısı yalnız backend’de kurulur ve TLS sertifikası doğrulanır. Canlı Neon kabulü için ekip veritabanıyla bir kurulum gerekir. [Backend kurulum rehberi](backend/README.md)
+
+Parola kaydetme, kullanıcı tarafından gönderilen aynı kaynaklı HTTPS giriş formlarında desteklenir. Formun mevcut parola alanını `autocomplete="current-password"` ile belirtmesi ve başarılı gezinmeden sonra parola alanının görünmemesi gerekir. Tek sayfalı uygulamaların arka plan istekleri veya başka bir alan adına giden tek oturum açma akışları kapsam dışındadır. [Electron `safeStorage`](https://www.electronjs.org/docs/latest/api/safe-storage)
 
 ### Sonraki özellikler
 
-- **Sunum akışı:** Yer imi güncelleme ve silme, ardından aynı hesabın iki cihazında değişikliği doğrulama.
-- **Geçmiş:** Arama, tarih filtresi ve kullanıcı tercihine bağlı eşitleme.
-- **Parolalar:** Güvenlik ekibinin kasası üzerinden, kilit açıldıktan sonra tek kaydı gösterme. Genel veritabanı liste API'si yalnız hassas olmayan alanları döndürür.
+- **Sunum akışı:** Neon ile aynı hesabın iki cihazında yer imi ekleme, güncelleme ve silmeyi doğrulama.
+- **Geçmiş:** Arama ve tarih filtresi.
+- **Yer imleri:** Var olan yerel kayıtları isteğe bağlı olarak hesaba aktarma.
 - **Eklentiler:** Uyumlu açılmış eklentileri ayrı bir kalıcı oturumda incele. Mevcut site oturumları bellektedir. Electron Chrome eklenti API'lerinin bir alt kümesini destekler. Web Mağazası'ndan kurulum bu kapsamda kullanılamaz. [Electron eklenti desteği](https://www.electronjs.org/docs/latest/api/extensions)
 
 ## Belgeler
@@ -146,7 +225,8 @@ Backend ekibi API sözleşmesini, oturum doğrulamasını, kayıt sahipliğini, 
 - [Mimari](docs/browser-plan/ARCH.md)
 - [UI–Core sözleşmesi](docs/browser-plan/SOZLESME.md)
 - [Geliştirme ve çalıştırma](README_TR.md)
-- [Test planı](docs/browser-plan/TEST.md) · [Sürüm doğrulaması](docs/validation/V1.0.16.0.md)
+- [Maskot asistanı ve Worker kurulumu](workers/mascot/README_TR.md)
+- [Test planı](docs/browser-plan/TEST.md) · [Sürüm doğrulaması](docs/validation/V1.0.17.0.md)
 
 ## Teknik sınırlar
 

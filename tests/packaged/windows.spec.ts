@@ -5,8 +5,9 @@ import { readFileSync, existsSync } from 'node:fs';
 import { once } from 'node:events';
 import version from '../../app-version.json';
 
-const directory=resolve('artifacts',`BrowserCore_${version.display}_Windows_x64`);
-const executablePath=resolve(directory,'BrowserCore.exe');
+const versionedDirectory=resolve('artifacts',`${version.product}_${version.display}_Windows_x64`);
+const directory=existsSync(versionedDirectory)?versionedDirectory:resolve('artifacts',version.product);
+const executablePath=resolve(directory,`${version.product}.exe`);
 let child: ChildProcess;
 let browser: Browser;
 let ui: Page;
@@ -39,14 +40,12 @@ test.afterEach(async()=>{
   await browser?.close().catch(()=>{});
   expect(runtimeErrors??[]).toEqual([]);
 });
-test('B38/B41: standalone Windows folder launches packaged app without Node modules or Vite',async()=>{
-  expect(existsSync(executablePath)).toBe(true);
-  expect(existsSync(resolve(directory,'node_modules'))).toBe(false);
+async function launchPackaged() {
+  mainEndpoint = '';
   const env={...process.env};delete env.ELECTRON_RUN_AS_NODE;delete env.ELECTRON_RENDERER_URL;delete env.NODE_OPTIONS;
   // Connect to the real packaged renderer. No loader/test code is installed in
   // the distribution; the debug port is used only by this test invocation.
   child=spawn(executablePath,['--inspect=0','--remote-debugging-port=0','--remote-debugging-address=127.0.0.1'],{cwd:directory,env,stdio:'pipe',windowsHide:true});
-  runtimeErrors=[];
   const endpoint=await new Promise<string>((resolve,reject)=>{
     const timer=setTimeout(()=>reject(new Error('Packaged debugger endpoint not available')),15000);
     let buffer='';
@@ -64,18 +63,69 @@ test('B38/B41: standalone Windows folder launches packaged app without Node modu
   browser=await chromium.connectOverCDP(endpoint);
   const context=browser.contexts()[0]!;
   ui=context.pages().find(p=>p.url()==='app://browser/index.html')??await context.waitForEvent('page');
-  await expect(ui.getByText('Browser Core bağlı',{exact:true})).toBeVisible();
+}
+
+async function closePackaged() {
+  const exit = once(child, 'exit');
+  await mainEvaluate("require('electron').BrowserWindow.getAllWindows()[0].close()");
+  await exit;
+  expect(child.exitCode).toBe(0);
+  await browser.close();
+}
+
+async function openThemeSettings() {
+  await ui.getByRole('button', { name: 'Tarayıcı menüsü', exact: true }).click();
+  await ui.getByRole('button', { name: 'Ayarlar', exact: true }).click();
+  return ui.getByRole('combobox', { name: 'Tema', exact: true });
+}
+
+test('B38/B41: standalone Windows app launches and restores its own theme preference', async () => {
+  expect(existsSync(executablePath)).toBe(true);
+  expect(existsSync(resolve(directory,'node_modules'))).toBe(false);
+  runtimeErrors = [];
+  await launchPackaged();
+  await expect(ui).toHaveTitle(version.product);
+  await expect.poll(() => ui.evaluate(async () => {
+    const logo = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+    const image = new Image();
+    image.src = logo!.href;
+    await image.decode();
+    return image.naturalWidth;
+  })).toBe(256);
+  await expect(ui.getByText('Wizuard bağlı',{exact:true})).toBeVisible();
   await ui.getByRole('button',{name:'Bilgi paneli',exact:true}).click();
   await expect(ui.getByText(version.display,{exact:true})).toBeVisible();
   expect(ui.url()).toBe('app://browser/index.html');
-  expect(await mainEvaluate("({packaged:require('electron').app.isPackaged,version:require('electron').app.getVersion()})")).toEqual({packaged:true,version:version.package});
+  expect(await mainEvaluate("({packaged:require('electron').app.isPackaged,version:require('electron').app.getVersion(),name:require('electron').app.getName()})"))
+    .toEqual({packaged:true,version:version.package,name:version.product});
   await expect(ui.getByLabel('Test kullanıcısı')).toHaveCount(0);
   await expect(ui.getByLabel('Geçmiş servisi denemesi')).toHaveCount(0);
   expect(await ui.evaluate(()=>window.browser.switchDevelopmentIdentity('test-b'))).toMatchObject({ok:false,errorCode:'POLICY_BLOCKED'});
   expect(await ui.evaluate(()=>window.browser.setDevelopmentHistoryMode('offline'))).toMatchObject({ok:false,errorCode:'POLICY_BLOCKED'});
+  // Exercise persona styling with the packaged shell's live native-theme events.
+  await ui.evaluate(() => { document.documentElement.dataset.character = 'cyber'; });
+  const address = ui.getByRole('textbox', { name: 'Sayfa adresi' });
+  const addressField = ui.locator('.address');
+  await mainEvaluate("require('electron').nativeTheme.themeSource = 'dark'");
+  await expect(ui.locator('.shell')).toHaveAttribute('data-theme', 'dark');
+  await expect(ui.locator('header')).toHaveCSS('background-color', 'rgb(23, 26, 33)');
+  await expect(ui.locator('.tabs-row')).toHaveCSS('background-image', 'none');
+  await expect(ui.getByRole('tab').first()).toHaveCSS('color', 'rgb(242, 244, 251)');
+  await address.fill('youtube.com');
+  await expect(addressField).toHaveCSS('background-color', 'rgb(36, 40, 49)');
+  await expect(address).toHaveCSS('color', 'rgb(242, 244, 251)');
+  await mainEvaluate("require('electron').nativeTheme.themeSource = 'light'");
+  await expect(ui.locator('.shell')).toHaveAttribute('data-theme', 'light');
+  await expect(ui.locator('header')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await expect(addressField).toHaveCSS('background-color', 'rgb(243, 245, 250)');
+  await expect(address).toHaveCSS('color', 'rgb(36, 54, 88)');
+  await expect(address).toHaveValue('youtube.com');
+  await address.fill('');
+  await ui.evaluate(() => { delete document.documentElement.dataset.character; });
+  await mainEvaluate("require('electron').nativeTheme.themeSource = 'system'");
   await ui.getByRole('button',{name:'Test sayfasını aç',exact:true}).click();
   await expect(ui.getByTestId('page-status')).toHaveText('Hazır');
-  await expect(ui.getByTestId('page-title')).toHaveText('Browser Core — Test Sayfası');
+  await expect(ui.getByTestId('page-title')).toHaveText('Wizuard — Test Sayfası');
   const result=await ui.evaluate(()=>window.browser.getState());
   expect(result.ok&&result.data.developmentControls).toBe(false);
   expect(result.ok&&result.data.history.entries.length).toBe(0);
@@ -84,6 +134,36 @@ test('B38/B41: standalone Windows folder launches packaged app without Node modu
   await ui.screenshot({path:'docs/evidence/p2-v1.0.14.0-packaged-shell.png'});
   const manifest=JSON.parse(readFileSync(resolve(directory,'PACKAGE_INFO.json'),'utf8').replace(/^\uFEFF/,''));
   expect(manifest.appVersion).toBe(version.display);expect(manifest.newDownloads).toBe(0);
-  const exit=once(child,'exit');await mainEvaluate("require('electron').BrowserWindow.getAllWindows()[0].close()");await exit;
-  expect(child.exitCode).toBe(0);
+  expect(manifest.productName).toBe(version.product);expect(manifest.executable).toBe(`${version.product}.exe`);
+  expect(manifest.executableResourcesModified).toBe(true);
+  const theme = await openThemeSettings();
+  await expect(theme).toHaveValue('system');
+  await expect(theme.locator('option')).toHaveText(['Sistem', 'Açık', 'Koyu']);
+  await mainEvaluate("require('electron').nativeTheme.themeSource = 'dark'");
+  await expect(ui.locator('.shell')).toHaveAttribute('data-theme', 'dark');
+  await theme.selectOption('light');
+  await expect(theme).toHaveValue('light');
+  await expect(ui.locator('.shell')).toHaveAttribute('data-theme', 'light');
+  expect(await mainEvaluate("require('electron').nativeTheme.shouldUseDarkColors")).toBe(true);
+  await mainEvaluate("require('electron').nativeTheme.themeSource = 'light'");
+  await theme.selectOption('dark');
+  await expect(theme).toHaveValue('dark');
+  await expect(ui.locator('.shell')).toHaveAttribute('data-theme', 'dark');
+  expect(await mainEvaluate("require('electron').nativeTheme.shouldUseDarkColors")).toBe(false);
+  await closePackaged();
+
+  await launchPackaged();
+  await expect(ui.locator('.shell')).toHaveAttribute('data-theme', 'dark');
+  const restored = await openThemeSettings();
+  await expect(restored).toHaveValue('dark');
+  await mainEvaluate("require('electron').nativeTheme.themeSource = 'light'");
+  await expect(ui.locator('.shell')).toHaveAttribute('data-theme', 'dark');
+  expect(await ui.evaluate(() => window.browser.setThemePreference('invalid' as never)))
+    .toMatchObject({ ok: false, errorCode: 'INVALID_INPUT' });
+  await restored.selectOption('system');
+  await expect(restored).toHaveValue('system');
+  await expect(ui.locator('.shell')).toHaveAttribute('data-theme', 'light');
+  await mainEvaluate("require('electron').nativeTheme.themeSource = 'dark'");
+  await expect(ui.locator('.shell')).toHaveAttribute('data-theme', 'dark');
+  await closePackaged();
 });

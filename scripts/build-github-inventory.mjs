@@ -9,11 +9,13 @@ const roots=['src','tests','scripts','docs/third-party'];
 const rootFiles=['README.md','README_TR.md','.gitignore','package.json','package-lock.json','app-version.json','tsconfig.json','electron.vite.config.ts','playwright.config.ts','playwright.packaged.config.ts'];
 // Publish project documentation by explicit file name, never local session
 // journals, agent instructions, historical receipts or raw measurement reports.
-const projectDocs=['docs/GITHUB_DEVIR_TR.md','docs/CORE_DURUM_TR.md','docs/WINDOWS_CALISTIR_TR.txt','docs/validation/V1.0.14.0.md','docs/validation/V1.0.14.1.md','docs/validation/V1.0.15.0.md','docs/validation/V1.0.15.1.md','docs/validation/V1.0.15.2.md','docs/validation/V1.0.16.0.md',
+const projectDocs=['docs/GITHUB_DEVIR_TR.md','docs/CORE_DURUM_TR.md','docs/WINDOWS_CALISTIR_TR.txt','docs/validation/V1.0.14.0.md','docs/validation/V1.0.14.1.md','docs/validation/V1.0.15.0.md','docs/validation/V1.0.15.1.md','docs/validation/V1.0.15.2.md','docs/validation/V1.0.16.0.md','docs/validation/V1.0.17.0.md',
  'docs/browser-plan/README_TR.md','docs/browser-plan/PLAN.md','docs/browser-plan/ARCH.md',
  'docs/browser-plan/SOZLESME.md','docs/browser-plan/EKIP.md','docs/browser-plan/TEST.md'];
+const serviceFiles=['backend/README.md','backend/app.js','backend/auth.js','backend/index.js','backend/package.json','backend/package-lock.json','backend/schema.sql',
+ 'workers/mascot/README_TR.md','workers/mascot/index.ts','workers/mascot/prompt.ts','workers/mascot/search.ts','workers/mascot/stream.ts','workers/mascot/wrangler.toml'];
 const skip=new Set(['node_modules','out','artifacts','.cache','test-results','playwright-report','coverage','.git','.codex','.agents','.aws','.ssh','profiles','userData']);
-const extensions=/\.(?:md|txt|ts|tsx|js|mjs|cjs|css|html|json|ps1|png|sha256)$/;
+const textExtensions=/\.(?:md|txt|ts|tsx|js|mjs|cjs|css|html|json|ps1|sha256|sql|toml)$/;
 const candidates=[];
 function add(path){
  const absolute=resolve(path);if(!absolute.startsWith(root+sep))throw Error('Outside source root');
@@ -23,9 +25,9 @@ function add(path){
   for(const name of readdirSync(absolute).sort())add(`${path}/${name}`);return;
  }
  if(!stat.isFile()||path===output||/\/(?:\.env(?:\..*)?|Cookies|Login Data|Local State)$/.test(path))return;
- if(!rootFiles.includes(path)&&!extensions.test(path)&&path!=='src/main/browser/filter-data/engine.bin')return;
+ if(!rootFiles.includes(path)&&!textExtensions.test(path)&&!/\.(?:png|ico)$/.test(path)&&path!=='src/main/browser/filter-data/engine.bin')return;
  const body=readFileSync(absolute),findings=[];
- if(extensions.test(path)||path==='.gitignore'){
+ if(textExtensions.test(path)||path==='.gitignore'){
   const text=body.toString('utf8');
   for(const [kind,pattern] of [
    ['private-key-header',/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/],
@@ -40,7 +42,7 @@ function add(path){
  }
  candidates.push({path,bytes:stat.size,sha256:createHash('sha256').update(body).digest('hex'),reviewFlags:findings});
 }
-for(const path of [...rootFiles,...projectDocs,...roots])add(path);
+for(const path of [...rootFiles,...projectDocs,...serviceFiles,...roots])add(path);
 candidates.sort((a,b)=>a.path.localeCompare(b.path,'en'));
 const report={version:JSON.parse(readFileSync('app-version.json','utf8')).display,
  method:'Explicit source allowlist; no Git index, remote, commit or push. Never reads excluded secret/profile/cache/tool files. Limited pattern scan of included text is not a comprehensive secret guarantee. Review flags contain category and file name only, never matching content.',

@@ -62,9 +62,9 @@ async function main(){
   const row:any={mode,completed:false,samples:[]};report.runs.push(row);save();
   const command=(name:string,...args:unknown[])=>driver.evaluateUi(`window.browser.${name}(...${JSON.stringify(args)})`);
   try{
-   await driver.launch(resolve(`artifacts/BrowserCore_${version.display}_Windows_x64/BrowserCore.exe`),env,false,[],{mainOnly:true,visible:foreground});
+   await driver.launch(resolve(`artifacts/${version.product}_${version.display}_Windows_x64/${version.product}.exe`),env,false,[],{mainOnly:true,visible:foreground});
    let ready=false;for(let i=0;i<100;i++){try{if(await driver.evaluateUi('!!window.browser')){ready=true;break;}}catch{}await wait(50);}if(!ready)throw Error('UI readiness');
-   await driver.evaluate(`(()=>{const w=require('electron').BrowserWindow.getAllWindows()[0];${foreground?"w.setSize(1280,900);w.setTitle('Browser Core · Kontrollü video ölçümü');w.show();w.focus();":"w.hide();"}})()`);
+   await driver.evaluate(`(()=>{const w=require('electron').BrowserWindow.getAllWindows()[0];${foreground?"w.setSize(1280,900);w.setTitle('Wizuard · Kontrollü video ölçümü');w.show();w.focus();":"w.hide();"}})()`);
    const opened=await command('openTab','https://www.youtube.com/robots.txt');if(!opened.ok)throw Error('Open');
    await command('setTabMuted',opened.data.tabId,true);
    await command('setAdBlocking',opened.data.tabId,mode==='on');

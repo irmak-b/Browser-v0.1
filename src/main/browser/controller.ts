@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { app, dialog, type BrowserWindow, type WebContents } from 'electron';
-import { BrowserFault, CHANNEL, LAYOUT, type DevelopmentIdentity, type DevelopmentTheme, type DevelopmentHistoryMode, type BrowserSnapshot, type ViewportRequest, type Bounds, type ResourceSnapshot } from '../../shared/contracts';
+import { app, dialog, nativeTheme, type BrowserWindow, type WebContents } from 'electron';
+import { BrowserFault, CHANNEL, LAYOUT, type BrowserTheme, type ThemePreference, type DevelopmentIdentity, type DevelopmentHistoryMode, type BrowserSnapshot, type ViewportRequest, type Bounds, type ResourceSnapshot } from '../../shared/contracts';
 import version from '../../../app-version.json';
 import { safeBounds } from './layout';
 import { resolveInput } from './policy';
@@ -14,6 +14,9 @@ import { permissionLabel } from './permission-policy';
 import { SitePermissions } from './site-permissions';
 import { browserShortcut, type BrowserShortcut } from './shortcuts';
 import { PageTools, nextZoom } from './page-tools';
+import type { SyncAccount } from './account';
+import type { PasswordCapture } from './password-capture';
+import { writePreference } from './preference-file';
 export { SECURE_PREFERENCES } from './preferences';
 
 export class BrowserController {
@@ -21,7 +24,14 @@ export class BrowserController {
   private revision = 0;
   private contextEpoch = randomUUID();
   private identity: DevelopmentIdentity = 'test-a';
-  private theme: DevelopmentTheme = 'light';
+  private themeWrites = Promise.resolve();
+  private systemTheme: BrowserTheme = nativeTheme.shouldUseDarkColors ? 'dark' : 'light';
+  private readonly onSystemThemeUpdated = () => {
+    const theme = nativeTheme.shouldUseDarkColors ? 'dark' : 'light';
+    if (theme === this.systemTheme) return;
+    this.systemTheme = theme;
+    if (this.appearance.preference === 'system') this.publish();
+  };
   private switching = false;
   private modalDepth = 0;
   private readonly sessions: SiteSessions;
@@ -40,7 +50,10 @@ export class BrowserController {
   private readonly permissions: SitePermissions;
   private readonly pageTools: PageTools;
 
-  constructor(private readonly window: BrowserWindow, private readonly fixtureUrl: string) {
+  constructor(private readonly window: BrowserWindow, private readonly fixtureUrl: string,
+    private readonly appearance: { file: string; preference: ThemePreference },
+    private readonly placeMascot?: (bounds: Bounds, available: boolean, epoch: string) => void,
+    private readonly account?: SyncAccount, private readonly passwords?: PasswordCapture) {
     this.pageTools = new PageTools(() => this.tabs?.peekContents(this.tabs.activeId ?? ''), () => this.publish());
     this.fullscreen = new PageFullscreen(window, () => this.publish());
     this.permissions = new SitePermissions(() => ({ epoch: this.contextEpoch,
@@ -49,7 +62,9 @@ export class BrowserController {
     }), options => dialog.showMessageBox(window, options), open => this.setModal(open), () => this.publish(),
     permission => { this.notice = `${permissionLabel(permission)} izni reddedildi · site politikası.`; this.publish(); }, wc => this.tabs.protect(wc.id));
     this.history = new HistoryService(this.historySink, () => this.publish(), (key) => this.historySink.entries(key),
-      { fixtureOrigin: new URL(fixtureUrl).origin, includeFixtures: !app.isPackaged });
+      { fixtureOrigin: new URL(fixtureUrl).origin, includeFixtures: !app.isPackaged,
+        visitAccepted: visit => { if (this.identity === 'test-a') this.account?.capture(visit); },
+        metadataAccepted: (id, title) => { if (this.identity === 'test-a') this.account?.metadata(id, title); } });
     this.downloads = new DownloadManager(window,
       () => ({ identity: this.identity, epoch: this.contextEpoch, owns: (wc) => !this.switching && this.tabs.owns(wc) }),
       () => {
@@ -74,8 +89,14 @@ export class BrowserController {
     this.idleMemory=new IdleMemory(window,()=>this.tabs?.entries().length??0);
     this.tabs = this.createTabs();
     this.tabs.open();
+    nativeTheme.on('updated', this.onSystemThemeUpdated);
   }
   get epoch() { return this.contextEpoch; }
+  bookmarkIdentity(expectedEpoch: unknown) {
+    this.available();
+    if (expectedEpoch !== this.contextEpoch) throw new BrowserFault('OPERATION_CANCELLED', 'Yer imi isteği eski bir oturuma ait.');
+    return this.identity;
+  }
   private setModal(open: boolean) {
     if (open) this.fullscreen.exit();
     this.modalDepth = Math.max(0, this.modalDepth + (open ? 1 : -1)); this.resize();
@@ -95,7 +116,11 @@ export class BrowserController {
         if (id && !this.disposed && !this.switching && this.modalDepth === 0 && wc === this.tabs.peekContents(id)) this.zoom(id, direction);
       }, () => !this.disposed && !this.switching && this.modalDepth === 0 && this.viewport?.visible !== false,
       wc => this.sessions.filter(this.identity).cancelNavigation(wc),
-      (url,source)=>this.sessions.filter(this.identity).blocksPopup(url,source));
+      (url,source)=>this.sessions.filter(this.identity).blocksPopup(url,source), this.passwords ? {
+        capture: this.passwords,
+        owner: wc => !this.disposed && !this.switching && this.modalDepth === 0 && this.viewport?.visible !== false
+          && wc === this.tabs.peekContents(this.tabs.activeId ?? '') ? { identity: this.identity, epoch: this.contextEpoch } : null,
+      } : undefined);
   }
   private canFullscreen(wc: WebContents) {
     return !this.disposed && !this.switching && this.modalDepth === 0 && this.viewport?.visible !== false
@@ -127,9 +152,18 @@ export class BrowserController {
     this.downloadNotification = true;
     this.publish(); return null;
   }
-  setTheme(theme: DevelopmentTheme) {
-    if (app.isPackaged) throw new BrowserFault('POLICY_BLOCKED', 'Tema denemesi yalnız geliştirmede.');
-    this.available(); this.theme = theme; this.publish(); return null;
+  setThemePreference(preference: ThemePreference) {
+    const update = this.themeWrites.then(async () => {
+      this.available();
+      if (this.appearance.preference === preference) return null;
+      try { await writePreference(this.appearance.file, preference); }
+      catch { throw new BrowserFault('INTERNAL_ERROR', 'Tema seçimi kaydedilemedi.'); }
+      this.appearance.preference = preference;
+      this.publish();
+      return null;
+    });
+    this.themeWrites = update.then(() => undefined, () => undefined);
+    return update;
   }
   approveDownload(id: string) { this.available(); return this.downloads.approve(id); }
   cancelDownload(id: string) { this.available(); return this.downloads.cancel(id); }
@@ -151,7 +185,9 @@ export class BrowserController {
       canRestoreClosedTab: this.tabs.canRestoreClosedTab,
       dataMode: 'mock', persistenceStatus: 'not-connected', fixtureUrl: this.fixtureUrl,
       appVersion: version.display, viewportRevision: this.lastViewportRevision, notice: this.notice,
-      developmentIdentity: this.identity, developmentControls: !app.isPackaged, theme: this.theme,
+      developmentIdentity: this.identity, developmentControls: !app.isPackaged,
+      theme: this.appearance.preference === 'system' ? this.systemTheme : this.appearance.preference,
+      themePreference: this.appearance.preference,
       downloads: this.downloads.snapshots(),
       history: this.history.snapshot(this.historySink.mode),
     };
@@ -197,6 +233,7 @@ export class BrowserController {
   }
   async activate(id: string) { await this.readySession(); this.notice = null; return this.tabs.activate(id); }
   setTabKeepAwake(id: string, keepAwake: boolean) { this.available(); return this.tabs.setKeepAwake(id, keepAwake); }
+  getTabFavicon(id: string, revision: number) { return this.tabs.getFavicon(id, revision); }
   setTabMuted(id: string, muted: boolean) {
     this.available();
     if (this.modalDepth > 0) throw new BrowserFault('OPERATION_CANCELLED', 'Önce açık iletişim kutusunu kapatın.');
@@ -392,7 +429,8 @@ export class BrowserController {
         && bounds.width > 0 && bounds.height > 0 && !['RENDER_PROCESS_GONE', 'RENDER_PROCESS_UNRESPONSIVE'].includes(state.errorCode ?? '');
       if (view.getVisible() !== visible) view.setVisible(visible);
     }
+    this.placeMascot?.(bounds, request.visible && this.modalDepth === 0 && !this.fullscreen.contents, this.contextEpoch);
     return bounds;
   }
-  dispose() { this.disposed = true; clearImmediate(this.stateNotification); this.stateNotification = undefined; this.downloadNotification = false; this.pageTools.dispose(); this.permissions.dispose(); this.fullscreen.dispose(); this.idleMemory.dispose();this.sessions.dispose();this.history.dispose(); this.downloads.dispose(); this.tabs.dispose(); }
+  dispose() { this.disposed = true; nativeTheme.off('updated', this.onSystemThemeUpdated); clearImmediate(this.stateNotification); this.stateNotification = undefined; this.downloadNotification = false; this.pageTools.dispose(); this.permissions.dispose(); this.fullscreen.dispose(); this.idleMemory.dispose();this.sessions.dispose();this.history.dispose(); this.downloads.dispose(); this.tabs.dispose(); }
 }

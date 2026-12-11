@@ -23,7 +23,7 @@ test.beforeEach(async ({}, testInfo) => {
     if (/UnhandledPromiseRejection|Uncaught Exception|FATAL:/.test(text)) runtimeErrors.push(text);
   });
   ui = await application.firstWindow();
-  await expect(ui.getByText('Browser Core bağlı', { exact: true })).toBeVisible();
+  await expect(ui.getByText('Wizuard bağlı', { exact: true })).toBeVisible();
   // Legacy control tests explicitly open the now-optional information panel.
   await ui.getByRole('button', { name: 'Bilgi paneli', exact: true }).click();
 });
@@ -34,7 +34,7 @@ test.afterEach(async () => {
 
 async function openFixture() {
   await ui.getByRole('button', { name: 'Test sayfasını aç', exact: true }).click();
-  await expect(ui.getByTestId('page-title')).toHaveText('Browser Core — Test Sayfası');
+  await expect(ui.getByTestId('page-title')).toHaveText('Wizuard — Test Sayfası');
   await expect(ui.getByTestId('page-status')).toHaveText('Hazır');
 }
 
@@ -74,7 +74,7 @@ test('B02: native bounds preserve toolbar/sidebar during resize and modal', asyn
   await ui.getByRole('button', { name: 'Sayfaya dön' }).click();
   await expect(ui.getByRole('dialog')).toHaveCount(0);
   await expect(ui.getByRole('button', { name: 'Geliştirme bilgisi' })).toBeFocused();
-  await expect(ui.getByTestId('page-title')).toHaveText('Browser Core — Test Sayfası');
+  await expect(ui.getByTestId('page-title')).toHaveText('Wizuard — Test Sayfası');
 });
 
 test('B03/B05: site has secure preferences, no preload; popup and app navigation denied', async () => {
@@ -101,7 +101,7 @@ test('B03/B05: site has secure preferences, no preload; popup and app navigation
   await expect.poll(() => application.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]!.webContents.getURL())).toBe('app://browser/index.html');
   // Playwright can keep an aborted custom-scheme navigation pending; inspect
   // the actual application's document rather than its navigation bookkeeping.
-  expect(await application.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]!.webContents.executeJavaScript("document.body.innerText.includes('Browser Core bağlı')"))).toBe(true);
+  expect(await application.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]!.webContents.executeJavaScript("document.body.innerText.includes('Wizuard bağlı')"))).toBe(true);
   expect(await application.evaluate(async ({ webContents }) => {
     const site = webContents.getAllWebContents().find((wc) => wc.getURL().startsWith('http://127.0.0.1:'))!;
     return site.executeJavaScript("navigator.permissions.query({name:'geolocation'}).then(p=>p.state)");

@@ -52,7 +52,11 @@ export class MemoryHistorySink implements HistorySink {
 
 type Job = { type: 'record'; visit: PageVisit } | { type: 'metadata'; eventId: string; title: string };
 interface Context { epoch: string; profileKey: string }
-interface Options { timeoutMs?: number; maxQueue?: number; includeFixtures?: boolean; fixtureOrigin?: string }
+interface Options {
+  timeoutMs?: number; maxQueue?: number; includeFixtures?: boolean; fixtureOrigin?: string;
+  visitAccepted?(visit: PageVisit): void;
+  metadataAccepted?(eventId: string, title: string): void;
+}
 
 export class HistoryService {
   private context: Context | null = null;
@@ -92,14 +96,17 @@ export class HistoryService {
     const eventId = randomUUID();
     this.seen.set(key, eventId);
     if (this.seen.size > 256) this.seen.delete(this.seen.keys().next().value!);
-    this.enqueue({ type: 'record', visit: { eventId, profileKey: this.context.profileKey,
+    const visit = { eventId, profileKey: this.context.profileKey,
       navigationToken, url: safe.href.slice(0, 8192), title: title.slice(0, 512),
-      visitedAtUtc: new Date().toISOString(), source, developmentFixture: fixture } });
+      visitedAtUtc: new Date().toISOString(), source, developmentFixture: fixture };
+    this.enqueue({ type: 'record', visit });
+    this.options.visitAccepted?.(visit);
     return eventId;
   }
   metadata(eventId: string, title: string) {
     if (!this.context || this.disposed) return;
     const bounded = title.slice(0, 512);
+    this.options.metadataAccepted?.(eventId, bounded);
     const pending = this.queue.find((job, index) => (!this.running || index !== 0) && job.type === 'metadata' && job.eventId === eventId);
     if (pending?.type === 'metadata') { pending.title = bounded; return; }
     this.enqueue({ type: 'metadata', eventId, title: bounded });

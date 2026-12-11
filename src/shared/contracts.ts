@@ -1,11 +1,38 @@
-import type { PersonaPreference } from './character';
+import type { CharacterType, PersonaPreference } from './character';
+import type { MascotAnchor } from './mascot';
 
 export const CHANNEL = {
+  askMascot: 'browser:ask-mascot',
+  resetMascotConversation: 'browser:reset-mascot-conversation',
+  mascotConversation: 'browser:mascot-conversation',
+  mascotConversationChanged: 'browser:mascot-conversation-changed',
+  mascotProgress: 'browser:mascot-progress',
+  setMascotPopup: 'browser:set-mascot-popup',
+  mascotPopupClosed: 'browser:mascot-popup-closed',
+  mascotPopupClose: 'browser:mascot-popup-close',
+  mascotAppearance: 'browser:mascot-appearance',
+  mascotPlacement: 'browser:mascot-placement',
+  mascotSource: 'browser:mascot-source',
   getPersona: 'browser:get-persona',
   savePersona: 'browser:save-persona',
   getState: 'browser:get-state',
+  getTabFavicon: 'browser:get-tab-favicon',
   openTab: 'browser:open-tab',
   restoreClosedTab: 'browser:restore-closed-tab',
+  listBookmarks: 'browser:list-bookmarks',
+  saveBookmark: 'browser:save-bookmark',
+  removeBookmark: 'browser:remove-bookmark',
+  addStarterBookmarks: 'browser:add-starter-bookmarks',
+  accountState: 'browser:account-state',
+  accountEnter: 'browser:account-enter',
+  accountExit: 'browser:account-exit',
+  accountHistory: 'browser:account-history',
+  accountHistoryEnable: 'browser:account-history-enable',
+  accountHistoryRetry: 'browser:account-history-retry',
+  accountHistoryClear: 'browser:account-history-clear',
+  vaultList: 'browser:vault-list',
+  vaultCopy: 'browser:vault-copy',
+  vaultRemove: 'browser:vault-remove',
   tabMuted: 'browser:tab-muted',
   resolvePopup: 'browser:resolve-popup',
   resetPopupPermission: 'browser:reset-popup-permission',
@@ -20,7 +47,7 @@ export const CHANNEL = {
   viewport: 'browser:set-viewport',
   state: 'browser:state-changed',
   switchIdentity: 'browser:development-identity',
-  theme: 'browser:development-theme',
+  setThemePreference: 'browser:set-theme-preference',
   approveDownload: 'browser:approve-download',
   cancelDownload: 'browser:cancel-download',
   download: 'browser:download-changed',
@@ -51,7 +78,18 @@ export type CommandResult<T> = { requestId: string; contextEpoch: string; ok: tr
   | { requestId: string; contextEpoch: string; ok: false; errorCode: ErrorCode; message: string };
 
 export type DevelopmentIdentity = 'test-a' | 'test-b';
-export type DevelopmentTheme = 'light' | 'dark';
+export type BrowserTheme = 'light' | 'dark';
+export type ThemePreference = 'system' | BrowserTheme;
+export function isThemePreference(value: unknown): value is ThemePreference {
+  return value === 'system' || value === 'light' || value === 'dark';
+}
+export const BOOKMARK_LIMITS = { title: 256, url: 8192 } as const;
+export interface BookmarkDraft { title: string; url: string }
+export interface Bookmark extends BookmarkDraft { id: string; starterId?: string }
+export interface AccountState { configured: boolean; signup: boolean; email: string | null; history: boolean; pending: number; historyError: boolean }
+export interface AccountVisit { id: string; url: string; title: string; at: string }
+export interface VaultRecord { id: string; origin: string; username: string }
+export interface VaultState { available: boolean; records: VaultRecord[] }
 export type HistorySource = 'navigate' | 'back' | 'forward' | 'reload';
 export type DevelopmentHistoryMode = 'normal' | 'offline' | 'timeout' | 'unauthorized' | 'forbidden';
 export interface HistoryEntry {
@@ -80,6 +118,7 @@ export interface DownloadSnapshot {
 export interface DownloadEvent { contextEpoch: string; downloads: DownloadSnapshot[] }
 
 export interface TabSnapshot {
+  faviconRevision?: number;
   audible?: boolean;
   muted?: boolean;
   tabId: string;
@@ -115,7 +154,8 @@ export interface BrowserSnapshot {
   notice: string | null;
   developmentIdentity: DevelopmentIdentity;
   developmentControls: boolean;
-  theme: DevelopmentTheme;
+  theme: BrowserTheme;
+  themePreference: ThemePreference;
   downloads: DownloadSnapshot[];
   history: HistorySnapshot;
 }
@@ -129,8 +169,24 @@ export interface ViewportRequest {
 }
 export interface Bounds { x: number; y: number; width: number; height: number }
 export interface BrowserApi {
+  setMascotPopup(request: { anchor: MascotAnchor | null } | null): Promise<CommandResult<null>>;
+  onMascotPopupClosed(callback: () => void): () => void;
   getPersona(): Promise<CommandResult<PersonaPreference | null>>;
   savePersona(preference: PersonaPreference): Promise<CommandResult<PersonaPreference>>;
+  listBookmarks(contextEpoch: string): Promise<CommandResult<Bookmark[]>>;
+  saveBookmark(contextEpoch: string, draft: BookmarkDraft, id?: string): Promise<CommandResult<Bookmark[]>>;
+  removeBookmark(contextEpoch: string, id: string): Promise<CommandResult<Bookmark[]>>;
+  addStarterBookmarks(contextEpoch: string, persona: CharacterType): Promise<CommandResult<Bookmark[]>>;
+  getAccount(): Promise<CommandResult<AccountState>>;
+  enterAccount(email: string, password: string, signup: boolean): Promise<CommandResult<AccountState>>;
+  leaveAccount(): Promise<CommandResult<AccountState>>;
+  listAccountHistory(): Promise<CommandResult<AccountVisit[]>>;
+  setAccountHistory(enabled: boolean): Promise<CommandResult<AccountState>>;
+  retryAccountHistory(): Promise<CommandResult<AccountState>>;
+  clearAccountHistory(): Promise<CommandResult<null>>;
+  listVault(contextEpoch: string): Promise<CommandResult<VaultState>>;
+  copyVault(contextEpoch: string, id: string): Promise<CommandResult<null>>;
+  removeVault(contextEpoch: string, id: string): Promise<CommandResult<VaultState>>;
   resolvePopup(tabId: string, requestId: string, action: 'open-once' | 'allow-site' | 'dismiss'): Promise<CommandResult<null>>;
   resetPopupPermission(tabId: string): Promise<CommandResult<null>>;
   setTabMuted(tabId: string, muted: boolean): Promise<CommandResult<null>>;
@@ -146,6 +202,7 @@ export interface BrowserApi {
   getResources():Promise<CommandResult<ResourceSnapshot>>;
   setTabKeepAwake(tabId: string, keepAwake: boolean): Promise<CommandResult<null>>;
   getState(): Promise<CommandResult<BrowserSnapshot>>;
+  getTabFavicon(tabId: string, revision: number): Promise<CommandResult<string | null>>;
   openTab(input?: string): Promise<CommandResult<{ tabId: string }>>;
   restoreClosedTab(): Promise<CommandResult<{ tabId: string }>>;
   navigate(tabId: string, input: string): Promise<CommandResult<null>>;
@@ -159,7 +216,7 @@ export interface BrowserApi {
   onStateChanged(callback: (state: BrowserSnapshot) => void): () => void;
   onFocusAddress(callback: () => void): () => void;
   switchDevelopmentIdentity(identity: DevelopmentIdentity): Promise<CommandResult<null>>;
-  setDevelopmentTheme(theme: DevelopmentTheme): Promise<CommandResult<null>>;
+  setThemePreference(preference: ThemePreference): Promise<CommandResult<null>>;
   approveDownload(downloadId: string): Promise<CommandResult<null>>;
   cancelDownload(downloadId: string): Promise<CommandResult<null>>;
   onDownloadChanged(callback: (event: DownloadEvent) => void): () => void;

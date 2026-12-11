@@ -1,0 +1,186 @@
+import { resolve } from 'node:path';
+import { expect, test, _electron as electron } from '@playwright/test';
+
+test('floating mascot shows sent text during loading and opens verified sources without moving the page', async ({}, info) => {
+  const env = Object.fromEntries(Object.entries(process.env).filter((value): value is [string, string] => value[1] !== undefined));
+  delete env.ELECTRON_RUN_AS_NODE;
+  delete env.ELECTRON_RENDERER_URL;
+  env.BROWSER_CORE_MASCOT_URL = 'https://mascot.example.test';
+  env.BROWSER_CORE_MASCOT_TOKEN = 'a'.repeat(64);
+  const launch = () => electron.launch({ args: [resolve('.'), '--host-resolver-rules=MAP csrc.nist.gov ~NOTFOUND, MAP tr.wikipedia.org ~NOTFOUND'], env, chromiumSandbox: true });
+  let app = await launch();
+  try {
+    await app.evaluate(() => {
+      let count = 0;
+      const first = { role: 'user', content: 'SHA-256 nedir?' };
+      const firstReply = { role: 'assistant', content: 'Merhaba! <b>Bu metin olarak görünür.</b> https://example.test' };
+      const second = { role: 'user', content: 'Peki nerede kullanılır?' };
+      const secondReply = { role: 'assistant', content: 'Son cevap.' };
+      const expected = [[first], [first, firstReply, second], [first, firstReply, second, secondReply, { role: 'user', content: 'Bunu örnekle.' }],
+        [{ role: 'user', content: 'Yeni sohbet denemesi.' }]];
+      const mockFetch: typeof fetch = async (input, init) => {
+        const data = JSON.parse(String(init?.body));
+        if (String(input) !== 'https://mascot.example.test/chat' || init?.redirect !== 'error'
+          || new Headers(init?.headers).get('Authorization') !== 'Bearer ' + 'a'.repeat(64)
+          || Object.keys(data).join() !== 'messages,persona' || data.persona !== 'cyber'
+          || JSON.stringify(data.messages) !== JSON.stringify(expected[count])) {
+          return new Response(null, { status: 400 });
+        }
+        count++;
+        if (count === 2) {
+          const encoder = new TextEncoder();
+          const stream = new ReadableStream<Uint8Array>({
+            start(controller) {
+              const send = (value: object) => controller.enqueue(encoder.encode(`${JSON.stringify(value)}\n`));
+              send({ type: 'preview', text: 'Bu bir önizleme.', sourceIds: ['moon'] });
+              setTimeout(() => {
+                send({ type: 'reply', text: 'Son cevap.', sourceIds: ['nist'], webSources: [
+                  { title: 'SHA-2', url: 'https://tr.wikipedia.org/wiki/SHA-2' },
+                  { title: 'Sahte', url: 'https://example.test/forged' },
+                ] });
+                controller.close();
+              }, 1000);
+            },
+          });
+          return new Response(stream, { headers: { 'Content-Type': 'application/x-ndjson' } });
+        }
+        if (count === 3) {
+          init?.signal?.addEventListener('abort', () => Reflect.set(globalThis, 'mascotResetAborted', true), { once: true });
+          await new Promise<void>(resume => Reflect.set(globalThis, 'finishAfterReset', resume));
+          return Response.json({ text: 'Silinmiş yanıt.', sourceIds: [] });
+        }
+        if (count === 4) return Response.json({ text: 'Yeni sohbet yanıtı.', sourceIds: [] });
+        await new Promise<void>(resume => Reflect.set(globalThis, 'finishMascotTest', resume));
+        return Response.json({ text: firstReply.content,
+          sourceIds: ['nist', 'nist', 'https://example.test', 'constructor'] });
+      };
+      globalThis.fetch = mockFetch;
+    });
+    const ui = await app.firstWindow();
+    expect((await ui.evaluate(() => window.browser.savePersona('cyber'))).ok).toBe(true);
+    const button = ui.getByRole('button', { name: 'Maskota sor' });
+    const popupPage = () => app.context().pages().find(page => page.url().endsWith('/mascot.html'));
+    const findPopup = async () => {
+      await expect.poll(() => !!popupPage()).toBe(true);
+      return popupPage()!;
+    };
+    const before = (await button.boundingBox())!;
+    await ui.mouse.move(before.x + before.width / 2, before.y + before.height / 2);
+    await ui.mouse.down();
+    await ui.mouse.move(before.x - 155, before.y - 135, { steps: 6 });
+    await ui.mouse.up();
+    const moved = (await button.boundingBox())!;
+    expect(moved.x).toBeLessThan(before.x - 100);
+    expect(moved.y).toBeLessThan(before.y - 100);
+    expect(popupPage()).toBeUndefined();
+    await ui.getByRole('button', { name: 'Maskotu gizle' }).click();
+    await expect(button).toBeHidden();
+    await ui.getByRole('button', { name: 'Tarayıcı menüsü', exact: true }).click();
+    await ui.getByRole('button', { name: 'Maskotu geri getir' }).click();
+    await expect(button).toBeFocused();
+    expect((await button.boundingBox())!.x).toBe(moved.x);
+    await button.press('Enter');
+    let popup = await findPopup();
+    let panel = popup.getByRole('complementary', { name: 'Maskot asistanı' });
+    expect(await popup.evaluate(() => ({ narrow: typeof window.mascotPopup, browser: typeof window.browser })))
+      .toEqual({ narrow: 'object', browser: 'undefined' });
+    let message = panel.getByRole('textbox', { name: 'Mesajın' });
+    await message.fill('SHA-256 nedir?');
+    await panel.getByRole('button', { name: 'Gönder' }).click();
+    await expect(panel.getByRole('log').getByText('SHA-256 nedir?')).toBeVisible();
+    await expect(message).toHaveValue('');
+    await expect(panel.getByRole('status')).toHaveText('Düşünüyor…');
+    await expect(panel.locator('.mascot-chat-skeleton i')).toHaveCount(3);
+    await popup.screenshot({ path: info.outputPath('mascot-thinking.png'), animations: 'disabled' });
+    await panel.getByRole('button', { name: 'Asistanı kapat' }).click();
+    await expect.poll(() => !!popupPage()).toBe(false);
+    await expect.poll(() => app.evaluate(() => {
+      const resume = Reflect.get(globalThis, 'finishMascotTest');
+      if (typeof resume !== 'function') return false;
+      resume();
+      return true;
+    })).toBe(true);
+    await button.click();
+    popup = await findPopup();
+    panel = popup.getByRole('complementary', { name: 'Maskot asistanı' });
+    await expect(panel.getByText('Merhaba! <b>Bu metin olarak görünür.</b> https://example.test')).toBeVisible();
+    await expect(panel.getByRole('status')).toHaveCount(0);
+    await expect(panel.getByRole('log').getByText('SHA-256 nedir?')).toHaveCount(1);
+    await expect(panel.locator('.mascot-chat-log b')).toHaveCount(0);
+    const source = panel.getByRole('link', { name: /NIST/ });
+    await expect(panel.getByRole('link')).toHaveCount(1);
+    await expect(ui.getByRole('dialog', { name: 'Maskot asistanı' })).toHaveCount(0);
+    await expect(source).toHaveAttribute('href', 'https://csrc.nist.gov/pubs/fips/180-4/upd1/final');
+    await panel.getByRole('button', { name: 'Asistanı kapat' }).click();
+    await expect.poll(() => !!popupPage()).toBe(false);
+    await expect(button).toBeFocused();
+    await button.click();
+    popup = await findPopup();
+    panel = popup.getByRole('complementary', { name: 'Maskot asistanı' });
+    message = panel.getByRole('textbox', { name: 'Mesajın' });
+    await expect(panel.getByText('Merhaba! <b>Bu metin olarak görünür.</b> https://example.test')).toBeVisible();
+    await message.fill('Peki nerede kullanılır?');
+    await expect(panel.getByRole('checkbox')).toHaveCount(0);
+    await expect(panel.getByText(/Cloudflare’a gönderilir|Sesli oku|Wikipedia’da ara/)).toHaveCount(0);
+    await panel.getByRole('button', { name: 'Gönder' }).click();
+    await expect(panel.getByText('Bu bir önizleme.')).toBeVisible();
+    await expect(panel.locator('.mascot-chat-turn').last().getByRole('link')).toHaveCount(0);
+    await expect(panel.getByText('Son cevap.')).toBeVisible();
+    await panel.getByRole('button', { name: 'Asistanı kapat' }).click();
+    await expect.poll(() => !!popupPage()).toBe(false);
+    await button.click();
+    popup = await findPopup();
+    panel = popup.getByRole('complementary', { name: 'Maskot asistanı' });
+    const webSource = panel.getByRole('link', { name: 'SHA-2', exact: true });
+    await expect(webSource).toHaveAttribute('href', 'https://tr.wikipedia.org/wiki/SHA-2');
+    await expect(panel.getByRole('link', { name: 'Sahte' })).toHaveCount(0);
+    await webSource.press('Enter');
+    await expect(panel).toBeVisible();
+    await expect.poll(() => ui.evaluate(async () => {
+      const state = await window.browser.getState();
+      return state.ok ? state.data.tabs.length : 0;
+    })).toBe(2);
+
+    const fixtureUrl = await ui.evaluate(async () => {
+      const state = await window.browser.getState();
+      if (!state.ok || !state.data.activeTabId) return null;
+      const result = await window.browser.navigate(state.data.activeTabId, state.data.fixtureUrl);
+      return result.ok ? state.data.fixtureUrl : null;
+    });
+    expect(fixtureUrl).toBeTruthy();
+    await expect.poll(async () => app.evaluate(({ BrowserWindow, WebContentsView }, url) => {
+      const window = BrowserWindow.getAllWindows()[0]!;
+      const views = window.contentView.children.filter((child): child is Electron.WebContentsView => child instanceof WebContentsView);
+      const site = views.find(child => child.getVisible() && child.webContents.getURL() === url);
+      const floating = views.at(-1);
+      return !!site && site.getBounds().width === window.getContentBounds().width && !!floating?.getVisible()
+        && floating.webContents.getURL().endsWith('/mascot.html') && floating.getBounds().width < site.getBounds().width;
+    }, fixtureUrl)).toBe(true);
+
+    message = panel.getByRole('textbox', { name: 'Mesajın' });
+    await message.fill('Bunu örnekle.');
+    await panel.getByRole('button', { name: 'Gönder' }).click();
+    await expect.poll(() => app.evaluate(() => typeof Reflect.get(globalThis, 'finishAfterReset'))).toBe('function');
+    const reset = panel.getByRole('button', { name: 'Sohbeti sıfırla' });
+    await reset.click();
+    await expect(panel.locator('.mascot-chat-turn')).toHaveCount(0);
+    await expect(panel.getByRole('link')).toHaveCount(0);
+    await expect(reset).toBeDisabled();
+    expect(await app.evaluate(() => Reflect.get(globalThis, 'mascotResetAborted'))).toBe(true);
+    await app.evaluate(() => Reflect.get(globalThis, 'finishAfterReset')());
+    expect(await popup.evaluate(() => window.mascotPopup.openSource('https://tr.wikipedia.org/wiki/SHA-2')))
+      .toMatchObject({ ok: false, errorCode: 'INVALID_INPUT' });
+    await message.fill('Yeni sohbet denemesi.');
+    await panel.getByRole('button', { name: 'Gönder' }).click();
+    await expect(panel.getByText('Yeni sohbet yanıtı.')).toBeVisible();
+    await expect(panel.locator('.mascot-chat-turn')).toHaveCount(1);
+
+    await app.close();
+    app = await launch();
+    const restarted = await app.firstWindow();
+    await restarted.getByRole('button', { name: 'Maskota sor' }).click();
+    const restartedChat = await findPopup();
+    await expect(restartedChat.getByRole('log')).toBeVisible();
+    await expect(restartedChat.locator('.mascot-chat-turn')).toHaveCount(0);
+  } finally { await app.close(); }
+});

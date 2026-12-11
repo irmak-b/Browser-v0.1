@@ -27,7 +27,7 @@ async function main(){
   for(let i=0;i<100;i++){try{if(await d.evaluateUi('!!window.browser'))break;}catch{}await sleep(50);}
   const version=await d.evaluateUi('window.browser.getState()');if(!version.ok)throw new Error('Version unavailable');
   const shown=await d.evaluate(`(()=>{const e=require('electron'),w=e.BrowserWindow.getAllWindows()[0],area=e.screen.getPrimaryDisplay().workArea;
-    w.setTitle(${JSON.stringify('Browser Core · Bellek tanısı · '+version.data.appVersion)});w.setBounds({x:area.x+20,y:area.y+20,width:Math.min(1200,area.width-40),height:Math.min(820,area.height-40)});
+    w.setTitle(${JSON.stringify('Wizuard · Bellek tanısı · '+version.data.appVersion)});w.setBounds({x:area.x+20,y:area.y+20,width:Math.min(1200,area.width-40),height:Math.min(820,area.height-40)});
     if(w.isMinimized())w.restore();w.show();w.focus();return {visible:w.isVisible(),minimized:w.isMinimized()};})()`);
   if(!shown.visible||shown.minimized)throw new Error('Diagnostic window did not become visible');
   console.log('OWN_VISIBLE_DIAGNOSTIC_PID '+d.child.pid);

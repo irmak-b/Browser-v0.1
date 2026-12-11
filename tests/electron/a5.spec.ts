@@ -25,7 +25,7 @@ test.beforeEach(async()=>{
   application=await electron.launch({args:[resolve('.')],env,chromiumSandbox:true});
   errors=[];
   application.process().stderr?.on('data',(chunk:Buffer)=>{if(/UnhandledPromiseRejection|Uncaught Exception|FATAL:/.test(chunk.toString()))errors.push(chunk.toString());});
-  ui=await application.firstWindow();await expect(ui.getByText('Browser Core bağlı',{exact:true})).toBeVisible();
+  ui=await application.firstWindow();await expect(ui.getByText('Wizuard bağlı',{exact:true})).toBeVisible();
 });
 test.afterEach(async()=>{if(application)await application.close();expect(errors??[]).toEqual([]);});
 async function state():Promise<BrowserSnapshot>{return ui.evaluate(async()=>{const r=await window.browser.getState();if(!r.ok)throw new Error();return r.data;});}
@@ -54,7 +54,7 @@ test('B36: a real site renderer crash leaves UI alive and allows reload/new tab 
   await navigate('/page/1');await ready();
   await application.evaluate(({webContents})=>{webContents.getAllWebContents().find(w=>w.getURL().endsWith('/page/1'))!.forcefullyCrashRenderer();});
   await expect(ui.getByRole('alert')).toContainText('RENDER_PROCESS_GONE');
-  await expect(ui.getByText('Browser Core bağlı',{exact:true})).toBeVisible();
+  await expect(ui.getByText('Wizuard bağlı',{exact:true})).toBeVisible();
   await ui.getByRole('button',{name:'Yenile',exact:true}).click();await ready();
   await ui.getByRole('button',{name:'Yeni sekme',exact:true}).click();
   expect((await state()).tabs).toHaveLength(2);

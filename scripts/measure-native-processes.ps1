@@ -13,7 +13,7 @@ if(-not $taskExe.StartsWith((Join-Path $taskWorkspace 'artifacts')+'\',[StringCo
 $taskReport=[ordered]@{completed=$false;rootPid=$RootPid;method='Normal EXE, no inspector/profiler. Exact executable path and root descendants only. Process CPU seconds and private committed MiB,1s samples for12s. UI reload is requested immediately after gate. Working sets can double-count shared pages. Foreground/quality verified separately; no URL, commandline, environment or profile reads.';samples=@()}
 function Save-TaskReport { $taskReport | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $OutputPath }
 function Read-TaskProcesses {
- $taskRows=@(Get-CimInstance Win32_Process -Filter "Name='BrowserCore.exe'" | Where-Object ExecutablePath -EQ $taskExe)
+ $taskRows=@(Get-CimInstance Win32_Process -Filter "Name='Wizuard.exe' OR Name='BrowserCore.exe'" | Where-Object ExecutablePath -EQ $taskExe)
  if($RootPid -notin $taskRows.ProcessId){throw 'Owned root no longer exists'}
  $taskIds=[Collections.Generic.HashSet[int]]::new();[void]$taskIds.Add($RootPid)
  do {$taskAdded=$false;foreach($taskRow in $taskRows){if($taskIds.Contains([int]$taskRow.ParentProcessId)-and$taskIds.Add([int]$taskRow.ProcessId)){$taskAdded=$true}}}while($taskAdded)

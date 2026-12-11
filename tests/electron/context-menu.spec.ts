@@ -10,7 +10,7 @@ test.beforeAll(async () => {
   delete env.ELECTRON_RUN_AS_NODE; delete env.ELECTRON_RENDERER_URL;
   app = await electron.launch({ args: [resolve('.')], env, chromiumSandbox: true });
   app.process().stderr?.on('data', (chunk: Buffer) => { if (/UnhandledPromiseRejection|Uncaught Exception|FATAL:/.test(chunk.toString())) errors.push(chunk.toString()); });
-  ui = await app.firstWindow(); await expect(ui.getByText('Browser Core bağlı', {exact:true})).toBeVisible();
+  ui = await app.firstWindow(); await expect(ui.getByText('Wizuard bağlı', {exact:true})).toBeVisible();
   await app.evaluate(({ Menu, clipboard, BrowserWindow }) => {
     const state = { count:0, shown:0, closed:0, choice:'', real:true, menu:null as Electron.Menu|null, params:null as Electron.ContextMenuParams|null,
       items:[] as {id:string;enabled:boolean}[], copies:[] as string[], actions:[] as string[], originalPopup:Menu.prototype.popup, originalCopy:clipboard.writeText };

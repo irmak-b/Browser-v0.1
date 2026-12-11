@@ -1,9 +1,9 @@
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $projectRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
-$display = (Get-Content -LiteralPath (Join-Path $projectRoot 'app-version.json') -Raw | ConvertFrom-Json).display
-if ($display -notmatch '^V\d+\.\d+\.\d+\.\d+$') { throw 'Invalid app version' }
-$folder = [IO.Path]::GetFullPath((Join-Path $projectRoot ('artifacts/BrowserCore_{0}_Windows_x64' -f $display)))
+$release = Get-Content -LiteralPath (Join-Path $projectRoot 'app-version.json') -Raw | ConvertFrom-Json
+if ($release.display -notmatch '^V\d+\.\d+\.\d+\.\d+$' -or $release.product -notmatch '^[A-Za-z][A-Za-z0-9-]{1,31}$') { throw 'Invalid release name or version' }
+$folder = [IO.Path]::GetFullPath((Join-Path $projectRoot ('artifacts/{0}_{1}_Windows_x64' -f $release.product, $release.display)))
 if (-not $folder.StartsWith($projectRoot + '\', [StringComparison]::OrdinalIgnoreCase)) { throw 'Package outside workspace' }
 if ((Get-Item -LiteralPath (Split-Path -Parent $folder)).Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'Linked artifact root' }
 foreach ($item in @(Get-Item -LiteralPath $folder) + @(Get-ChildItem -LiteralPath $folder -Recurse -Force)) {

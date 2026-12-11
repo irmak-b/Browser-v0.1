@@ -18,11 +18,11 @@ test('Site identity: actual Chromium UA and Turkish language reach the server be
    const opened=await cmd('openTab',url);expect(opened.ok).toBe(true);
    await expect.poll(async()=>(await cmd('getState')).data.tabs.find((t:any)=>t.tabId===opened.data.tabId)?.status).toBe('ready');
    const info=await d.evaluate(`require('electron').webContents.getAllWebContents().find(w=>w.getURL()===${JSON.stringify(url)}).executeJavaScript('({agent:navigator.userAgent,bridge:typeof window.browser,node:typeof process})')`);
-   expect(info.agent).toContain('Chrome/'+chrome);expect(info.agent).not.toMatch(/Electron\/|BrowserCore\/|browser-core\//);
+   expect(info.agent).toContain('Chrome/'+chrome);expect(info.agent).not.toMatch(/(?:Electron|BrowserCore|browser-core|Wizuard)\//i);
    expect(info.bridge).toBe('undefined');expect(info.node).toBe('undefined');
   }
   expect(received.length).toBeGreaterThanOrEqual(2);
-  for(const request of received){expect(request.agent).toContain('Chrome/'+chrome);expect(request.agent).not.toMatch(/Electron\/|BrowserCore\/|browser-core\//);expect(request.language).toMatch(/^tr-TR(?:,|;)/);}
+  for(const request of received){expect(request.agent).toContain('Chrome/'+chrome);expect(request.agent).not.toMatch(/(?:Electron|BrowserCore|browser-core|Wizuard)\//i);expect(request.language).toMatch(/^tr-TR(?:,|;)/);}
   expect(await d.evaluateUi('navigator.userAgent')).toBe(uiAgent);
  }finally{await d.close();server.closeAllConnections();await new Promise<void>(r=>server.close(()=>r()));}
  expect(d.errors).toEqual([]);

@@ -1,7 +1,7 @@
-Browser Core - Windows x64
+Wizuard - Windows x64
 
 1. Dagitim ZIP'inin tamamini bir klasore cikarin.
-2. BrowserCore.exe dosyasini acin.
+2. Wizuard.exe dosyasini acin.
 3. Adres alanina web adresi veya arama yazip Enter'a basin.
 
 EXE, DLL, locales ve resources dosyalari birlikte kalmalidir.
@@ -16,8 +16,8 @@ Ctrl+Shift+T: kapatilan sekmeyi ac. Ctrl+F: sayfada ara.
 F5: yenile. Ctrl+F5: acik sayfayi onbellegi atlayarak yenile.
 Esc: tam ekrandan veya aramadan cik.
 
-Gecmis servisi gelistirme amacli ve bellektedir; uygulama kapaninca silinir.
-Gercek auth/API/Neon ve TOTP/kasa entegrasyonlari tamamlanmamistir.
+Yerel gecmis bellektedir; hesap esitlemesi HTTPS backend kurulumuyla kullanilir.
+Parolalar desteklenen HTTPS girislerinde cihazdaki sifreli kasaya kaydedilebilir.
 Reklam filtresi siteye gore acilip kapatilabilir; her reklami engelleme garantisi yoktur.
 Indirmeler otomatik acilmaz. Gercek siteler normal ag trafigi kullanir.
 

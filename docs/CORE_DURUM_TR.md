@@ -1,9 +1,10 @@
-# Özellikler ve eksikler
+# Wizuard — özellikler ve eksikler
 
-**Uygulama:** V1.0.16.0
+**Uygulama:** V1.0.25.0
 
 | Alan | Mevcut kapsam |
 | --- | --- |
+| Görünüm | Sistem, açık ve koyu tema tercihi ile persona seçimi. Tercihler yerelde saklanır. |
 | Sekme ve gezinme | Aç/seç/kapat, geri/ileri, adres/Google araması, durdur/yenile ve klavye kısayolları |
 | Sekme geri açma | Son 10 kapalı adres ve mute tercihi; kapalı sayfa süreçleri tutulmaz |
 | Ses | Native ses etkinliği göstergesi ve sekme başına mute; sessiz sayfada simge yok |
@@ -17,17 +18,23 @@
 | Hata yönetimi | İptal/geç olay koruması, çöküş ve uzun donma uyarısı/toparlanma |
 | Arayüz | 84DIP sekme/adres alanı, isteğe bağlı 272DIP Bilgi paneli ve tarayıcı menüsü |
 | Veritabanı ekranı | Listeleme ve ekleme için bağlantısız servis fonksiyonları; maskeli örnek parola |
-| Geçmiş | Gerçek main-frame olayları, eventId tekilleştirme ve bellek servisi |
+| Geçmiş | Gerçek main-frame olayları, eventId tekilleştirme, oturumluk bellek servisi ve isteğe bağlı hesap eşitlemesi |
+| Yer imleri | Menüde ekleme, düzenleme, silme ve yeni sekmede açma. Yerel JSON, hesap eşitlemesi ve personaya göre başlangıç önerileri |
+| Maskot | Persona uyumlu yanıt, web araması, tıklanabilir kaynaklar ve tarayıcı oturumunda kalan sohbet |
+| Kasa | Desteklenen HTTPS girişlerinde parola kaydetme onayı ve cihazda şifreli saklama |
 | Dağıtım | Ayrı Windows klasör/ZIP paketi ve yerel paket testleri |
 
-## Tamamlanmamış entegrasyonlar
+## Tarayıcı çekirdeğinde kalan işler
 
-- Nihai React/Tailwind arayüzü ve persona sunumu.
-- Gerçek auth, backend API ve Neon PostgreSQL bağlantısı.
-- Kalıcı geçmiş ve yer imi veri işlemleri.
-- TOTP/kasa modülü ve uyumlu eklentiler için yükleme akışı.
-- Farklı Windows/gerçek DPI ortamlarında doğrulama.
-- Kontrollü ön plan video CPU/RAM karşılaştırması.
+- Ekip Neon ve HTTPS API kurulumundan sonra iki cihazda geçmiş ve yer imi eşitlemesini doğrulamak. [Backend rehberi](../backend/README.md)
+- Var olan yerel yer imlerini isteğe bağlı olarak hesaba aktarmak.
+- Uyumlu eklentiler için kurulum, izin ve kaldırma akışını tamamlamak.
+- Farklı Windows cihazlarında DPI ve paket açılışını doğrulamak. Ön planda video oynatma ve uzun gezinmede CPU, RAM ve sekme kapanışı ölçümlerini güncel pakette tekrarlamak.
+
+## Ekip entegrasyonları
+
+- Nihai React/Tailwind arayüzünün Core sözleşmesine bağlanması.
+- Hesap oturumuna TOTP eklenmesi.
 
 ## Bilinen sınırlar
 
@@ -37,4 +44,4 @@ Bellek geçmişi uygulama kapanınca silinir. Geliştirme A/B ayrımı gerçek a
 
 Aralıklı YouTube oynatıcı durmasının nedeni kesinleşmemiştir; sonraki sınırlı denemelerde tekrarlanmaması genel çözüm kanıtı değildir. Sabit yükteki GPU bellek platosu da bütün sitelerde sızıntısızlık garantisi vermez. V1.0.14.0 için genel CPU/RAM üstünlüğü ölçülmemiştir.
 
-[Modül ve genişletme rehberi](GITHUB_DEVIR_TR.md) · [Plan](browser-plan/PLAN.md) · [Sürüm doğrulaması](validation/V1.0.16.0.md)
+[Modül ve genişletme rehberi](GITHUB_DEVIR_TR.md) · [Plan](browser-plan/PLAN.md) · [Test planı](browser-plan/TEST.md)

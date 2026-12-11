@@ -18,7 +18,7 @@ async function main(){
     if(sample?.challenge||sample?.rows?.length&&sample.ready==='complete')break;
    }
    const run={mode,...sample,errors:d.errors};runs.push(run);console.log(JSON.stringify(run));
-   writeFileSync(output,JSON.stringify({method:'Three fresh sessions in plain-engine/Core/plain-engine order; same Electron/Chromium, public fixed query, Turkish HTTP preference, memory session, cache false. Plain engine has no Browser Core browser logic/preload/filter. Node inspector only, no renderer automation port. Public result titles/visibility only, no user profiles/requests/cookies/full page dumps. Google context varies across sessions, not an identical-response proof.',runs},null,2));
+   writeFileSync(output,JSON.stringify({method:'Three fresh sessions in plain-engine/Core/plain-engine order; same Electron/Chromium, public fixed query, Turkish HTTP preference, memory session, cache false. Plain engine has no Wizuard browser logic/preload/filter. Node inspector only, no renderer automation port. Public result titles/visibility only, no user profiles/requests/cookies/full page dumps. Google context varies across sessions, not an identical-response proof.',runs},null,2));
    if(sample?.challenge)break;
    if(!sample?.rows)throw Error('Comparison probe did not complete');
   }finally{await d.close();}

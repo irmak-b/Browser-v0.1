@@ -12,7 +12,7 @@ test('BM-01: menu opens existing controls and the database stub stays disconnect
     const panel = ui.locator('#browser-tools-panel');
     const openFixture = await ui.evaluate(async () => {
       const state = await window.browser.getState();
-      if (!state.ok || !state.data.activeTabId) throw new Error('Browser Core unavailable');
+      if (!state.ok || !state.data.activeTabId) throw new Error('Wizuard unavailable');
       return window.browser.navigate(state.data.activeTabId, state.data.fixtureUrl);
     });
     expect(openFixture.ok).toBe(true);
@@ -84,7 +84,8 @@ test('BM-01: menu opens existing controls and the database stub stays disconnect
 
     await back.click();
     await panel.getByRole('button', { name: 'Parolalar' }).click();
-    await expect(panel.getByText('Parola kasası henüz bağlı değil.', { exact: false })).toBeVisible();
+    await expect(panel.getByText('Parolalar bu cihazın şifreli kasasında saklanır.')).toBeVisible();
+    await expect(panel.getByText('Henüz kayıtlı parola yok.')).toBeVisible();
     await back.click();
     await panel.getByRole('button', { name: 'Geçmiş' }).click();
     await panel.getByRole('list').getByRole('button').first().click();

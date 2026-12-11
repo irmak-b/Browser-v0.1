@@ -1,14 +1,16 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { CHARACTER_TYPES, type CharacterType } from '../../shared/character';
+import { STARTER_BOOKMARKS } from '../../shared/starter-bookmarks';
 import { useCharacter } from '../theme/ThemeProvider';
 import { THEMES } from '../theme/themes';
 import { PERSONA_QUESTIONS, recommendPersonas } from './scoring';
 
-export function CharacterForm({ firstRun, onClose }: { firstRun: boolean; onClose(): void }) {
+export function CharacterForm({ firstRun, contextEpoch, onClose }: { firstRun: boolean; contextEpoch?: string; onClose(): void }) {
   const { choose, saving, saveError, useDefaultForSession } = useCharacter();
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<CharacterType[]>([]);
   const [chosen, setChosen] = useState<CharacterType>();
+  const [addSuggestions, setAddSuggestions] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const question = PERSONA_QUESTIONS[step];
   const recommendation = question ? [] : recommendPersonas(answers);
@@ -18,7 +20,9 @@ export function CharacterForm({ firstRun, onClose }: { firstRun: boolean; onClos
   return <form onSubmit={event => {
     event.preventDefault();
     if (!question) {
-      if (chosen) void choose(chosen).then(saved => { if (saved) onClose(); });
+      if (chosen && !saving && (!addSuggestions || contextEpoch)) {
+        void choose(chosen, addSuggestions ? contextEpoch : undefined).then(saved => { if (saved) onClose(); });
+      }
       return;
     }
     if (!answers[step]) return;
@@ -64,12 +68,20 @@ export function CharacterForm({ firstRun, onClose }: { firstRun: boolean; onClos
             </span>
             <span className="persona-preview-label">
               <input type="radio" name="persona-result" value={character} checked={chosen === character}
-                disabled={saving} onChange={() => setChosen(character)} />
+                disabled={saving} onChange={() => { setChosen(character); setAddSuggestions(false); }} />
               <span>{theme.label}{recommendation.includes(character) && <small>Önerilen</small>}</span>
             </span>
           </label>;
         })}
       </div>
+      {chosen && <div className="persona-starter-bookmarks">
+        <label><input type="checkbox" checked={addSuggestions} disabled={saving || !contextEpoch}
+          onChange={event => setAddSuggestions(event.currentTarget.checked)} /> {THEMES[chosen].label} için önerilen 5 yer imini ekle</label>
+        <details>
+          <summary>Önerilen bağlantıları gör</summary>
+          <ul>{STARTER_BOOKMARKS[chosen].map(entry => <li key={entry.starterId}>{entry.title}</li>)}</ul>
+        </details>
+      </div>}
     </>}
     {saveError && <p role="alert" className="persona-error">{saveError}</p>}
     <div className="persona-actions">
@@ -78,8 +90,8 @@ export function CharacterForm({ firstRun, onClose }: { firstRun: boolean; onClos
         : <button type="button" disabled={saving} onClick={onClose}>Vazgeç</button>}
       {saveError && firstRun && <button type="button" onClick={() => { useDefaultForSession(); onClose(); }}>Bu oturum için devam et</button>}
       <div className="persona-actions-next">
-        {step > 0 && <button type="button" disabled={saving} onClick={() => setStep(step - 1)}>Geri</button>}
-        <button className="primary" type="submit" disabled={saving || (question ? !answers[step] : !chosen)}>
+        {step > 0 && <button type="button" disabled={saving} onClick={() => { setStep(step - 1); setAddSuggestions(false); }}>Geri</button>}
+        <button className="primary" type="submit" disabled={saving || (question ? !answers[step] : !chosen || (addSuggestions && !contextEpoch))}>
           {question ? (step === PERSONA_QUESTIONS.length - 1 ? 'Sonucu gör' : 'Sonraki') : (saving ? 'Kaydediliyor…' : 'Temayı uygula')}
         </button>
       </div>

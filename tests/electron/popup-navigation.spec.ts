@@ -17,7 +17,7 @@ test.beforeEach(async () => {
     if (/UnhandledPromiseRejection|Uncaught Exception|FATAL:/.test(chunk.toString())) errors.push(chunk.toString());
   });
   ui = await app.firstWindow();
-  await expect(ui.getByText('Browser Core bağlı', { exact: true })).toBeVisible();
+  await expect(ui.getByText('Wizuard bağlı', { exact: true })).toBeVisible();
   const initial = await state(); fixture = initial.fixtureUrl;
   await ui.evaluate(async (url) => { const s = await window.browser.getState(); if (s.ok) await window.browser.navigate(s.data.activeTabId!, url); }, fixture);
   await expect.poll(async () => (await state()).tabs[0]?.status).toBe('ready');

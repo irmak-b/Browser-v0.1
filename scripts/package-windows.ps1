@@ -3,10 +3,13 @@ $ErrorActionPreference = 'Stop'
 $projectRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
 $versionInfo = Get-Content -LiteralPath (Join-Path $projectRoot 'app-version.json') -Raw | ConvertFrom-Json
 if ($versionInfo.display -notmatch '^V\d+\.\d+\.\d+\.\d+$') { throw 'Invalid app version' }
+$product = $versionInfo.product
+if ($product -notmatch '^[A-Za-z][A-Za-z0-9-]{1,31}$') { throw 'Invalid product name' }
+$executable = "$product.exe"
 $runtimeRoot = Join-Path $projectRoot 'node_modules/electron/dist'
 $buildRoot = Join-Path $projectRoot 'out'
 $artifactRoot = Join-Path $projectRoot 'artifacts'
-$packageName = if ($Latest) { 'BrowserCore' } else { 'BrowserCore_{0}_Windows_x64' -f $versionInfo.display }
+$packageName = if ($Latest) { $product } else { '{0}_{1}_Windows_x64' -f $product, $versionInfo.display }
 $destination = [IO.Path]::GetFullPath((Join-Path $artifactRoot $packageName))
 if ((Split-Path -Parent $destination) -ne $artifactRoot) { throw 'Package outside artifact directory' }
 if ((Test-Path -LiteralPath $artifactRoot) -and ((Get-Item -LiteralPath $artifactRoot).Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw 'Linked artifact directory forbidden' }
@@ -32,7 +35,8 @@ if (Test-Path -LiteralPath $destination) {
     }
 }
 $installed = Get-Content -LiteralPath (Join-Path $projectRoot 'node_modules/electron/package.json') -Raw | ConvertFrom-Json
-$expected = (Get-Content -LiteralPath (Join-Path $projectRoot 'package.json') -Raw | ConvertFrom-Json).devDependencies.electron
+$appPackage = Get-Content -LiteralPath (Join-Path $projectRoot 'package.json') -Raw | ConvertFrom-Json
+$expected = $appPackage.devDependencies.electron
 if ($installed.version -ne $expected -or (Get-Content -LiteralPath (Join-Path $runtimeRoot 'version') -Raw).Trim().TrimStart('v') -ne $expected) { throw 'Runtime version mismatch; no download started' }
 foreach ($relative in @('main/index.js','preload/index.cjs','renderer/index.html')) {
     if (-not (Test-Path -LiteralPath (Join-Path $buildRoot $relative) -PathType Leaf)) { throw 'Build missing; run local build first' }
@@ -51,8 +55,8 @@ $requiredBytes = (($runtimeFiles + $buildFiles | Measure-Object Length -Sum).Sum
 if ([IO.DriveInfo]::new([IO.Path]::GetPathRoot($destination)).AvailableFreeSpace -lt $requiredBytes) { throw 'Insufficient space for package and archive' }
 
 $workId = [Guid]::NewGuid().ToString('N')
-$stage = Join-Path $artifactRoot "BrowserCore-stage-$workId"
-$backup = Join-Path $artifactRoot "BrowserCore-previous-$workId"
+$stage = Join-Path $artifactRoot "$product-stage-$workId"
+$backup = Join-Path $artifactRoot "$product-previous-$workId"
 
 function Remove-TemporaryPackage([string]$Folder) {
     $resolved = (Resolve-Path -LiteralPath $Folder).Path
@@ -66,22 +70,24 @@ function Remove-TemporaryPackage([string]$Folder) {
 New-Item -ItemType Directory -Path $stage | Out-Null
 try {
     foreach ($item in Get-ChildItem -LiteralPath $runtimeRoot -Force) { Copy-Item -LiteralPath $item.FullName -Destination $stage -Recurse }
-    Move-Item -LiteralPath (Join-Path $stage 'electron.exe') -Destination (Join-Path $stage 'BrowserCore.exe')
+    Move-Item -LiteralPath (Join-Path $stage 'electron.exe') -Destination (Join-Path $stage $executable)
     $appRoot = Join-Path $stage 'resources/app'
     New-Item -ItemType Directory -Path $appRoot | Out-Null
     Copy-Item -LiteralPath $buildRoot -Destination (Join-Path $appRoot 'out') -Recurse
     Copy-Item -LiteralPath (Join-Path $projectRoot 'docs/third-party/adblock') -Destination (Join-Path $appRoot 'third-party-adblock') -Recurse
-    $package = [ordered]@{name='browser-core';productName='Browser Core';version=$versionInfo.package;private=$true;main='out/main/index.js'}
+    $package = [ordered]@{name=$appPackage.name;productName=$product;version=$versionInfo.package;private=$true;main='out/main/index.js'}
     [IO.File]::WriteAllText((Join-Path $appRoot 'package.json'), ($package | ConvertTo-Json), [Text.UTF8Encoding]::new($false))
     Copy-Item -LiteralPath (Join-Path $projectRoot 'docs/WINDOWS_CALISTIR_TR.txt') -Destination (Join-Path $stage 'BASLAT_TR.txt')
     foreach ($source in $runtimeFiles + $buildFiles) {
         $isRuntime = $source.FullName.StartsWith($runtimeRoot + '\', [StringComparison]::OrdinalIgnoreCase)
         $relative = $source.FullName.Substring($(if ($isRuntime) { $runtimeRoot.Length } else { $buildRoot.Length }) + 1)
-        $copied = if ($isRuntime) { Join-Path $stage $(if ($relative -eq 'electron.exe') { 'BrowserCore.exe' } else { $relative }) } else { Join-Path $appRoot ('out/' + $relative) }
+        $copied = if ($isRuntime) { Join-Path $stage $(if ($relative -eq 'electron.exe') { $executable } else { $relative }) } else { Join-Path $appRoot ('out/' + $relative) }
         if ((Get-FileHash -LiteralPath $source.FullName -Algorithm SHA256).Hash -ne (Get-FileHash -LiteralPath $copied -Algorithm SHA256).Hash) { throw 'Copied file differs' }
     }
-    $exe = Get-Item -LiteralPath (Join-Path $stage 'BrowserCore.exe')
-    [ordered]@{appVersion=$versionInfo.display;packageVersion=$versionInfo.package;electronVersion=$expected;architecture='win32-x64';format='unpacked-folder';executable='BrowserCore.exe';executableFileVersion=$exe.VersionInfo.FileVersion;executableProductVersion=$exe.VersionInfo.ProductVersion;executableResourcesModified=$false;appCodeSigned=$false;runtimeFiles=$runtimeFiles.Count;newDownloads=0;backend='not-connected';ui='DevShell'} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $stage 'PACKAGE_INFO.json') -Encoding utf8
+    $exePath = Join-Path $stage $executable
+    & (Join-Path $PSScriptRoot 'set-windows-icon.ps1') -Executable $exePath -Icon (Join-Path $appRoot 'out/main/wizuard.ico')
+    $exe = Get-Item -LiteralPath $exePath
+    [ordered]@{productName=$product;appVersion=$versionInfo.display;packageVersion=$versionInfo.package;electronVersion=$expected;architecture='win32-x64';format='unpacked-folder';executable=$executable;executableFileVersion=$exe.VersionInfo.FileVersion;executableProductVersion=$exe.VersionInfo.ProductVersion;executableResourcesModified=$true;appCodeSigned=$false;runtimeFiles=$runtimeFiles.Count;newDownloads=0;backend='not-connected';ui='DevShell'} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $stage 'PACKAGE_INFO.json') -Encoding utf8
     $manifest = foreach ($file in Get-ChildItem -LiteralPath $stage -Recurse -File) {
         (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant() + '  ' + $file.FullName.Substring($stage.Length + 1).Replace('\','/')
     }
@@ -89,12 +95,12 @@ try {
 
     if (Test-Path -LiteralPath $destination) {
         if (-not $Latest) { throw 'Preserve existing package; choose a new build revision' }
-        $running = Get-Process -Name BrowserCore -ErrorAction SilentlyContinue | Where-Object {
-            $_.Path -eq (Join-Path $destination 'BrowserCore.exe')
+        $running = Get-Process -Name $product -ErrorAction SilentlyContinue | Where-Object {
+            $_.Path -eq (Join-Path $destination $executable)
         }
-        if ($running) { throw 'Close Browser Core, then run the build again to update the EXE.' }
+        if ($running) { throw "Close $product, then run the build again to update the EXE." }
         try { [IO.Directory]::Move($destination, $backup) }
-        catch { throw 'Close Browser Core, then run the build again to update the EXE.' }
+        catch { throw "Close $product, then run the build again to update the EXE." }
     }
     try {
         [IO.Directory]::Move($stage, $destination)

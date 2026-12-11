@@ -41,7 +41,7 @@ test.beforeAll(async () => {
   await driver.launch(resolve('node_modules/electron/dist/electron.exe'), env, false, [resolve('.')], { mainOnly: true, visible: true });
   await expect.poll(async () => {
     if (driver.child.exitCode !== null) throw new Error(`Own Electron child exited: ${driver.child.exitCode}`);
-    try { return await driver.evaluateUi("document.body.innerText.includes('Browser Core bağlı')"); } catch { return false; }
+    try { return await driver.evaluateUi("document.body.innerText.includes('Wizuard bağlı')"); } catch { return false; }
   }, { timeout: 15000 }).toBe(true);
 });
 test.beforeEach(async () => {

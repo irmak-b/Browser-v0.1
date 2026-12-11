@@ -17,6 +17,7 @@ test('B12: actual preload subscriptions clean up and never forward Electron even
     .replace(/^import .* from '..\/shared\/contracts';$/m, "const { CHANNEL } = require('../shared/contracts');");
   vm.runInNewContext(compiled, {
     exports: {},
+    location: { pathname: '/index.html' },
     require(name: string) {
       if (name === 'electron') return { ipcRenderer: ipc, contextBridge: { exposeInMainWorld: (name: string, api: BrowserApi) => { assert.equal(name, 'browser'); exposed = api; } } };
       if (name === '../shared/contracts') return { CHANNEL };

@@ -6,4 +6,4 @@ uBlock Origin filters and scriptlet resources: https://github.com/uBlockOrigin/u
 AdGuard Turkish filter: https://github.com/AdguardTeam/AdguardFilters (GPL v3; see AdGuard-LICENSE.txt).
 Peter Lowe server list: https://pgl.yoyo.org/adservers/ (see snapshot header).
 
-Original filter data, metadata, hashes, build script and complete Browser Core source are supplied in the accompanying full source ZIP. No automatic subscription downloads are enabled.
+Original filter data, metadata, hashes, build script and complete Wizuard source are supplied in the accompanying full source ZIP. No automatic subscription downloads are enabled.

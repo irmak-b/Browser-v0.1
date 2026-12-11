@@ -70,7 +70,7 @@ export class SitePermissions {
     this.modal(true);
     timer = setTimeout(() => finish(false, false), 30000);
     try {
-      void this.show({ type: 'question', title: 'Browser Core · Site izni', message: `${origin}\n${items.map(p => PERMISSION_NAMES[p]).join(' ve ')} erişimine izin verilsin mi?`,
+      void this.show({ type: 'question', title: 'Wizuard · Site izni', message: `${origin}\n${items.map(p => PERMISSION_NAMES[p]).join(' ve ')} erişimine izin verilsin mi?`,
         detail: 'Kararın yalnız bu site ve bu uygulama oturumu için geçerli. Sayfa durumundaki Site izinleri bölümünden sıfırlayabilirsin.'
           + (items.includes('notifications') ? ' Bildirim izni arka plan işlerinin sekme kapandıktan sonra da çalışmasına izin verir.' : ''),
         buttons: ['Engelle','İzin ver'], defaultId: 0, cancelId: 0, noLink: true, signal: abort.signal,

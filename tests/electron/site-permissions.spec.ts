@@ -6,7 +6,7 @@ test.beforeAll(async () => {
   const env = Object.fromEntries(Object.entries(process.env).filter((entry): entry is [string,string] => entry[1] !== undefined)); delete env.ELECTRON_RUN_AS_NODE; delete env.ELECTRON_RENDERER_URL;
   // Synthetic devices only; do not use fake-ui (that would bypass permission).
   app = await electron.launch({ args: [resolve('tests/fixtures/permission-control.cjs'), '--use-fake-device-for-media-stream'], cwd: resolve('.'), env, chromiumSandbox: true });
-  ui = await app.firstWindow(); await expect(ui.getByText('Browser Core bağlı', { exact: true })).toBeVisible();
+  ui = await app.firstWindow(); await expect(ui.getByText('Wizuard bağlı', { exact: true })).toBeVisible();
 });
 test.afterAll(async () => { if (app) await app.close(); });
 const state = () => ui.evaluate(async () => { const r = await window.browser.getState(); if (!r.ok) throw Error(); return r.data; });
@@ -36,19 +36,26 @@ async function request(permission = 'media', types = ['video'], isMainFrame = tr
 const result = () => app.evaluate(() => (globalThis as any).permissionResult);
 const answer = (response: number) => app.evaluate((_electron,response) => { (globalThis as any).permissionAnswer({ response, checkboxChecked: false }); }, response);
 
+async function permissionPanel() {
+  const toggle = ui.getByRole('button', { name: 'Bilgi paneli', exact: true });
+  if (await toggle.getAttribute('aria-expanded') !== 'true') await toggle.click();
+  return ui.getByRole('region', { name: 'Site izinleri' });
+}
+
 test('PI-01: no grant before user choice; exact camera approval, microphone denial and reset/reload use real app routing without devices', async () => {
   await page('/session?must-not-appear=1'); await prepare(true); await request();
   expect(await result()).toBeUndefined(); expect((await state()).sitePermissions?.decisions).toEqual([]);
-  const box = await app.evaluate(({ BrowserWindow }) => { const o = (globalThis as any).permissionBoxes[0]; return { message: o.message, buttons: o.buttons, defaultId: o.defaultId,
+  const box = await app.evaluate(({ BrowserWindow }) => { const o = (globalThis as any).permissionBoxes[0]; return { title: o.title, message: o.message, buttons: o.buttons, defaultId: o.defaultId,
     hidden: BrowserWindow.getAllWindows()[0]!.contentView.children.every(v => !v.getVisible()) }; });
-  expect(box.buttons).toEqual(['Engelle','İzin ver']); expect(box.defaultId).toBe(0); expect(box.hidden).toBe(true); expect(box.message).not.toContain('must-not-appear');
+  expect(box.title).toBe('Wizuard · Site izni'); expect(box.buttons).toEqual(['Engelle','İzin ver']); expect(box.defaultId).toBe(0); expect(box.hidden).toBe(true); expect(box.message).not.toContain('must-not-appear');
   await answer(1); await expect.poll(result).toBe(true);
   expect((await state()).sitePermissions?.decisions).toEqual([{ permission: 'camera', state: 'allowed' }]);
   expect(await app.evaluate(() => { const g = globalThis as any, w = g.permissionOwner, h = g.permissionTestHandlers.get(w.session).Check, origin = new URL(w.getURL()).origin;
     return ['video','audio'].map(mediaType => h(w,'media',origin,{isMainFrame:true,requestingUrl:w.getURL(),mediaType})); })).toEqual([true,false]);
   await prepare(false,0); await request('media',['audio']); await expect.poll(result).toBe(false);
-  await expect(ui.getByRole('region', { name: 'Site izinleri' })).toContainText('Mikrofon: Engellendi');
-  await ui.getByRole('button', { name: 'İzinleri sıfırla ve yenile' }).click();
+  const permissions = await permissionPanel();
+  await expect(permissions).toContainText('Mikrofon: Engellendi');
+  await permissions.getByRole('button', { name: 'İzinleri sıfırla ve yenile' }).click();
   await expect.poll(async () => (await state()).sitePermissions?.decisions.length).toBe(0); await expect(ui.getByTestId('page-status')).toHaveText('Hazır');
 });
 
@@ -88,7 +95,7 @@ test('PI-04: real getUserMedia uses only synthetic camera/microphone; explicit u
   expect(await capture('video')).toEqual(['video']); expect(await app.evaluate(() => (globalThis as any).permissionBoxes.length)).toBe(1);
   expect(await capture('audio')).toEqual(['audio']); expect(await app.evaluate(() => (globalThis as any).permissionBoxes.length)).toBe(2);
   expect(await capture('video')).toEqual(['video']); expect(await app.evaluate(() => (globalThis as any).permissionBoxes.length)).toBe(2);
-  await ui.getByRole('button', { name: 'İzinleri sıfırla ve yenile' }).click();
+  await (await permissionPanel()).getByRole('button', { name: 'İzinleri sıfırla ve yenile' }).click();
   await expect.poll(async () => (await state()).sitePermissions?.decisions.length).toBe(0);
   await expect(ui.getByTestId('page-status')).toHaveText('Hazır'); await prepare(false,0);
   expect(await capture('video')).toEqual(['NotAllowedError']);

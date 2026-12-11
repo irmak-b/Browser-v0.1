@@ -34,7 +34,7 @@ app.whenReady().then(async()=>{
    writeFileSync(output,JSON.stringify({kind:'same-runtime-electron-control',electron:process.versions.electron,chromium:process.versions.chrome,viewBounds:view.getBounds(),contentBounds:win.getContentBounds(),metadata,display:{size:display.size,workArea:display.workArea,scaleFactor:display.scaleFactor,displayFrequency:display.displayFrequency},cache:false,gpuCacheMiB:64,extraProfiler:false,extraInspector:false},null,2));
  });
  win.on('closed',()=>{if(!view.webContents.isDestroyed())view.webContents.close();});
- await win.loadURL('data:text/html,<title>BrowserBench · Electron kontrol</title><body style="margin:0;background:%23edf1f8;font:16px sans-serif"><p>Salt ölçüm: aynı Electron · köprüsüz WebContentsView · Browser Core katmanı yok</p></body>');
+ await win.loadURL('data:text/html,<title>BrowserBench · Electron kontrol</title><body style="margin:0;background:%23edf1f8;font:16px sans-serif"><p>Salt ölçüm: aynı Electron · köprüsüz WebContentsView · Wizuard katmanı yok</p></body>');
  resize();win.maximize();win.show();view.webContents.focus();
  await view.webContents.loadURL('https://browserbench.org/Speedometer3.1/');
 }).catch(()=>{console.error('Benchmark control did not initialize');app.exit(1);});

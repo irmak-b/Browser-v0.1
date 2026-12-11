@@ -22,7 +22,7 @@ const probe=String.raw`(()=>{
 async function main(){
   const output=process.argv[2],sequence=(process.argv[3]??'on').split(','),deep=process.argv[4]==='deep';
   if(!output||existsSync(output)||sequence.length>4||!sequence.length||sequence.some(m=>!['on','off','on-light','off-light'].includes(m)))throw Error('New output and bounded known modes required');
-  const executable=resolve(`artifacts/BrowserCore_${version.display}_Windows_x64/BrowserCore.exe`);if(!existsSync(executable))throw Error('Existing package required');
+  const executable=resolve(`artifacts/${version.product}_${version.display}_Windows_x64/${version.product}.exe`);if(!existsSync(executable))throw Error('Existing package required');
   const env={...process.env};delete env.ELECTRON_RUN_AS_NODE;delete env.ELECTRON_RENDERER_URL;delete env.NODE_OPTIONS;
   const wait=(ms:number)=>new Promise(r=>setTimeout(r,ms));
   const report:any={version:version.display,completed:false,sequence,observationMs:12000,method:'One fresh packaged process/session per case; same robots.txt warmup then fixed public NASA video, muted play requested as video appears. UI site preference controls whole filter. Network/body/header/cookie/URL traces excluded; only allowlisted categories, scalar media events and JS function names. No user profile. On-light emulates prefers-color-scheme light in the diagnostic site only; filter remains enabled. One case per invocation is recommended; multi-process startup failure is recorded, never retried indefinitely.',limits:'Descriptive single-machine finite samples; ads/consent can confound content timings and are labeled. Callback is not physical first screen pixel. Fresh processes still share OS/network caches. Hidden samples disqualify speed comparison, not the recorded navigation event itself. No speed percentage claim.',cases:[]};
@@ -33,7 +33,7 @@ async function main(){
     const command=(name:string,...args:unknown[])=>d.evaluateUi(`window.browser.${name}(...${JSON.stringify(args)})`);
     try{
       await d.launch(executable,env,false,[],{mainOnly:true,visible:true});let ready=false;
-      for(let i=0;i<100;i++){try{if(await d.evaluateUi("!!window.browser && document.body.innerText.includes('Browser Core bağlı')")){ready=true;break;}}catch{}await wait(50);}if(!ready)throw Error('UI readiness timeout');
+      for(let i=0;i<100;i++){try{if(await d.evaluateUi("!!window.browser && document.body.innerText.includes('Wizuard bağlı')")){ready=true;break;}}catch{}await wait(50);}if(!ready)throw Error('UI readiness timeout');
       await d.evaluate(String.raw`(()=>{const e=require('electron'),win=e.BrowserWindow.getAllWindows()[0];win.show();win.focus();win.moveTop();e.dialog.showMessageBox=async()=>({response:0,checkboxChecked:false});
         globalThis.filterAudit={current:null,start:performance.now(),epoch:Date.now()};
         e.app.on('web-contents-created',(_event,w)=>{

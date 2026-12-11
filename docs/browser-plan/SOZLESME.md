@@ -1,4 +1,4 @@
-# UI–Browser Core sözleşmesi
+# Wizuard UI–çekirdek sözleşmesi
 
 **ProtocolVersion:** 1. Asıl tip kaynağı [contracts.ts](../../src/shared/contracts.ts) dosyasıdır. Sabit komut köprüsü [preload](../../src/preload/index.ts) üzerinden sunulur.
 
@@ -7,7 +7,9 @@
 | Alan | API |
 | --- | --- |
 | Durum | getState, onStateChanged |
+| Görünüm | setThemePreference(preference) |
 | Sekme | openTab, activateTab, closeTab, restoreClosedTab |
+| Yer imi | listBookmarks(contextEpoch), saveBookmark(contextEpoch, draft, id?), removeBookmark(contextEpoch, id) |
 | Gezinme | navigate, goBack, goForward, reload, stop |
 | Yerleşim/odak | setViewport, onFocusAddress, onFocusFind |
 | Sayfa | openFind, findInPage, closeFind, zoom |
@@ -17,9 +19,9 @@
 | İndirme | approveDownload, cancelDownload, onDownloadChanged |
 | Kurtarma | forceCloseUnresponsive, exitFullscreen |
 | Tanı | getResources |
-| Geliştirme | switchDevelopmentIdentity, setDevelopmentTheme, setDevelopmentHistoryMode, retryHistory |
+| Geliştirme | switchDevelopmentIdentity, setDevelopmentHistoryMode, retryHistory |
 
-Geliştirme kimlik/tema/servis simülasyonu yöntemleri gerçek auth değildir; ilgili kontroller paketli üretim akışında kapalıdır.
+Geliştirme kimlik ve servis simülasyonu kontrolleri paketli üretim akışında kapalıdır. `setThemePreference` normal ayarlarda kullanılabilir. Snapshot, kaydedilen `themePreference` değerini (`system`, `light`, `dark`) ve çözümlenmiş `theme` değerini (`light`, `dark`) taşır.
 
 ## Sonuç ve snapshot
 
@@ -47,6 +49,14 @@ PageVisit; eventId, profileKey, navigationToken, url, title, visitedAtUtc, sourc
 Başarılı main-frame tamamlanması bir ziyaret üretir. Redirect final sayfada tek kayıttır. Geri/ileri/reload ayrı tamamlanan gezinmeler olarak kaydedilir. İptal/başarısız/kapanan gezinme kaydedilmez. Aynı-belge hash/SPA değişimi yeni ziyaret oluşturmaz; geç başlık aynı eventId'yi günceller.
 
 API adaptörü; iptal, offline/timeout/401/403, eventId tekilleştirme ve kayıt sahipliğini doğrulamalıdır. Bellek kuyruğu kalıcı sync değildir.
+
+## Yer imleri
+
+Yer imi kaydı `id`, `title` ve `url` alanlarından oluşur. `saveBookmark` kimlik verilmediğinde ekler, verildiğinde mevcut kaydı düzenler. `removeBookmark` aynı bağlamın kaydını siler. Komutlar başarılı olunca güncel listeyi döndürür. Main bağlamı, IPC gönderenini ve HTTP(S) adresini doğrular. Geçerli sorgu ve sayfa içi konumları yer imi URL'sinde korunur. Dosya yolu ya da sahiplik kimliği UI'dan alınmaz.
+
+Başlangıç önerilerinde main tarafından eklenen `starterId` bulunur. Arayüz önerileri etkin personaya göre filtreler. Düzenleme bu kimliği korur. Yerel depo daha önce eklenen persona paketlerini hatırlar, böylece silinen öneriler yalnız açık ekleme komutuyla geri gelir. Hesap eşitlemesine ilk aşamada kişisel yer imleri girer.
+
+[`BookmarkStore`](../../src/main/browser/bookmarks.ts) yerel depolamanın yerine bir API adaptörü bağlamak için kullanılır. Test-A/B yerel dosyaları ayrı tutar. Gerçek kullanıcı sahipliği sunucuda doğrulanır.
 
 ## Güvenlik ve genişletme
 

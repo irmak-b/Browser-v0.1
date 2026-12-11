@@ -1,17 +1,56 @@
 import { randomUUID } from 'node:crypto';
-import { ipcMain, type BrowserWindow, type IpcMainInvokeEvent } from 'electron';
-import { BrowserFault, CHANNEL, exactObject, parseInput, parseViewport, parseFindRequest, type CommandResult } from '../shared/contracts';
+import { clipboard, ipcMain, type BrowserWindow, type IpcMainInvokeEvent } from 'electron';
+import { BrowserFault, CHANNEL, exactObject, isThemePreference, parseInput, parseViewport, parseFindRequest, type AccountState, type CommandResult } from '../shared/contracts';
 import { BrowserController } from './browser/controller';
+import { parseBookmarkDraft, parseBookmarkId, type BookmarkStore } from './browser/bookmarks';
 import { isTrustedCaller } from './browser/policy';
 import { isPersonaPreference } from '../shared/character';
 import { readPersona, writePersona } from './browser/persona';
+import { askMascot } from './browser/mascot';
+import { MASCOT_HISTORY_LIMIT, MASCOT_QUESTION_LIMIT, type MascotConversation, type MascotMessage, type MascotTurn } from '../shared/mascot';
+import { MASCOT_SOURCES, isMascotSourceId } from '../shared/mascot-sources';
+import type { MascotPopup } from './browser/mascot-popup';
+import type { SyncAccount } from './browser/account';
+import type { CredentialVault } from './browser/vault';
 
-export function registerBrowserIpc(window: BrowserWindow, controller: BrowserController, development: boolean,
-  personaFile: string, bypassPersonaSetup: boolean) {
-  const handles = [CHANNEL.getState, CHANNEL.getPersona, CHANNEL.savePersona, CHANNEL.openTab, CHANNEL.navigate, CHANNEL.viewport,
+export function registerBrowserIpc(window: BrowserWindow, controller: BrowserController, development: boolean, bookmarks: BookmarkStore,
+  personaFile: string, bypassPersonaSetup: boolean, mascotPopup: MascotPopup, account: SyncAccount, vault: CredentialVault) {
+  const handles = [CHANNEL.getState, CHANNEL.getTabFavicon, CHANNEL.getPersona, CHANNEL.savePersona, CHANNEL.askMascot, CHANNEL.resetMascotConversation,
+    CHANNEL.mascotConversation, CHANNEL.openTab, CHANNEL.navigate, CHANNEL.viewport,
+    CHANNEL.setMascotPopup, CHANNEL.mascotPopupClose, CHANNEL.mascotAppearance, CHANNEL.mascotSource,
     CHANNEL.activateTab, CHANNEL.closeTab, CHANNEL.goBack, CHANNEL.goForward, CHANNEL.reload, CHANNEL.stop,
-    CHANNEL.switchIdentity, CHANNEL.theme, CHANNEL.approveDownload, CHANNEL.cancelDownload, CHANNEL.historyMode, CHANNEL.retryHistory, CHANNEL.keepAwake,CHANNEL.adBlocking,CHANNEL.resources,CHANNEL.exitFullscreen,CHANNEL.resetSitePermissions,
-    CHANNEL.openFind, CHANNEL.findInPage, CHANNEL.closeFind, CHANNEL.zoom, CHANNEL.forceCloseUnresponsive, CHANNEL.restoreClosedTab, CHANNEL.tabMuted, CHANNEL.resolvePopup, CHANNEL.resetPopupPermission];
+    CHANNEL.switchIdentity, CHANNEL.setThemePreference, CHANNEL.approveDownload, CHANNEL.cancelDownload, CHANNEL.historyMode, CHANNEL.retryHistory, CHANNEL.keepAwake,CHANNEL.adBlocking,CHANNEL.resources,CHANNEL.exitFullscreen,CHANNEL.resetSitePermissions,
+    CHANNEL.openFind, CHANNEL.findInPage, CHANNEL.closeFind, CHANNEL.zoom, CHANNEL.forceCloseUnresponsive, CHANNEL.restoreClosedTab, CHANNEL.tabMuted, CHANNEL.resolvePopup, CHANNEL.resetPopupPermission,
+    CHANNEL.listBookmarks, CHANNEL.saveBookmark, CHANNEL.removeBookmark, CHANNEL.addStarterBookmarks,
+    CHANNEL.accountState, CHANNEL.accountEnter, CHANNEL.accountExit, CHANNEL.accountHistory, CHANNEL.accountHistoryEnable,
+    CHANNEL.accountHistoryRetry, CHANNEL.accountHistoryClear, CHANNEL.vaultList, CHANNEL.vaultCopy, CHANNEL.vaultRemove];
+  let activeMascotRequest: AbortController | undefined;
+  let mascotTurns: MascotTurn[] = [];
+  let mascotPreview = '';
+  let mascotEpoch = controller.epoch;
+  const mascotConversation = (): MascotConversation => ({ turns: mascotTurns, preview: mascotPreview });
+  const publishMascot = () => mascotPopup.notify(CHANNEL.mascotConversationChanged, mascotConversation());
+  const clearMascot = () => {
+    activeMascotRequest?.abort();
+    activeMascotRequest = undefined;
+    mascotTurns = [];
+    mascotPreview = '';
+    mascotEpoch = controller.epoch;
+  };
+  const syncMascotContext = () => { if (mascotEpoch !== controller.epoch) clearMascot(); };
+  let clipboardSecret: string | undefined;
+  let clipboardTimer: ReturnType<typeof setTimeout> | undefined;
+  const clearPasswordClipboard = async () => {
+    clearTimeout(clipboardTimer);
+    const previous = clipboardSecret;
+    clipboardSecret = undefined;
+    if (previous !== undefined && await clipboard.readText() === previous && clipboardSecret === undefined) await clipboard.clear();
+  };
+  const localAccount: AccountState = { configured: false, signup: false, email: null, history: false, pending: 0, historyError: false };
+  const canUseAccount = () => controller.bookmarkIdentity(controller.epoch) === 'test-a';
+  const requireAccountProfile = () => {
+    if (!canUseAccount()) throw new BrowserFault('POLICY_BLOCKED', 'Hesap eşitlemesi Test-B profilinde kapalı.');
+  };
   function authorize(event: IpcMainInvokeEvent) {
     const frame = event.senderFrame;
     if (!frame || window.isDestroyed() || event.sender.isDestroyed()
@@ -20,13 +59,15 @@ export function registerBrowserIpc(window: BrowserWindow, controller: BrowserCon
       throw new BrowserFault('UNAUTHORIZED', 'Çağrı kaynağı yetkili değil.');
     }
   }
-  function handle(channel: string, action: (value: unknown) => unknown) {
+  function handle(channel: string, action: (value: unknown, event: IpcMainInvokeEvent) => unknown, popupOnly = false) {
     ipcMain.handle(channel, async (event, value: unknown): Promise<CommandResult<unknown>> => {
       const requestId = randomUUID();
       const contextEpoch = controller.epoch;
       try {
-        authorize(event);
-        const data = await action(value);
+        if (popupOnly) {
+          if (!mascotPopup.owns(event)) throw new BrowserFault('UNAUTHORIZED', 'Asistan çağrısı yetkili değil.');
+        } else authorize(event);
+        const data = await action(value, event);
         if (channel !== CHANNEL.switchIdentity && contextEpoch !== controller.epoch) {
           throw new BrowserFault('OPERATION_CANCELLED', 'Eski bağlamın işlemi iptal edildi.');
         }
@@ -42,6 +83,90 @@ export function registerBrowserIpc(window: BrowserWindow, controller: BrowserCon
     if (value !== undefined) throw new BrowserFault('INVALID_INPUT', 'Bu komut girdi almaz.');
     return controller.snapshot();
   });
+  handle(CHANNEL.getTabFavicon, value => {
+    const { tabId, revision } = exactObject(value, ['tabId', 'revision']);
+    if (typeof tabId !== 'string' || !tabId || tabId.length > 64 || typeof revision !== 'number'
+      || !Number.isSafeInteger(revision) || revision < 1) throw new BrowserFault('INVALID_INPUT', 'Sekme simgesi isteği geçersiz.');
+    return controller.getTabFavicon(tabId, revision);
+  });
+  handle(CHANNEL.setMascotPopup, value => {
+    if (value === null) { mascotPopup.close(); return null; }
+    const { anchor } = exactObject(value, ['anchor']);
+    let position = null;
+    if (anchor !== null) {
+      const { x, top, bottom } = exactObject(anchor, ['x', 'top', 'bottom']);
+      const coordinate = (number: unknown): number is number => typeof number === 'number' && Number.isInteger(number) && number >= 0 && number <= 32768;
+      if (!coordinate(x) || !coordinate(top) || !coordinate(bottom) || bottom < top) throw new BrowserFault('INVALID_INPUT', 'Maskot konumu geçersiz.');
+      position = { x, top, bottom };
+    }
+    if (!mascotPopup.show(position)) throw new BrowserFault('OPERATION_CANCELLED', 'Sohbet kutusu şu anda açılamıyor.');
+    return null;
+  });
+  handle(CHANNEL.mascotAppearance, async () => ({
+    persona: await readPersona(personaFile) ?? 'default', theme: controller.snapshot().theme, placement: mascotPopup.currentPlacement,
+  }), true);
+  handle(CHANNEL.mascotPopupClose, () => { mascotPopup.close(); return null; }, true);
+  handle(CHANNEL.mascotSource, value => {
+    syncMascotContext();
+    if (isMascotSourceId(value) && mascotTurns.some(turn => turn.reply?.sourceIds.includes(value))) return controller.open(MASCOT_SOURCES[value].url);
+    if (typeof value === 'string' && value.length <= 512 && mascotTurns.some(turn => turn.reply?.webSources?.some(source => source.url === value))) {
+      return controller.open(value);
+    }
+    throw new BrowserFault('INVALID_INPUT', 'Kaynak bağlantısı geçersiz.');
+  }, true);
+  handle(CHANNEL.mascotConversation, value => {
+    if (value !== undefined) throw new BrowserFault('INVALID_INPUT', 'Bu komut girdi almaz.');
+    syncMascotContext();
+    return mascotConversation();
+  }, true);
+  handle(CHANNEL.askMascot, value => {
+    if (typeof value !== 'string' || value.length > MASCOT_QUESTION_LIMIT || !value.trim()) {
+      throw new BrowserFault('INVALID_INPUT', 'Mesaj içeriği geçersiz.');
+    }
+    syncMascotContext();
+    if (activeMascotRequest) throw new BrowserFault('OPERATION_CANCELLED', 'Asistan bir yanıt hazırlıyor.');
+    const question = value.trim();
+    const messages: MascotMessage[] = [{ role: 'user', content: question }];
+    for (let index = mascotTurns.length - 1; index >= 0 && messages.length < MASCOT_HISTORY_LIMIT; index--) {
+      const previous = mascotTurns[index]!;
+      if (previous.reply) messages.unshift({ role: 'user', content: previous.question }, { role: 'assistant', content: previous.reply.text });
+    }
+    const turn = { id: randomUUID(), question };
+    const index = mascotTurns.length;
+    const request = new AbortController();
+    const epoch = controller.epoch;
+    const isCurrent = () => activeMascotRequest === request && !request.signal.aborted && epoch === controller.epoch;
+    activeMascotRequest = request;
+    mascotTurns.push(turn);
+    publishMascot();
+    void (async () => {
+      let outcome: MascotTurn;
+      try {
+        const persona = await readPersona(personaFile) ?? 'default';
+        if (!isCurrent()) return;
+        const reply = await askMascot(messages, persona, request.signal, text => {
+          if (!isCurrent()) return;
+          mascotPreview = text;
+          mascotPopup.notify(CHANNEL.mascotProgress, turn.id, text);
+        });
+        outcome = { ...turn, reply };
+      } catch (error) {
+        outcome = { ...turn, error: error instanceof BrowserFault ? error.message : 'Asistan bağlantısı kurulamadı.' };
+      }
+      if (!isCurrent()) return;
+      mascotTurns[index] = outcome;
+      activeMascotRequest = undefined;
+      mascotPreview = '';
+      publishMascot();
+    })();
+    return null;
+  }, true);
+  handle(CHANNEL.resetMascotConversation, value => {
+    if (value !== undefined) throw new BrowserFault('INVALID_INPUT', 'Bu komut girdi almaz.');
+    clearMascot();
+    publishMascot();
+    return null;
+  }, true);
   handle(CHANNEL.getPersona, async value => {
     if (value !== undefined) throw new BrowserFault('INVALID_INPUT', 'Bu komut girdi almaz.');
     return await readPersona(personaFile) ?? (bypassPersonaSetup ? 'default' : null);
@@ -65,6 +190,94 @@ export function registerBrowserIpc(window: BrowserWindow, controller: BrowserCon
   handle(CHANNEL.restoreClosedTab, value => {
     if (value !== undefined) throw new BrowserFault('INVALID_INPUT', 'Bu komut girdi almaz.');
     return controller.restoreClosedTab();
+  });
+  const checkBookmarkContext = (contextEpoch: unknown, accountEpoch: number) => {
+    controller.bookmarkIdentity(contextEpoch);
+    if (account.epoch !== accountEpoch) throw new BrowserFault('OPERATION_CANCELLED', 'Hesap oturumu değişti.');
+  };
+  const listBookmarks = async (contextEpoch: unknown, accountEpoch = account.epoch) => {
+    const identity = controller.bookmarkIdentity(contextEpoch);
+    const useCloud = identity === 'test-a' && account.connected;
+    const persona = await readPersona(personaFile).catch(() => null);
+    const local = await bookmarks.list(identity, persona && persona !== 'default' ? persona : undefined);
+    checkBookmarkContext(contextEpoch, accountEpoch);
+    if (!useCloud) return local;
+    const remote = await account.listBookmarks();
+    checkBookmarkContext(contextEpoch, accountEpoch);
+    return [...remote, ...local.filter(item => item.starterId)];
+  };
+  handle(CHANNEL.listBookmarks, value => listBookmarks(exactObject(value, ['contextEpoch']).contextEpoch));
+  handle(CHANNEL.saveBookmark, async value => {
+    const { contextEpoch, draft, id } = exactObject(value, ['contextEpoch', 'draft', 'id']);
+    const identity = controller.bookmarkIdentity(contextEpoch);
+    const parsed = parseBookmarkDraft(draft);
+    const key = id === undefined ? undefined : parseBookmarkId(id);
+    if (identity !== 'test-a' || !account.connected) return bookmarks.save(identity, parsed, key);
+    const accountEpoch = account.epoch;
+    const starter = key && (await bookmarks.list(identity)).some(item => item.id === key && item.starterId);
+    checkBookmarkContext(contextEpoch, accountEpoch);
+    if (starter) await bookmarks.save(identity, parsed, key);
+    else await account.saveBookmark(parsed, key);
+    return listBookmarks(contextEpoch, accountEpoch);
+  });
+  handle(CHANNEL.removeBookmark, async value => {
+    const { contextEpoch, id } = exactObject(value, ['contextEpoch', 'id']);
+    const identity = controller.bookmarkIdentity(contextEpoch);
+    const key = parseBookmarkId(id);
+    if (identity !== 'test-a' || !account.connected) return bookmarks.remove(identity, key);
+    const accountEpoch = account.epoch;
+    const starter = (await bookmarks.list(identity)).some(item => item.id === key && item.starterId);
+    checkBookmarkContext(contextEpoch, accountEpoch);
+    if (starter) await bookmarks.remove(identity, key);
+    else await account.removeBookmark(key);
+    return listBookmarks(contextEpoch, accountEpoch);
+  });
+  handle(CHANNEL.addStarterBookmarks, async value => {
+    const { contextEpoch, persona } = exactObject(value, ['contextEpoch', 'persona']);
+    if (!isPersonaPreference(persona) || persona === 'default') throw new BrowserFault('INVALID_INPUT', 'Öneriler için bir persona seçin.');
+    const identity = controller.bookmarkIdentity(contextEpoch);
+    const accountEpoch = account.epoch;
+    const useCloud = identity === 'test-a' && account.connected;
+    const local = await bookmarks.addStarter(identity, persona);
+    checkBookmarkContext(contextEpoch, accountEpoch);
+    if (!useCloud) return local;
+    const remote = await account.listBookmarks();
+    checkBookmarkContext(contextEpoch, accountEpoch);
+    return [...remote, ...local.filter(item => item.starterId)];
+  });
+  handle(CHANNEL.accountState, () => canUseAccount() ? account.state() : localAccount);
+  handle(CHANNEL.accountEnter, value => {
+    requireAccountProfile();
+    const { email, password, signup } = exactObject(value, ['email', 'password', 'signup']);
+    if (typeof email !== 'string' || email.length > 254 || typeof password !== 'string'
+      || password.length > 512 || typeof signup !== 'boolean') throw new BrowserFault('INVALID_INPUT', 'Giriş bilgileri geçersiz.');
+    return account.enter(email, password, signup);
+  });
+  handle(CHANNEL.accountExit, () => { requireAccountProfile(); return account.exit(); });
+  handle(CHANNEL.accountHistory, () => { requireAccountProfile(); return account.history(); });
+  handle(CHANNEL.accountHistoryEnable, value => {
+    requireAccountProfile();
+    if (typeof value !== 'boolean') throw new BrowserFault('INVALID_INPUT', 'Geçmiş tercihi geçersiz.');
+    return account.setHistory(value);
+  });
+  handle(CHANNEL.accountHistoryRetry, () => { requireAccountProfile(); return account.retryHistory(); });
+  handle(CHANNEL.accountHistoryClear, () => { requireAccountProfile(); return account.clearHistory(); });
+  handle(CHANNEL.vaultList, value => vault.list(controller.bookmarkIdentity(exactObject(value, ['contextEpoch']).contextEpoch)));
+  handle(CHANNEL.vaultRemove, value => {
+    const { contextEpoch, id } = exactObject(value, ['contextEpoch', 'id']);
+    return vault.remove(controller.bookmarkIdentity(contextEpoch), parseBookmarkId(id));
+  });
+  handle(CHANNEL.vaultCopy, async value => {
+    const { contextEpoch, id } = exactObject(value, ['contextEpoch', 'id']);
+    const secret = await vault.secret(controller.bookmarkIdentity(contextEpoch), parseBookmarkId(id));
+    controller.bookmarkIdentity(contextEpoch);
+    if (!window.isFocused()) throw new BrowserFault('POLICY_BLOCKED', 'Tarayıcı penceresini öne getirin.');
+    await clearPasswordClipboard();
+    await clipboard.writeText(secret);
+    clipboardSecret = secret;
+    clipboardTimer = setTimeout(() => { void clearPasswordClipboard().catch(() => undefined); }, 30_000);
+    clipboardTimer.unref();
+    return null;
   });
   handle(CHANNEL.navigate, (value) => {
     const args = exactObject(value, ['tabId', 'input']);
@@ -117,15 +330,17 @@ export function registerBrowserIpc(window: BrowserWindow, controller: BrowserCon
     if (value !== undefined) throw new BrowserFault('INVALID_INPUT', 'Bu komut girdi almaz.');
     return controller.retryHistory();
   });
-  handle(CHANNEL.switchIdentity, (value) => {
+  handle(CHANNEL.switchIdentity, async (value) => {
     const args = exactObject(value, ['identity']);
     if (args.identity !== 'test-a' && args.identity !== 'test-b') throw new BrowserFault('INVALID_INPUT', 'Yalnız Test-A/B geliştirme bağlamı seçilebilir.');
-    return controller.switchIdentity(args.identity);
+    const result = await controller.switchIdentity(args.identity);
+    syncMascotContext();
+    return result;
   });
-  handle(CHANNEL.theme, (value) => {
-    const args = exactObject(value, ['theme']);
-    if (args.theme !== 'light' && args.theme !== 'dark') throw new BrowserFault('INVALID_INPUT', 'Tema geçersiz.');
-    return controller.setTheme(args.theme);
+  handle(CHANNEL.setThemePreference, value => {
+    const { preference } = exactObject(value, ['preference']);
+    if (!isThemePreference(preference)) throw new BrowserFault('INVALID_INPUT', 'Tema seçimi geçersiz.');
+    return controller.setThemePreference(preference);
   });
   for (const [channel, action] of [
     [CHANNEL.approveDownload, (id: string) => controller.approveDownload(id)],
@@ -156,5 +371,11 @@ export function registerBrowserIpc(window: BrowserWindow, controller: BrowserCon
       return action(args.tabId);
     });
   }
-  return () => { for (const channel of handles) ipcMain.removeHandler(channel); };
+  return async () => {
+    clearMascot();
+    account.dispose();
+    await clearPasswordClipboard().catch(() => undefined);
+    mascotPopup.close();
+    for (const channel of handles) ipcMain.removeHandler(channel);
+  };
 }
