@@ -8,6 +8,7 @@ export default defineConfig({
     plugins:[{name:'browser-runtime-assets',generateBundle(){
       this.emitFile({type:'asset',fileName:'ad-engine.bin',source:readFileSync(resolve('src/main/browser/filter-data/engine.bin'))});
       this.emitFile({type:'asset',fileName:'site-credentials.cjs',source:readFileSync(resolve('src/preload/site-credentials.cjs'))});
+      this.emitFile({type:'asset',fileName:'wizuard.ico',source:readFileSync(resolve('src/main/assets/wizuard.ico'))});
     }}],
     build: { externalizeDeps:{exclude:['@ghostery/adblocker']}, rollupOptions: { input: resolve('src/main/index.ts') } },
   },

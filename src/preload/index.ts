@@ -46,6 +46,7 @@ const api: BrowserApi = Object.freeze<BrowserApi>({
   getResources:()=>ipcRenderer.invoke(CHANNEL.resources),
   setTabKeepAwake: (tabId: string, keepAwake: boolean) => ipcRenderer.invoke(CHANNEL.keepAwake, { tabId, keepAwake }),
   getState: () => ipcRenderer.invoke(CHANNEL.getState),
+  getTabFavicon: (tabId, revision) => ipcRenderer.invoke(CHANNEL.getTabFavicon, { tabId, revision }),
   openTab: (input?: string) => ipcRenderer.invoke(CHANNEL.openTab, { input }),
   navigate: (tabId: string, input: string) => ipcRenderer.invoke(CHANNEL.navigate, { tabId, input }),
   activateTab: (tabId: string) => ipcRenderer.invoke(CHANNEL.activateTab, { tabId }),

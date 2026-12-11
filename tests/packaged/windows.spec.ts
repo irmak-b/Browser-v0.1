@@ -66,6 +66,13 @@ test('B38/B41: standalone Windows folder launches packaged app without Node modu
   const context=browser.contexts()[0]!;
   ui=context.pages().find(p=>p.url()==='app://browser/index.html')??await context.waitForEvent('page');
   await expect(ui).toHaveTitle(version.product);
+  await expect.poll(() => ui.evaluate(async () => {
+    const logo = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+    const image = new Image();
+    image.src = logo!.href;
+    await image.decode();
+    return image.naturalWidth;
+  })).toBe(256);
   await expect(ui.getByText('Wizuard bağlı',{exact:true})).toBeVisible();
   await ui.getByRole('button',{name:'Bilgi paneli',exact:true}).click();
   await expect(ui.getByText(version.display,{exact:true})).toBeVisible();
@@ -88,6 +95,7 @@ test('B38/B41: standalone Windows folder launches packaged app without Node modu
   const manifest=JSON.parse(readFileSync(resolve(directory,'PACKAGE_INFO.json'),'utf8').replace(/^\uFEFF/,''));
   expect(manifest.appVersion).toBe(version.display);expect(manifest.newDownloads).toBe(0);
   expect(manifest.productName).toBe(version.product);expect(manifest.executable).toBe(`${version.product}.exe`);
+  expect(manifest.executableResourcesModified).toBe(true);
   const exit=once(child,'exit');await mainEvaluate("require('electron').BrowserWindow.getAllWindows()[0].close()");await exit;
   expect(child.exitCode).toBe(0);
 });

@@ -12,7 +12,7 @@ export async function registerUiProtocol(session: Session, rendererRoot: string)
     }
   }
   await collect(rendererRoot);
-  const types: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' };
+  const types: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png' };
   session.protocol.handle('app', async (request) => {
     const url = new URL(request.url);
     const path = allowlist.get(url.pathname);
@@ -24,7 +24,7 @@ export async function registerUiProtocol(session: Session, rendererRoot: string)
         headers: {
           'content-type': `${types[extension] ?? 'application/octet-stream'}; charset=utf-8`,
           'x-content-type-options': 'nosniff',
-          'content-security-policy': "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; img-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'",
+          'content-security-policy': `default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; img-src 'self'${url.pathname === '/index.html' ? ' data:' : ''}; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'`,
         },
       });
     } catch { return new Response('Not found', { status: 404 }); }

@@ -67,6 +67,7 @@ async function createWindow() {
   if (!development) await registerUiProtocol(uiSession, join(__dirname, '../renderer'));
   const win = new BrowserWindow({
     width: 1200, height: 820, minWidth: 880, minHeight: 580,
+    ...(process.platform === 'win32' ? { icon: join(__dirname, 'wizuard.ico') } : {}),
     title: release.product, backgroundColor: '#edf1f8', show: false,
     webPreferences: {
       ...SECURE_PREFERENCES, session: uiSession,

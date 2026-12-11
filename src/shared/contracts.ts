@@ -16,6 +16,7 @@ export const CHANNEL = {
   getPersona: 'browser:get-persona',
   savePersona: 'browser:save-persona',
   getState: 'browser:get-state',
+  getTabFavicon: 'browser:get-tab-favicon',
   openTab: 'browser:open-tab',
   restoreClosedTab: 'browser:restore-closed-tab',
   listBookmarks: 'browser:list-bookmarks',
@@ -113,6 +114,7 @@ export interface DownloadSnapshot {
 export interface DownloadEvent { contextEpoch: string; downloads: DownloadSnapshot[] }
 
 export interface TabSnapshot {
+  faviconRevision?: number;
   audible?: boolean;
   muted?: boolean;
   tabId: string;
@@ -195,6 +197,7 @@ export interface BrowserApi {
   getResources():Promise<CommandResult<ResourceSnapshot>>;
   setTabKeepAwake(tabId: string, keepAwake: boolean): Promise<CommandResult<null>>;
   getState(): Promise<CommandResult<BrowserSnapshot>>;
+  getTabFavicon(tabId: string, revision: number): Promise<CommandResult<string | null>>;
   openTab(input?: string): Promise<CommandResult<{ tabId: string }>>;
   restoreClosedTab(): Promise<CommandResult<{ tabId: string }>>;
   navigate(tabId: string, input: string): Promise<CommandResult<null>>;

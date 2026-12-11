@@ -212,6 +212,7 @@ export class BrowserController {
   }
   async activate(id: string) { await this.readySession(); this.notice = null; return this.tabs.activate(id); }
   setTabKeepAwake(id: string, keepAwake: boolean) { this.available(); return this.tabs.setKeepAwake(id, keepAwake); }
+  getTabFavicon(id: string, revision: number) { return this.tabs.getFavicon(id, revision); }
   setTabMuted(id: string, muted: boolean) {
     this.available();
     if (this.modalDepth > 0) throw new BrowserFault('OPERATION_CANCELLED', 'Önce açık iletişim kutusunu kapatın.');

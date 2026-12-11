@@ -15,7 +15,7 @@ import type { CredentialVault } from './browser/vault';
 
 export function registerBrowserIpc(window: BrowserWindow, controller: BrowserController, development: boolean, bookmarks: BookmarkStore,
   personaFile: string, bypassPersonaSetup: boolean, mascotPopup: MascotPopup, account: SyncAccount, vault: CredentialVault) {
-  const handles = [CHANNEL.getState, CHANNEL.getPersona, CHANNEL.savePersona, CHANNEL.askMascot, CHANNEL.resetMascotConversation,
+  const handles = [CHANNEL.getState, CHANNEL.getTabFavicon, CHANNEL.getPersona, CHANNEL.savePersona, CHANNEL.askMascot, CHANNEL.resetMascotConversation,
     CHANNEL.mascotConversation, CHANNEL.openTab, CHANNEL.navigate, CHANNEL.viewport,
     CHANNEL.setMascotPopup, CHANNEL.mascotPopupClose, CHANNEL.mascotAppearance, CHANNEL.mascotSource,
     CHANNEL.activateTab, CHANNEL.closeTab, CHANNEL.goBack, CHANNEL.goForward, CHANNEL.reload, CHANNEL.stop,
@@ -82,6 +82,12 @@ export function registerBrowserIpc(window: BrowserWindow, controller: BrowserCon
   handle(CHANNEL.getState, (value) => {
     if (value !== undefined) throw new BrowserFault('INVALID_INPUT', 'Bu komut girdi almaz.');
     return controller.snapshot();
+  });
+  handle(CHANNEL.getTabFavicon, value => {
+    const { tabId, revision } = exactObject(value, ['tabId', 'revision']);
+    if (typeof tabId !== 'string' || !tabId || tabId.length > 64 || typeof revision !== 'number'
+      || !Number.isSafeInteger(revision) || revision < 1) throw new BrowserFault('INVALID_INPUT', 'Sekme simgesi isteği geçersiz.');
+    return controller.getTabFavicon(tabId, revision);
   });
   handle(CHANNEL.setMascotPopup, value => {
     if (value === null) { mascotPopup.close(); return null; }

@@ -9,6 +9,7 @@ import { PageFreezer } from './page-freezer';
 import { RendererWatchdog, type HealthTarget } from './renderer-watchdog';
 import { PageContextMenu } from './page-context-menu';
 import { ClosedTabs } from './closed-tabs';
+import { faviconCandidates, loadFavicon } from './tab-favicon';
 import { inspectPopupIntent, isTabDisposition, POPUP_INPUT_MS, type PopupInput } from './popup-policy';
 
 interface TabRecord {
@@ -38,6 +39,9 @@ interface TabRecord {
   popupBlocked: number;
   pendingPopup?: { requestId: string; url: string; reason: 'automatic' | 'unrelated' | 'advertising'; document: number; recoverable: boolean };
   retainedPage?: TabSnapshot;
+  favicon?: string;
+  faviconRevision?: number;
+  faviconRequest?: { urls: string[]; abort: AbortController };
   downloadUrl?: string;
   source: HistorySource;
   recordedEpoch: number;
@@ -118,6 +122,10 @@ export class TabManager {
   contents(id:string){return this.get(id).view?.webContents;}
   peekContents(id:string){const wc=this.records.get(id)?.view?.webContents;return wc&&!wc.isDestroyed()?wc:undefined;}
   snapshots() { return [...this.records.values()].map((record) => ({ ...record.state })); }
+  getFavicon(id: string, revision: number) {
+    const record = this.get(id);
+    return record.state.faviconRevision === revision ? record.favicon ?? null : null;
+  }
   popupSnapshot() {
     const record = this.records.get(this.selectedId ?? ''), wc = record?.view?.webContents;
     if(!record || !wc || wc.isDestroyed() || !/^https?:/.test(wc.getURL()))return null;
@@ -244,6 +252,8 @@ export class TabManager {
     record.popupInput=undefined;record.pendingPopup=undefined;record.popupBlocked=0;record.popupSourceUrl=undefined;
     if (!record.state.loading) record.retainedPage = { ...record.state };
     record.downloadUrl = undefined;
+    record.faviconRequest?.abort.abort();
+    record.faviconRequest = undefined;
     record.epoch++;
     record.source = source;
     record.expectedUrl = url;
@@ -447,12 +457,13 @@ export class TabManager {
       if (!this.live(record) || record.awaitingStart || nextUrl !== record.expectedUrl) return;
       record.committedEpoch = record.epoch;
       record.documentRevision++;
+      record.favicon = undefined;
       record.pendingPopup=undefined;record.popupInput=undefined;record.popupSourceUrl=undefined;
       record.sleepBudgetBlocked = false;
       record.visitId = undefined;
       const oldDocumentWarning = record.state.errorCode === 'RENDER_PROCESS_UNRESPONSIVE';
       previousStatus = undefined; unresponsiveEpoch = -1;
-      this.publish(record, { url: nextUrl, ...this.history(record),
+      this.publish(record, { url: nextUrl, faviconRevision: undefined, ...this.history(record),
         ...(oldDocumentWarning ? { loading: true, status: 'loading' as const, errorCode: null } : {}) });
       if (statusCode >= 400) this.fail(record, `HTTP_${statusCode}`);
       if (id === this.selectedId) this.watchdog.activity(true);
@@ -485,6 +496,23 @@ export class TabManager {
       if (this.live(record) && !record.awaitingStart && record.committedEpoch === record.epoch && wc.getURL() === record.expectedUrl) {
         pageState({ title: wc.getTitle().slice(0, 512) });
       }
+    };
+    const faviconUpdated = (_event: Electron.Event, favicons: string[]) => {
+      const current = () => this.live(record) && record.view === view && !record.closing && !record.awaitingStart
+        && !record.sleepClosing && !wc.isDestroyed() && record.committedEpoch === record.epoch;
+      if (!current() || !/^https?:/.test(wc.getURL())) return;
+      const urls = faviconCandidates(wc.getURL(), favicons);
+      const previous = record.faviconRequest;
+      if (previous?.urls.length === urls.length && urls.every((url, index) => url === previous.urls[index])) return;
+      previous?.abort.abort();
+      const request = { urls, abort: new AbortController() };
+      record.faviconRequest = request;
+      void loadFavicon(this.session, urls, request.abort.signal).then(icon => {
+        if (!current() || record.faviconRequest !== request || record.favicon === icon) return;
+        record.favicon = icon;
+        if (icon) record.faviconRevision = (record.faviconRevision ?? 0) + 1;
+        this.publish(record, { faviconRevision: icon ? record.faviconRevision : undefined });
+      });
     };
     const inPage = (_event: Electron.Event, nextUrl: string, mainFrame: boolean) => {
       if (!this.live(record) || !mainFrame) return;
@@ -597,6 +625,7 @@ export class TabManager {
     wc.on('did-finish-load', finished);
     wc.on('did-stop-loading', finished);
     wc.on('page-title-updated', title);
+    wc.on('page-favicon-updated', faviconUpdated);
     wc.on('did-navigate-in-page', inPage);
     wc.on('did-fail-load', failed);
     wc.on('render-process-gone', gone);
@@ -616,6 +645,11 @@ export class TabManager {
       () => wc.off('will-redirect', redirect), () => wc.off('did-redirect-navigation', redirected),
       () => wc.off('did-navigate', committed), () => wc.off('did-finish-load', finished),
       () => wc.off('did-stop-loading', finished), () => wc.off('page-title-updated', title),
+      () => {
+        wc.off('page-favicon-updated', faviconUpdated);
+        record.faviconRequest?.abort.abort();
+        record.faviconRequest = undefined;
+      },
       () => wc.off('did-navigate-in-page', inPage), () => wc.off('did-fail-load', failed),
       () => wc.off('render-process-gone', gone), () => wc.off('before-input-event', input),
       () => wc.off('unresponsive', unresponsive), () => wc.off('responsive', responsive),

@@ -1,6 +1,6 @@
 # Wizuard — özellikler ve eksikler
 
-**Uygulama:** V1.0.23.1
+**Uygulama:** V1.0.24.0
 
 | Alan | Mevcut kapsam |
 | --- | --- |

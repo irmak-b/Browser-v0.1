@@ -65,3 +65,6 @@ header{padding:0 8px}.address-row{gap:6px}.address{height:34px;padding:0 10px}.n
 .bookmark-open strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bookmark-list .bookmark-remove-confirm { color: #982f27; }
 .shell[data-theme=dark] .bookmark-list .bookmark-remove-confirm { color: #ffc4bd; }
+.tab-favicon { display: grid; place-items: center; flex: 0 0 16px; height: 16px; }
+.tab-favicon img { object-fit: contain; }
+img.empty-symbol { border: 0; background: none; object-fit: contain; }

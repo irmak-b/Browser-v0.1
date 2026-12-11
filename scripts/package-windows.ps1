@@ -84,8 +84,10 @@ try {
         $copied = if ($isRuntime) { Join-Path $stage $(if ($relative -eq 'electron.exe') { $executable } else { $relative }) } else { Join-Path $appRoot ('out/' + $relative) }
         if ((Get-FileHash -LiteralPath $source.FullName -Algorithm SHA256).Hash -ne (Get-FileHash -LiteralPath $copied -Algorithm SHA256).Hash) { throw 'Copied file differs' }
     }
-    $exe = Get-Item -LiteralPath (Join-Path $stage $executable)
-    [ordered]@{productName=$product;appVersion=$versionInfo.display;packageVersion=$versionInfo.package;electronVersion=$expected;architecture='win32-x64';format='unpacked-folder';executable=$executable;executableFileVersion=$exe.VersionInfo.FileVersion;executableProductVersion=$exe.VersionInfo.ProductVersion;executableResourcesModified=$false;appCodeSigned=$false;runtimeFiles=$runtimeFiles.Count;newDownloads=0;backend='not-connected';ui='DevShell'} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $stage 'PACKAGE_INFO.json') -Encoding utf8
+    $exePath = Join-Path $stage $executable
+    & (Join-Path $PSScriptRoot 'set-windows-icon.ps1') -Executable $exePath -Icon (Join-Path $appRoot 'out/main/wizuard.ico')
+    $exe = Get-Item -LiteralPath $exePath
+    [ordered]@{productName=$product;appVersion=$versionInfo.display;packageVersion=$versionInfo.package;electronVersion=$expected;architecture='win32-x64';format='unpacked-folder';executable=$executable;executableFileVersion=$exe.VersionInfo.FileVersion;executableProductVersion=$exe.VersionInfo.ProductVersion;executableResourcesModified=$true;appCodeSigned=$false;runtimeFiles=$runtimeFiles.Count;newDownloads=0;backend='not-connected';ui='DevShell'} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $stage 'PACKAGE_INFO.json') -Encoding utf8
     $manifest = foreach ($file in Get-ChildItem -LiteralPath $stage -Recurse -File) {
         (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant() + '  ' + $file.FullName.Substring($stage.Length + 1).Replace('\','/')
     }

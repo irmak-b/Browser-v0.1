@@ -8,6 +8,8 @@ import { OnboardingGate } from '../onboarding/OnboardingGate';
 import { BrowserToolsPanel, type BrowserToolsPage } from './BrowserToolsPanel';
 import { MascotLauncher } from './MascotLauncher';
 import { THEMES } from '../theme/themes';
+import { TabFavicon } from './TabFavicon';
+import wizuardMark from '../assets/wizuard-mark.png';
 
 function App() {
   const { preference, loading: personaLoading } = useCharacter();
@@ -209,7 +211,7 @@ function App() {
       <div className="tabs-row"><div role="tablist" aria-label="Sekmeler" className="tabs">
         {state?.tabs.map((item) => <div key={item.tabId} className={`tab-item ${item.tabId === state.activeTabId ? 'selected' : ''}`}>
           <button role="tab" aria-selected={item.tabId === state.activeTabId} data-tab-id={item.tabId} title={item.title} onClick={() => void command(() => window.browser.activateTab(item.tabId))}>
-            <span aria-hidden="true">{item.status === 'sleeping' ? '☾' : item.frozen ? '❄' : item.loading ? '◌' : '◇'}</span><span className="tab-title">{item.title}{item.status === 'sleeping' ? ' · Uyuyor' : item.frozen ? ' · Donduruldu' : ''}</span>
+            <TabFavicon tab={item}/><span className="tab-title">{item.title}{item.status === 'sleeping' ? ' · Uyuyor' : item.frozen ? ' · Donduruldu' : ''}</span>
           </button>{item.url && item.audible && <button type="button" className="mute-tab" aria-label={`${item.muted ? 'Sesini aç' : 'Sesini kapat'}: ${item.title}`} aria-pressed={!!item.muted} title={item.muted ? 'Sekme sessiz · sesi aç' : 'Ses çalıyor · sesi kapat'} onClick={() => void command(() => window.browser.setTabMuted(item.tabId, !item.muted))}>{item.muted ? '🔇' : '🔊'}</button>}
           <button className="close-tab" aria-label={`Sekmeyi kapat: ${item.title}`} onClick={() => void command(() => window.browser.closeTab(item.tabId))}>×</button>
         </div>)}
@@ -254,7 +256,7 @@ function App() {
         {error && <p>{error}</p>}
         <button onClick={() => void command(() => window.browser.forceCloseUnresponsive(tab.tabId))}>Yanıt vermeyen sekmeyi kapat</button>
       </div>}
-      {(!tab || tab.status === 'empty') && <div className="empty"><div className="empty-symbol">⌕</div><h1>Google ile ara</h1><p>Bir şey ara veya adres çubuğuna web adresini yaz.</p><form className="new-tab-search" onSubmit={navigate}><input aria-label="Google ile ara" value={input} onChange={event=>setInput(event.target.value)} placeholder="Google'da ara" autoComplete="off"/><button className="primary" type="submit">Ara</button></form><p className="muted">Arama yaptığında Google açılır.</p><button onClick={openTest}>Kontrollü sayfayı aç</button>
+      {(!tab || tab.status === 'empty') && <div className="empty"><img className="empty-symbol" src={wizuardMark} alt="" width={60} height={60}/><h1>Google ile ara</h1><p>Bir şey ara veya adres çubuğuna web adresini yaz.</p><form className="new-tab-search" onSubmit={navigate}><input aria-label="Google ile ara" value={input} onChange={event=>setInput(event.target.value)} placeholder="Google'da ara" autoComplete="off"/><button className="primary" type="submit">Ara</button></form><p className="muted">Arama yaptığında Google açılır.</p><button onClick={openTest}>Kontrollü sayfayı aç</button>
       </div>}
       <MascotLauncher image={THEMES[persona].mascot} visible={!tab?.url && !state?.fullscreen && !mascotHidden}
         open={mascotOpen} button={mascotButton} toggle={() => mascotOpen ? closeMascot() : openMascot()} hide={hideMascot} onMove={syncMascot} />

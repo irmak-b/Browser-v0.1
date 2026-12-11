@@ -15,7 +15,7 @@ const projectDocs=['docs/GITHUB_DEVIR_TR.md','docs/CORE_DURUM_TR.md','docs/WINDO
 const serviceFiles=['backend/README.md','backend/app.js','backend/auth.js','backend/index.js','backend/package.json','backend/package-lock.json','backend/schema.sql',
  'workers/mascot/README_TR.md','workers/mascot/index.ts','workers/mascot/prompt.ts','workers/mascot/search.ts','workers/mascot/stream.ts','workers/mascot/wrangler.toml'];
 const skip=new Set(['node_modules','out','artifacts','.cache','test-results','playwright-report','coverage','.git','.codex','.agents','.aws','.ssh','profiles','userData']);
-const extensions=/\.(?:md|txt|ts|tsx|js|mjs|cjs|css|html|json|ps1|png|sha256|sql|toml)$/;
+const textExtensions=/\.(?:md|txt|ts|tsx|js|mjs|cjs|css|html|json|ps1|sha256|sql|toml)$/;
 const candidates=[];
 function add(path){
  const absolute=resolve(path);if(!absolute.startsWith(root+sep))throw Error('Outside source root');
@@ -25,9 +25,9 @@ function add(path){
   for(const name of readdirSync(absolute).sort())add(`${path}/${name}`);return;
  }
  if(!stat.isFile()||path===output||/\/(?:\.env(?:\..*)?|Cookies|Login Data|Local State)$/.test(path))return;
- if(!rootFiles.includes(path)&&!extensions.test(path)&&path!=='src/main/browser/filter-data/engine.bin')return;
+ if(!rootFiles.includes(path)&&!textExtensions.test(path)&&!/\.(?:png|ico)$/.test(path)&&path!=='src/main/browser/filter-data/engine.bin')return;
  const body=readFileSync(absolute),findings=[];
- if(extensions.test(path)||path==='.gitignore'){
+ if(textExtensions.test(path)||path==='.gitignore'){
   const text=body.toString('utf8');
   for(const [kind,pattern] of [
    ['private-key-header',/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/],
