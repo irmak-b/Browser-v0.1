@@ -13,7 +13,31 @@ function request(body: unknown, key?: string, accept = 'application/json') {
   });
 }
 
-test('only authorized, bounded chat messages reach the AI binding', async () => {
+test('public desktop chat needs no secret and enforces both limits before inference', async () => {
+  let calls = 0;
+  const env: Parameters<typeof worker.fetch>[1] = {
+    MASCOT_PUBLIC_LIMIT: { limit: async ({ key }) => ({ success: key === '192.0.2.1' }) },
+    MASCOT_RATE_LIMIT: { limit: async () => ({ success: true }) },
+    AI: { run: async () => { calls++; return { response: { answer: 'Merhaba!', source_ids: [] } }; } },
+  };
+  const send = (extra = {}, body = { messages }) => worker.fetch(new Request('https://example.test/v1/chat', {
+    method: 'POST', body: JSON.stringify(body),
+    headers: { 'Content-Type': 'application/json', 'X-Wizuard-Client': 'desktop', 'CF-Connecting-IP': '192.0.2.1', ...extra },
+  }), env);
+  assert.equal((await send({ Origin: 'https://example.test' })).status, 403);
+  assert.equal((await send({ Authorization: 'Bearer test' })).status, 403);
+  assert.equal((await send({ 'CF-Connecting-IP': '192.0.2.2' })).status, 429);
+  assert.equal((await send({}, { messages: [] })).status, 400);
+  assert.equal(calls, 0);
+  assert.equal((await send()).status, 200);
+  env.MASCOT_RATE_LIMIT.limit = async () => ({ success: false });
+  assert.equal((await send()).status, 429);
+  delete env.MASCOT_PUBLIC_LIMIT;
+  assert.equal((await send()).status, 503);
+  assert.equal(calls, 1);
+});
+
+test('only authorized, bounded chat messages reach the private AI route', async () => {
   let calls = 0;
   const env: Parameters<typeof worker.fetch>[1] = {
     MASCOT_ACCESS_TOKEN: token,

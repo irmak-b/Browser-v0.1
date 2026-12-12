@@ -2,9 +2,13 @@
 
 Electron, React ve TypeScript tabanlı masaüstü tarayıcı çekirdeği. Chromium sayfaları ayrı `WebContentsView` içinde çalışır.
 
-**Sürüm:** V1.0.26.1 · **Temel plan:** BrowserPlan V1.0.1.0
+**Sürüm:** V1.0.27.0 · **Temel plan:** BrowserPlan V1.0.1.0
 
 ## Sürüm notları
+
+### V1.0.27.0 — Girişsiz maskot
+
+Yeni sekmede maskota tıklayıp doğrudan soru sorabilirsiniz. Masaüstü uygulaması Gemma 4'e Cloudflare Worker üzerinden ulaşır. Hesap, e-posta listesi ve yerel anahtar gerekmez. Persona, web araştırması ve tıklanabilir kaynaklar korunur. Hesap değiştiğinde sohbet temizlenir. Render ve Neon hesap, geçmiş ve yer imi eşitlemesini yürütür. [Kullanım sınırları ve teknik ayrıntılar](workers/mascot/README_TR.md)
 
 ### V1.0.26.1 — Masaüstü hesap bağlantısı
 

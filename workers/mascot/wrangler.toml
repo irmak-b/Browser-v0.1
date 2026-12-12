@@ -15,3 +15,8 @@ namespace_id = "20751"
 [ratelimits.simple]
 limit = 10
 period = 60
+
+[[ratelimits]]
+name = "MASCOT_PUBLIC_LIMIT"
+namespace_id = "20752"
+simple = { limit = 8, period = 60 }

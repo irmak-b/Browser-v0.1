@@ -146,12 +146,11 @@ export function registerBrowserIpc(window: BrowserWindow, controller: BrowserCon
       try {
         const persona = await readPersona(personaFile) ?? 'default';
         if (!isCurrent()) return;
-        if (account.snapshot().configured) requireAccountProfile();
         const reply = await askMascot(messages, persona, request.signal, text => {
           if (!isCurrent()) return;
           mascotPreview = text;
           mascotPopup.notify(CHANNEL.mascotProgress, turn.id, text);
-        }, account.mascotRequest());
+        });
         outcome = { ...turn, reply };
       } catch (error) {
         outcome = { ...turn, error: error instanceof BrowserFault ? error.message : 'Asistan bağlantısı kurulamadı.' };

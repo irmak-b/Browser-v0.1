@@ -21,8 +21,8 @@ test('floating mascot shows sent text during loading and opens verified sources 
         [{ role: 'user', content: 'Yeni sohbet denemesi.' }]];
       const mockFetch: typeof fetch = async (input, init) => {
         const data = JSON.parse(String(init?.body));
-        if (String(input) !== 'https://mascot.example.test/chat' || init?.redirect !== 'error'
-          || new Headers(init?.headers).get('Authorization') !== 'Bearer ' + 'a'.repeat(64)
+        if (String(input) !== 'https://browser-core-mascot.vitruvian.workers.dev/v1/chat' || init?.redirect !== 'error'
+          || new Headers(init?.headers).has('Authorization') || init?.credentials !== 'omit'
           || Object.keys(data).join() !== 'messages,persona' || data.persona !== 'cyber'
           || JSON.stringify(data.messages) !== JSON.stringify(expected[count])) {
           return new Response(null, { status: 400 });
@@ -65,14 +65,14 @@ test('floating mascot shows sent text during loading and opens verified sources 
       await expect.poll(() => !!popupPage()).toBe(true);
       return popupPage()!;
     };
+    await button.hover();
     const before = (await button.boundingBox())!;
-    await ui.mouse.move(before.x + before.width / 2, before.y + before.height / 2);
     await ui.mouse.down();
     await ui.mouse.move(before.x - 155, before.y - 135, { steps: 6 });
     await ui.mouse.up();
+    await expect.poll(async () => (await button.boundingBox())!.x).toBeLessThan(before.x - 100);
+    await expect.poll(async () => (await button.boundingBox())!.y).toBeLessThan(before.y - 100);
     const moved = (await button.boundingBox())!;
-    expect(moved.x).toBeLessThan(before.x - 100);
-    expect(moved.y).toBeLessThan(before.y - 100);
     expect(popupPage()).toBeUndefined();
     await ui.getByRole('button', { name: 'Maskotu gizle' }).click();
     await expect(button).toBeHidden();
@@ -186,7 +186,7 @@ test('floating mascot shows sent text during loading and opens verified sources 
   } finally { await app.close(); }
 });
 
-test('team mascot uses the active Wizuard account and clears chat on logout', async () => {
+test('public mascot works before and after login without sharing the session and clears on logout', async () => {
   const env = Object.fromEntries(Object.entries(process.env).filter((value): value is [string, string] => value[1] !== undefined));
   delete env.ELECTRON_RUN_AS_NODE;
   delete env.ELECTRON_RENDERER_URL;
@@ -199,14 +199,18 @@ test('team mascot uses the active Wizuard account and clears chat on logout', as
       const token = 'a'.repeat(64);
       globalThis.fetch = async (input, init) => {
         const url = new URL(String(input));
+        if (url.href === 'https://browser-core-mascot.vitruvian.workers.dev/v1/chat') {
+          const headers = new Headers(init?.headers);
+          const { messages } = JSON.parse(String(init?.body));
+          if (headers.has('Authorization') || headers.get('X-Wizuard-Client') !== 'desktop'
+            || messages.length !== 1 || messages[0].content !== 'Merhaba ekip') return new Response(null, { status: 400 });
+          return Response.json({ text: 'Ekip maskotu burada.', sourceIds: [] });
+        }
         if (url.origin !== 'https://accounts.example.test') return new Response(null, { status: 403 });
         if (url.pathname === '/api/v1/auth/login') return Response.json({ email: 'team@example.test', token });
         if (new Headers(init?.headers).get('Authorization') !== `Bearer ${token}`) return new Response(null, { status: 401 });
         if (url.pathname === '/api/v1/auth/logout') return new Response(null, { status: 204 });
-        if (url.pathname !== '/api/v1/mascot/chat') return new Response(null, { status: 404 });
-        const { messages } = JSON.parse(String(init?.body));
-        if (messages.length !== 1 || messages[0].content !== 'Merhaba ekip') return new Response(null, { status: 400 });
-        return Response.json({ text: 'Ekip maskotu burada.', sourceIds: [] });
+        return new Response(null, { status: 404 });
       };
     });
     const ui = await app.firstWindow();
@@ -218,7 +222,7 @@ test('team mascot uses the active Wizuard account and clears chat on logout', as
       await chat.getByRole('button', { name: 'Gönder' }).click();
     };
     await send();
-    await expect(chat.getByText(/Hesap ve eşitleme bölümünden giriş yap/)).toBeVisible();
+    await expect(chat.getByText('Ekip maskotu burada.')).toBeVisible();
     expect((await ui.evaluate(() => window.browser.enterAccount('team@example.test', 'test-only-password', false))).ok).toBe(true);
     await expect(chat.locator('.mascot-chat-turn')).toHaveCount(0);
     await send();

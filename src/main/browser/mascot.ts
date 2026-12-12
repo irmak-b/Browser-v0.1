@@ -1,6 +1,6 @@
 import { BrowserFault } from '../../shared/contracts';
 import type { PersonaPreference } from '../../shared/character';
-import { MASCOT_REPLY_LIMIT, MASCOT_STREAM_TYPE, MASCOT_TOKEN, mascotLines, parseMascotWebSources, type MascotMessage, type MascotReply } from '../../shared/mascot';
+import { MASCOT_REPLY_LIMIT, MASCOT_STREAM_TYPE, mascotLines, parseMascotWebSources, type MascotMessage, type MascotReply } from '../../shared/mascot';
 import { isMascotSourceId } from '../../shared/mascot-sources';
 import { researchDate, researchIntent, searchWeb } from '../../shared/mascot-web-search';
 
@@ -13,22 +13,15 @@ function parseReply(result: { text?: unknown; sourceIds?: unknown; webSources?: 
   return { text: result.text.trim(), sourceIds, ...(webSources.length ? { webSources } : {}) };
 }
 
-function privateDemoRequest() {
-  const url = URL.parse(process.env.BROWSER_CORE_MASCOT_URL ?? '');
-  const token = process.env.BROWSER_CORE_MASCOT_TOKEN ?? '';
-  if (!url || url.protocol !== 'https:' || url.username || url.password || url.search || url.hash
-    || url.pathname !== '/' || !MASCOT_TOKEN.test(token)) {
-    throw new BrowserFault('INTERNAL_ERROR', 'Maskotu kullanmak için ekip sunucusunun bağlantısı yapılandırılmalı.');
-  }
-  return (body: string, signal: AbortSignal) => fetch(new URL('/chat', url), {
-    method: 'POST', redirect: 'error', signal, body,
-    headers: { 'Content-Type': 'application/json', Accept: MASCOT_STREAM_TYPE, Authorization: `Bearer ${token}` },
+function send(body: string, signal: AbortSignal) {
+  return fetch('https://browser-core-mascot.vitruvian.workers.dev/v1/chat', {
+    method: 'POST', redirect: 'error', credentials: 'omit', signal, body,
+    headers: { 'Content-Type': 'application/json', Accept: MASCOT_STREAM_TYPE, 'X-Wizuard-Client': 'desktop' },
   });
 }
 
 export async function askMascot(messages: MascotMessage[], persona: PersonaPreference, cancellation: AbortSignal,
-  showPreview: (text: string) => void, request?: (body: string, signal: AbortSignal) => Promise<Response>): Promise<MascotReply> {
-  const send = request ?? privateDemoRequest();
+  showPreview: (text: string) => void): Promise<MascotReply> {
 
   const timeout = AbortSignal.timeout(30_000);
   const signal = AbortSignal.any([cancellation, timeout]);
@@ -46,10 +39,7 @@ export async function askMascot(messages: MascotMessage[], persona: PersonaPrefe
       throw new BrowserFault('INTERNAL_ERROR', message);
     }
     if (!response.ok) {
-      const error = await response.json().catch(() => null);
-      if (response.status === 401) throw new BrowserFault('INTERNAL_ERROR', 'Asistanın Cloudflare erişim ayarı geçersiz.');
-      if (response.status === 403) throw new BrowserFault('POLICY_BLOCKED', 'Bu hesap maskotun ekip erişim listesinde bulunmuyor.');
-      if (error?.error === 'mascot_not_configured') throw new BrowserFault('INTERNAL_ERROR', 'Ekip sunucusunda maskot henüz etkinleştirilmedi.');
+      await response.body?.cancel().catch(() => undefined);
       throw new BrowserFault('INTERNAL_ERROR', 'Bulut asistanı şu anda yanıt veremiyor.');
     }
     if (response.headers.get('Content-Type')?.split(';')[0] !== MASCOT_STREAM_TYPE) return parseReply(await response.json());

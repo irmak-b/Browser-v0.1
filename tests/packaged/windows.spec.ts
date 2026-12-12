@@ -43,6 +43,9 @@ test.afterEach(async()=>{
 async function launchPackaged() {
   mainEndpoint = '';
   const env={...process.env};delete env.ELECTRON_RUN_AS_NODE;delete env.ELECTRON_RENDERER_URL;delete env.NODE_OPTIONS;
+  delete env.BROWSER_CORE_MASCOT_TOKEN;
+  delete env.BROWSER_CORE_MASCOT_URL;
+  delete env.BROWSER_CORE_SYNC_URL;
   // Connect to the real packaged renderer. No loader/test code is installed in
   // the distribution; the debug port is used only by this test invocation.
   child=spawn(executablePath,['--inspect=0','--remote-debugging-port=0','--remote-debugging-address=127.0.0.1'],{cwd:directory,env,stdio:'pipe',windowsHide:true});
@@ -78,6 +81,23 @@ async function openThemeSettings() {
   await ui.getByRole('button', { name: 'Ayarlar', exact: true }).click();
   return ui.getByRole('combobox', { name: 'Tema', exact: true });
 }
+
+test('live guest mascot answers with a source in the Windows package', async () => {
+  test.skip(process.env.WIZUARD_LIVE_MASCOT !== '1', 'Explicit opt-in for a live Cloudflare request');
+  runtimeErrors = [];
+  await launchPackaged();
+  await ui.getByRole('button', { name: 'Maskota sor' }).click();
+  const popup = () => ui.context().pages().find(page => page.url().endsWith('/mascot.html'));
+  await expect.poll(() => !!popup()).toBe(true);
+  const chat = popup()!;
+  await chat.getByRole('textbox', { name: 'Mesajın' }).fill('SHA-256 nedir?');
+  const start = Date.now();
+  await chat.getByRole('button', { name: 'Gönder' }).click();
+  await expect(chat.locator('.mascot-chat-sources, .mascot-chat-error').first()).toBeVisible({ timeout: 32000 });
+  await expect(chat.locator('.mascot-chat-error')).toHaveCount(0);
+  await expect(chat.locator('.mascot-chat-message:not(.mascot-chat-user)').first()).toContainText(/256/);
+  console.log('Guest reply with sources (ms)', Date.now() - start);
+});
 
 test('B38/B41: standalone Windows app launches and restores its own theme preference', async () => {
   expect(existsSync(executablePath)).toBe(true);

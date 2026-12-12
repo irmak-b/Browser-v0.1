@@ -13,6 +13,8 @@ Eski `/api/users` ve `/api/history` yolları `410` döndürür. Sunum için iki 
 
 ## Ekip için maskot erişimi
 
+**V1.0.27.0 ve sonrası** masaüstü maskotu doğrudan Cloudflare'a bağlanır. Render'da yalnız hesap ve eşitleme için `DATABASE_URL` gereklidir. Şablondaki üç `MASCOT_*` alanını boş bırakın. Eski sürümler için aşağıdaki hesap aracılı bağlantı isteğe bağlıdır.
+
 Sunucu yöneticisi önce Neon'da `browser_sync` şemasını kontrol eder. Şema eksikse yukarıdaki ikinci adımı uygular. Ardından [Render kurulumunu açar](https://render.com/deploy?repo=https://github.com/irmak-b/Browser-v0.1). Şablon mevcut Neon veritabanını kullanır. Dört değeri yalnız Render paneline girin. Otomatik dağıtım kapalıdır. Sonraki sunucu güncellemelerini inceleyip Render üzerinden elle dağıtın.
 
 Render'da Node **Web Service** oluştururken kök dizini `backend`, derleme komutunu `npm ci`, başlangıç komutunu `node account-server.js` olarak ayarlayın. `DATABASE_URL` ile birlikte aşağıdaki değişkenleri sunucunun **Environment** ayarlarına girin. Dağıtımın ardından `/api/v1/status`, hesap servisinin durumunu döndürür.

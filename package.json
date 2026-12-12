@@ -1,6 +1,6 @@
 {
   "name": "wizuard",
-  "version": "1.0.26",
+  "version": "1.0.27",
   "private": true,
   "description": "Wizuard desktop browser with local ad blocking and background resource management",
   "main": "out/main/index.js",

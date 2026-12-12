@@ -1,5 +1,9 @@
 # Test planı
 
+## V1.0.27.0 — Girişsiz maskot
+
+[YAPILDI] Windows üzerinde npm run typecheck, npm test (98), Vite derlemesi, npm run package:windows ve npm run postbuild çıkış 0. npm run test:packaged -- windows.spec.ts canlı seçenekle iki testi geçti. Temiz profilde SHA-256 sorusunun kaynaklı yanıtı tek ölçümde 6161 ms sürdü. İlk Electron turunda sürükleme ölçümü başarısız oldu. Konum kontrolü arayüzün güncellenmesini bekleyecek şekilde düzeltildi. npm run test:electron -- tests/electron/mascot.spec.ts tests/electron/vault.spec.ts --repeat-each=2 çıkış 0 (6/6). Hesap geçişi test sunucusuyla, girişsiz yanıt canlı Worker ile sınandı.
+
 ## V1.0.23.1 — Wizuard adı
 
 [YAPILDI] Windows `npm run typecheck`, 96 birim testi, `npm run build` ve `npm run package:windows` çıkış 0. Sabit ve sürüm numaralı Windows paketleri doğrulandı. Yer imi, persona ve kasa yollarının önceki paketle eşleştiği birim testinde doğrulandı.

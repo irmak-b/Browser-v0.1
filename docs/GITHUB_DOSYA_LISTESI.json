@@ -1,5 +1,5 @@
 {
-  "version": "V1.0.26.1",
+  "version": "V1.0.27.0",
   "method": "Explicit source allowlist; no Git index, remote, commit or push. Never reads excluded secret/profile/cache/tool files. Limited pattern scan of included text is not a comprehensive secret guarantee. Review flags contain category and file name only, never matching content.",
   "manifestSelf": "This JSON is intended for the repository too, but excludes its own hash to avoid a circular manifest.",
   "files": [
@@ -12,7 +12,7 @@
     {
       "path": "app-version.json",
       "bytes": 162,
-      "sha256": "72f4abc9f5b6af4ca07b9749ba8fb5304932c9619f20c622741119bf170106db",
+      "sha256": "b9e4f7504d92fca27ad7539edd4f45aaaf73c3722a7a75dfcef4f0dd5018326e",
       "reviewFlags": []
     },
     {
@@ -59,8 +59,8 @@
     },
     {
       "path": "backend/README.md",
-      "bytes": 3488,
-      "sha256": "b6c47d87f38e033a2240ac78d5bc1b2736dc3fd65963e2479e225a5ef17085f1",
+      "bytes": 3776,
+      "sha256": "af9db5049cdd914c8c346a5e9b1a465025701fd4a50df0b6447dc4da30aa5477",
       "reviewFlags": []
     },
     {
@@ -101,8 +101,8 @@
     },
     {
       "path": "docs/browser-plan/TEST.md",
-      "bytes": 12459,
-      "sha256": "ba6f3788883f1e4591894dca1dfe9cfa039a8bd78774c350ee970344c3d46a71",
+      "bytes": 13131,
+      "sha256": "64e52fe0aff2ce889e66b37c27983e28e477415b666b77b3663ed21a52d4b073",
       "reviewFlags": []
     },
     {
@@ -276,13 +276,13 @@
     {
       "path": "package-lock.json",
       "bytes": 88415,
-      "sha256": "fd1abff9a083fce2a1a25f7c4a1dd080720780ed23b846d031fd30d036fdf0a3",
+      "sha256": "6bfd7283589a8a9a720309cac70c9209366420c502c3c441424998ff6522806d",
       "reviewFlags": []
     },
     {
       "path": "package.json",
       "bytes": 1511,
-      "sha256": "4c47c1f98a295b13a9da7073d11d298c496425485aa4f043a8aa168a152eacbb",
+      "sha256": "3605c5f75130de56b2fff49323946e1c0d5cf6306ee28433f7f6a1ac2e45dfa1",
       "reviewFlags": []
     },
     {
@@ -305,8 +305,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 20847,
-      "sha256": "4976ea8b56f33a9caac1779908b5a6c35d15a67998c264b86f7219371b1ca3ae",
+      "bytes": 21319,
+      "sha256": "6588a2ca2b318e106625a1e0bd6bbe72f0efbb6856b2fa39a0b35c3558f4e0db",
       "reviewFlags": []
     },
     {
@@ -809,8 +809,8 @@
     },
     {
       "path": "src/main/browser/mascot.ts",
-      "bytes": 4544,
-      "sha256": "afdc797c0e86dc674b05bf658ffe5e4a449e113ecb3aecb536010d61a81a11b3",
+      "bytes": 3622,
+      "sha256": "a397777b1ae53baf8820af73e81f4430c605714a100cffdff33eb9da5a02cf01",
       "reviewFlags": []
     },
     {
@@ -941,8 +941,8 @@
     },
     {
       "path": "src/main/ipc.ts",
-      "bytes": 22995,
-      "sha256": "fc7e7e84bc78ed453b6df53b6f1a4d32aeeb4b0aebc77839b0e719090d539b5b",
+      "bytes": 22902,
+      "sha256": "700474281dd9ce1dd20a01ee69a9134c69b0396fd7511a4f50d4a9fc2aa2186e",
       "reviewFlags": []
     },
     {
@@ -1331,8 +1331,8 @@
     },
     {
       "path": "tests/electron/mascot.spec.ts",
-      "bytes": 13820,
-      "sha256": "3aead8816991ed94c6956c08b27daa551f5e57bb863f454fe2d22c1a6a8025d5",
+      "bytes": 14088,
+      "sha256": "1edff04696051e9c9b4ab90d86189fdcbabeaa9b3a587b4c14f069ffc274a1a7",
       "reviewFlags": []
     },
     {
@@ -1499,8 +1499,8 @@
     },
     {
       "path": "tests/packaged/windows.spec.ts",
-      "bytes": 10041,
-      "sha256": "4693aef3324c2f42ae729b82bd633fa61dde615ada109d7b01873f5a5953fc69",
+      "bytes": 11155,
+      "sha256": "e4d1b4855ea232494972df5fdeeba34c1136f8471bcddc5456bc50f982e8f65d",
       "reviewFlags": []
     },
     {
@@ -1577,8 +1577,8 @@
     },
     {
       "path": "tests/unit/mascot-worker.test.ts",
-      "bytes": 12397,
-      "sha256": "6846c32cdd8cc4e3d59afc6f28de326884b580a62d6c3d63afde380aed1f5c32",
+      "bytes": 13723,
+      "sha256": "469252596b829a53a93d0c6cf4cfb592d2abea87fe9e0e864c7103f070212339",
       "reviewFlags": []
     },
     {
@@ -1667,8 +1667,8 @@
     },
     {
       "path": "workers/mascot/index.ts",
-      "bytes": 7501,
-      "sha256": "3c075f3f2b51b964653ad7f2c6e320f3380ce96e1d42d3382824b8c8920c5790",
+      "bytes": 8371,
+      "sha256": "de52f0862e84690329e736131de470a5db384affe1e19021dc3b82e6195ffba2",
       "reviewFlags": []
     },
     {
@@ -1679,8 +1679,8 @@
     },
     {
       "path": "workers/mascot/README_TR.md",
-      "bytes": 4069,
-      "sha256": "bf472c35f52ab7da80748f4b15ee16c61d5b7600f6ca5ef59751f354d02c0bea",
+      "bytes": 3729,
+      "sha256": "acae3944ed3329ffe1348b880109da82d7a22a7733f95311502155c5a6bd00e3",
       "reviewFlags": []
     },
     {
@@ -1697,13 +1697,13 @@
     },
     {
       "path": "workers/mascot/wrangler.toml",
-      "bytes": 292,
-      "sha256": "ce86b139644c3f445d67260998887e5565aba1d23c36f1b1bfd12ebbd1be75e0",
+      "bytes": 396,
+      "sha256": "ac33e3fc696f5384aef718fa8e559efcac6b8b382bf639b2df2a79dd2fe42b21",
       "reviewFlags": []
     }
   ],
   "fileCount": 283,
-  "totalBytes": 11850273,
+  "totalBytes": 11854032,
   "reviewFlaggedFiles": 0,
   "excluded": [
     "node_modules/",

@@ -22,6 +22,7 @@ const ANSWER_FORMAT = {
 } as const;
 
 interface Env {
+  MASCOT_PUBLIC_LIMIT?: { limit(input: { key: string }): Promise<{ success: boolean }> };
   MASCOT_ACCESS_TOKEN?: string;
   MASCOT_EXA_API_KEY?: string;
   MASCOT_RATE_LIMIT: { limit(input: { key: string }): Promise<{ success: boolean }> };
@@ -75,12 +76,24 @@ function parseAnswer(value: unknown) {
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const started = performance.now();
-    if (new URL(request.url).pathname !== '/chat') return json({ error: 'not_found' }, 404);
+    const path = new URL(request.url).pathname;
+    if (path !== '/chat' && path !== '/v1/chat') return json({ error: 'not_found' }, 404);
     if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
-    const expected = env.MASCOT_ACCESS_TOKEN ?? '';
-    const supplied = /^Bearer ([a-f0-9]{64})$/i.exec(request.headers.get('Authorization') ?? '')?.[1];
-    if (!MASCOT_TOKEN.test(expected)) return json({ error: 'unavailable' }, 503);
-    if (!supplied || !timingSafeEqual(Buffer.from(expected), Buffer.from(supplied))) return json({ error: 'unauthorized' }, 401);
+    if (path === '/v1/chat') {
+      // This route is public. Reject browser-originated requests, including cross-site forms.
+      if (request.headers.has('Origin') || request.headers.has('Authorization') ||
+          request.headers.get('X-Wizuard-Client') !== 'desktop') return json({ error: 'unsupported_client' }, 403);
+      const ip = request.headers.get('CF-Connecting-IP');
+      if (!ip || !env.MASCOT_PUBLIC_LIMIT) return json({ error: 'unavailable' }, 503);
+      const client = await env.MASCOT_PUBLIC_LIMIT.limit({ key: ip }).catch(() => null);
+      if (!client) return json({ error: 'rate_limiter_unavailable' }, 503);
+      if (!client.success) return json({ error: 'rate_limited' }, 429);
+    } else {
+      const expected = env.MASCOT_ACCESS_TOKEN ?? '';
+      const supplied = /^Bearer ([a-f0-9]{64})$/i.exec(request.headers.get('Authorization') ?? '')?.[1];
+      if (!MASCOT_TOKEN.test(expected)) return json({ error: 'unavailable' }, 503);
+      if (!supplied || !timingSafeEqual(Buffer.from(expected), Buffer.from(supplied))) return json({ error: 'unauthorized' }, 401);
+    }
     if (request.headers.get('Content-Type')?.split(';')[0]?.trim() !== 'application/json') return json({ error: 'unsupported_type' }, 415);
     const chat = await readChat(request).catch(() => null);
     if (!chat) return json({ error: 'invalid_messages' }, 400);
