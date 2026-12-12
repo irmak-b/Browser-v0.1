@@ -4,7 +4,7 @@ import { BrowserFault, CHANNEL, exactObject, isThemePreference, parseInput, pars
 import { BrowserController } from './browser/controller';
 import { parseBookmarkDraft, parseBookmarkId, type BookmarkStore } from './browser/bookmarks';
 import { isTrustedCaller } from './browser/policy';
-import { isPersonaPreference } from '../shared/character';
+import { isPersonaPreference, type PersonaPreference } from '../shared/character';
 import { readPersona, writePersona } from './browser/persona';
 import { askMascot } from './browser/mascot';
 import { MASCOT_HISTORY_LIMIT, MASCOT_QUESTION_LIMIT, type MascotConversation, type MascotMessage, type MascotTurn } from '../shared/mascot';
@@ -52,6 +52,12 @@ export function registerBrowserIpc(window: BrowserWindow, controller: BrowserCon
   const canUseAccount = () => controller.bookmarkIdentity(controller.epoch) === 'test-a';
   const requireAccountProfile = () => {
     if (!canUseAccount()) throw new BrowserFault('POLICY_BLOCKED', 'Hesap eşitlemesi Test-B profilinde kapalı.');
+  };
+  // Hesap sunucusu yapılandırılmışsa karakter hesapta tutulur, değilse cihaz dosyasında.
+  const personaOnAccount = () => account.snapshot().configured && canUseAccount();
+  const currentPersona = async (): Promise<PersonaPreference | null> => {
+    if (!personaOnAccount()) return readPersona(personaFile);
+    return account.connected ? account.getPersona() : 'default';
   };
   function authorize(event: IpcMainInvokeEvent) {
     const frame = event.senderFrame;
@@ -105,7 +111,7 @@ export function registerBrowserIpc(window: BrowserWindow, controller: BrowserCon
     return null;
   });
   handle(CHANNEL.mascotAppearance, async () => ({
-    persona: await readPersona(personaFile) ?? 'default', theme: controller.snapshot().theme, placement: mascotPopup.currentPlacement,
+    persona: await currentPersona() ?? 'default', theme: controller.snapshot().theme, placement: mascotPopup.currentPlacement,
   }), true);
   handle(CHANNEL.mascotPopupClose, () => { mascotPopup.close(); return null; }, true);
   handle(CHANNEL.mascotSource, value => {
@@ -144,7 +150,7 @@ export function registerBrowserIpc(window: BrowserWindow, controller: BrowserCon
     void (async () => {
       let outcome: MascotTurn;
       try {
-        const persona = await readPersona(personaFile) ?? 'default';
+        const persona = await currentPersona() ?? 'default';
         if (!isCurrent()) return;
         const reply = await askMascot(messages, persona, request.signal, text => {
           if (!isCurrent()) return;
@@ -177,12 +183,13 @@ export function registerBrowserIpc(window: BrowserWindow, controller: BrowserCon
   }, true);
   handle(CHANNEL.getPersona, async value => {
     if (value !== undefined) throw new BrowserFault('INVALID_INPUT', 'Bu komut girdi almaz.');
-    return await readPersona(personaFile) ?? (bypassPersonaSetup ? 'default' : null);
+    return await currentPersona() ?? (bypassPersonaSetup ? 'default' : null);
   });
-  handle(CHANNEL.savePersona, value => {
+  handle(CHANNEL.savePersona, async value => {
     const { preference } = exactObject(value, ['preference']);
     if (!isPersonaPreference(preference)) throw new BrowserFault('INVALID_INPUT', 'Görünüm tercihi geçersiz.');
-    return writePersona(personaFile, preference);
+    if (!personaOnAccount()) return writePersona(personaFile, preference);
+    return account.connected ? account.setPersona(preference) : preference;
   });
   handle(CHANNEL.resolvePopup, value => {
     const args = exactObject(value, ['tabId', 'requestId', 'action']);
@@ -206,7 +213,7 @@ export function registerBrowserIpc(window: BrowserWindow, controller: BrowserCon
   const listBookmarks = async (contextEpoch: unknown, accountEpoch = account.epoch) => {
     const identity = controller.bookmarkIdentity(contextEpoch);
     const useCloud = identity === 'test-a' && account.connected;
-    const persona = await readPersona(personaFile).catch(() => null);
+    const persona = await currentPersona().catch(() => null);
     const local = await bookmarks.list(identity, persona && persona !== 'default' ? persona : undefined);
     checkBookmarkContext(contextEpoch, accountEpoch);
     if (!useCloud) return local;

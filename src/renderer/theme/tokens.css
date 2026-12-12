@@ -42,3 +42,9 @@
   background: var(--c-title-from);
   color: #fff;
 }
+.account-button { display: grid; place-items: center; }
+.account-avatar {
+  width: 26px; height: 26px; border-radius: 50%;
+  background: var(--mascot, none) center top / cover no-repeat, var(--c-title-from, #7c6cf0);
+  image-rendering: pixelated;
+}

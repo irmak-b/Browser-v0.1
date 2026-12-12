@@ -8,6 +8,14 @@ CREATE TABLE IF NOT EXISTS browser_sync.accounts (
   password_hash text NOT NULL,
   history_cutoff timestamptz NOT NULL DEFAULT '-infinity'
 );
+CREATE TABLE IF NOT EXISTS browser_sync.profiles (
+  account_id uuid PRIMARY KEY REFERENCES browser_sync.accounts(id) ON DELETE CASCADE,
+  persona text NOT NULL CHECK (persona IN ('creational','cyber','developer')),
+  answers jsonb NOT NULL DEFAULT '{}',
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+ALTER TABLE browser_sync.accounts ADD COLUMN IF NOT EXISTS created_at timestamptz NOT NULL DEFAULT now();
 
 CREATE TABLE IF NOT EXISTS browser_sync.sessions (
   token_hash text PRIMARY KEY,

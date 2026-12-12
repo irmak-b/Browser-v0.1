@@ -140,6 +140,18 @@ function createApp(db, { allowSignup = false, mascot } = {}) {
     res.sendStatus(204);
   });
 
+  const personas = ['default', 'creational', 'cyber', 'developer'];
+  api.get('/me/persona', async (req, res) => {
+    const { rows: [row] } = await db.query('SELECT persona FROM browser_sync.profiles WHERE account_id = $1', [req.account]);
+    res.json({ persona: row?.persona ?? null });
+  });
+  api.put('/me/persona', async (req, res) => {
+    if (!allowed(req.body, ['persona']) || !personas.includes(req.body.persona)) return invalid(res);
+    await db.query(`INSERT INTO browser_sync.profiles (account_id, persona) VALUES ($1, $2)
+      ON CONFLICT (account_id) DO UPDATE SET persona = EXCLUDED.persona, updated_at = now()`, [req.account, req.body.persona]);
+    res.json({ persona: req.body.persona });
+  });
+
   app.use((_req, res) => res.status(404).json({ error: 'not_found' }));
   app.use((error, _req, res, next) => {
     if (res.headersSent) return next(error);

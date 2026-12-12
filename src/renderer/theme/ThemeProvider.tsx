@@ -11,6 +11,7 @@ interface CharacterContext {
   retry(): void;
   choose(preference: PersonaPreference, starterContextEpoch?: string): Promise<boolean>;
   useDefaultForSession(): void;
+  reload(): void;
 }
 const Context = createContext<CharacterContext | null>(null);
 
@@ -74,13 +75,15 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     setAttempt(value => value + 1);
   }
 
+  function reload() { setAttempt(value => value + 1); }
+
   function useDefaultForSession() {
     setLoadFailed(false);
     setSaveError('');
     setPreference('default');
   }
 
-  return <Context.Provider value={{ preference, loading, loadFailed, saving, saveError, retry, choose, useDefaultForSession }}>
+  return <Context.Provider value={{ preference, loading, loadFailed, saving, saveError, retry, choose, useDefaultForSession, reload }}>
     {children}
   </Context.Provider>;
 }

@@ -10,6 +10,7 @@ import { MascotLauncher } from './MascotLauncher';
 import { THEMES } from '../theme/themes';
 import { TabFavicon } from './TabFavicon';
 import wizuardMark from '../assets/wizuard-mark.png';
+import { AccountButton } from './AccountButton';
 
 function App() {
   const { preference, loading: personaLoading } = useCharacter();
@@ -237,6 +238,7 @@ function App() {
         <button ref={panelButton} type="button" className="panel-toggle" aria-label="Bilgi paneli" aria-controls="browser-info-panel" aria-expanded={panelOpen}
           title={error || state?.notice || (tab?.errorCode ? `Sayfa hatası: ${tab.errorCode}` : 'Bilgi panelini aç/kapat')}
           onClick={() => { closeMascot(); setPanel(current => current === 'info' ? null : 'info'); }}>ⓘ{(error || state?.notice || tab?.errorCode || state?.downloads.some(item => item.status === 'awaiting-approval')) && <span className="panel-badge" aria-label="İlgilenilmesi gereken bildirim">!</span>}</button>
+        <AccountButton refreshKey={panelOpen} onOpen={() => { closeMascot(); setPanel('account'); }} />
         <button ref={menuButton} type="button" className="panel-toggle" aria-label="Tarayıcı menüsü" title="Tarayıcı menüsü"
           aria-expanded={menuOpen}
           aria-controls={panel === 'downloads' ? 'browser-info-panel' : menuOpen ? 'browser-tools-panel' : undefined}

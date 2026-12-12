@@ -1,7 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import type { AccountState, AccountVisit, CommandResult } from '../../shared/contracts';
+import { useCharacter } from '../theme/ThemeProvider';
 
 export function AccountPanel({ historyOnly = false, openPage }: { historyOnly?: boolean; openPage(url: string): void }) {
+  const { reload } = useCharacter();
   const [account, setAccount] = useState<AccountState>();
   const [visits, setVisits] = useState<AccountVisit[]>();
   const [notice, setNotice] = useState('');
@@ -24,12 +26,12 @@ export function AccountPanel({ historyOnly = false, openPage }: { historyOnly?: 
     return () => { mounted = false; };
   }, [historyOnly]);
 
-  async function request(action: () => Promise<CommandResult<AccountState>>) {
+  async function request(action: () => Promise<CommandResult<AccountState>>, refreshLook = false) {
     setBusy(true);
     setNotice('');
     try {
       const result = await action();
-      if (result.ok) setAccount(result.data);
+      if (result.ok) { setAccount(result.data); if (refreshLook) reload(); }
       else setNotice(result.message);
     } catch { setNotice('Hesap işlemi tamamlanamadı.'); }
     finally { setBusy(false); }
@@ -42,7 +44,7 @@ export function AccountPanel({ historyOnly = false, openPage }: { historyOnly?: 
     const email = String(data.get('email') ?? '');
     const password = String(data.get('password') ?? '');
     form.reset();
-    void request(() => window.browser.enterAccount(email, password, signup));
+    void request(() => window.browser.enterAccount(email, password, signup), true);
   }
 
   async function clear() {
@@ -75,16 +77,17 @@ export function AccountPanel({ historyOnly = false, openPage }: { historyOnly?: 
         <label><input type="checkbox" disabled={busy} checked={account.history}
           onChange={event => { const on = event.currentTarget.checked; void request(() => window.browser.setAccountHistory(on)); }} /> Yeni ziyaretleri eşitle</label>
         {account.historyError && <button type="button" disabled={busy} onClick={() => void request(window.browser.retryAccountHistory)}>Geçmiş eşitlemesini tekrar dene</button>}
-        <button type="button" disabled={busy} onClick={() => void request(window.browser.leaveAccount)}>Oturumu kapat</button>
+        <button type="button" disabled={busy} onClick={() => void request(window.browser.leaveAccount, true)}>Oturumu kapat</button>
       </div>
     </> : <form className="tools-form" onSubmit={submit} autoComplete="off">
       <label>E-posta <input name="email" type="email" maxLength={254} required disabled={busy} /></label>
       <label>Hesap parolası <input name="password" type="password" minLength={signup ? 12 : undefined} maxLength={512}
         autoComplete={signup ? 'new-password' : 'current-password'} required disabled={busy} /></label>
       <button type="submit" disabled={busy}>{signup ? 'Hesap oluştur' : 'Giriş yap'}</button>
-      {account.signup && <button type="button" disabled={busy} onClick={() => setSignup(selected => !selected)}>
+      <button type="button" disabled={busy} onClick={() => setSignup(selected => !selected)}>
         {signup ? 'Girişe dön' : 'Yeni hesap'}
-      </button>}
+      </button>
+      {signup && !account.signup && <p>Sunucuda hesap açma kapalı görünüyor. Hesap oluşturma reddedilebilir.</p>}
     </form> : <p>Hesap sunucusu yapılandırılmadı.</p>)}
     {notice && <p role="status">{notice}</p>}
   </>;

@@ -3,6 +3,7 @@ import { BrowserFault, type AccountState, type AccountVisit, type Bookmark, type
 import { parseBookmarkDraft, parseBookmarkId } from './bookmarks';
 import type { PageVisit } from './history';
 import { MASCOT_STREAM_TYPE } from '../../shared/mascot';
+import { isPersonaPreference, type PersonaPreference } from '../../shared/character';
 
 interface Session { email: string; token: string; signal: AbortController }
 type HistoryJob = { id: string; data: Pick<AccountVisit, 'url' | 'title' | 'at'> | Pick<AccountVisit, 'title'> };
@@ -17,6 +18,7 @@ export class SyncAccount {
   private visits = new Set<string>();
   private running = false;
   private failed = false;
+  private personaCache?: { session: Session; value: PersonaPreference | null };
   private historyAbort = new AbortController();
 
   constructor(endpoint: string | undefined, private readonly allowLoopback = false) {
@@ -58,6 +60,7 @@ export class SyncAccount {
     this.generation++;
     this.session?.signal.abort();
     this.session = undefined;
+    this.personaCache = undefined;
     this.stopHistory();
   }
 
@@ -133,6 +136,23 @@ export class SyncAccount {
     this.stopHistory();
     await this.auth('/history', 'DELETE');
     return null;
+  }
+
+  async getPersona(): Promise<PersonaPreference | null> {
+    const session = this.session;
+    if (session && this.personaCache?.session === session) return this.personaCache.value;
+    const data = await this.auth('/me/persona', 'GET') as { persona?: unknown } | null;
+    const value = data?.persona ?? null;
+    if (value !== null && !isPersonaPreference(value)) throw this.invalid();
+    if (session && this.session === session) this.personaCache = { session, value: value as PersonaPreference | null };
+    return value as PersonaPreference | null;
+  }
+
+  async setPersona(preference: PersonaPreference): Promise<PersonaPreference> {
+    const session = this.session;
+    await this.auth('/me/persona', 'PUT', { persona: preference });
+    if (session && this.session === session) this.personaCache = { session, value: preference };
+    return preference;
   }
 
   async listBookmarks(): Promise<Bookmark[]> {
