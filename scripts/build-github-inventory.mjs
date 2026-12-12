@@ -6,7 +6,7 @@ import {resolve,sep} from 'node:path';
 
 const root=resolve('.'),output='docs/GITHUB_DOSYA_LISTESI.json';
 const roots=['src','tests','scripts','docs/third-party'];
-const rootFiles=['README.md','README_TR.md','.gitignore','package.json','package-lock.json','app-version.json','tsconfig.json','electron.vite.config.ts','playwright.config.ts','playwright.packaged.config.ts'];
+const rootFiles=['render.yaml','README.md','README_TR.md','.gitignore','package.json','package-lock.json','app-version.json','tsconfig.json','electron.vite.config.ts','playwright.config.ts','playwright.packaged.config.ts'];
 // Publish project documentation by explicit file name, never local session
 // journals, agent instructions, historical receipts or raw measurement reports.
 const projectDocs=['docs/GITHUB_DEVIR_TR.md','docs/CORE_DURUM_TR.md','docs/WINDOWS_CALISTIR_TR.txt','docs/validation/V1.0.14.0.md','docs/validation/V1.0.14.1.md','docs/validation/V1.0.15.0.md','docs/validation/V1.0.15.1.md','docs/validation/V1.0.15.2.md','docs/validation/V1.0.16.0.md','docs/validation/V1.0.17.0.md',
@@ -15,7 +15,7 @@ const projectDocs=['docs/GITHUB_DEVIR_TR.md','docs/CORE_DURUM_TR.md','docs/WINDO
 const serviceFiles=['backend/README.md','backend/account-server.js','backend/app.js','backend/auth.js','backend/index.js','backend/mascot.js','backend/package.json','backend/package-lock.json','backend/schema.sql',
  'workers/mascot/README_TR.md','workers/mascot/index.ts','workers/mascot/prompt.ts','workers/mascot/search.ts','workers/mascot/stream.ts','workers/mascot/wrangler.toml'];
 const skip=new Set(['node_modules','out','artifacts','.cache','test-results','playwright-report','coverage','.git','.codex','.agents','.aws','.ssh','profiles','userData']);
-const textExtensions=/\.(?:md|txt|ts|tsx|js|mjs|cjs|css|html|json|ps1|sha256|sql|toml)$/;
+const textExtensions=/\.(?:md|txt|ts|tsx|js|mjs|cjs|css|html|json|ps1|sha256|sql|yaml|toml)$/;
 const candidates=[];
 function add(path){
  const absolute=resolve(path);if(!absolute.startsWith(root+sep))throw Error('Outside source root');

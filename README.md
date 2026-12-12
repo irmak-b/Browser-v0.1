@@ -8,6 +8,8 @@ Electron, React ve TypeScript tabanlı masaüstü tarayıcı çekirdeği. Chromi
 
 ### V1.0.26.0 — Maskot için ekip hesabıyla erişim
 
+Sunucu yöneticisi için [Render kurulum şablonu](render.yaml) eklendi. Şablon tek bir ücretsiz web servisi tanımlar. Ekip üyeleri kendi bilgisayarlarında sunucu kurmaz.
+
 Maskot, Wizuard hesabıyla açılan oturumu kullanır. Ekip erişim listesi ve Cloudflare anahtarı hesap sunucusunda saklanır. Dağıtımın tamamlanması için ekip sunucusu HTTPS üzerinden yayımlanır ve adresi Windows paketine tanımlanır. [Hesap sunucusu kurulumu](backend/README.md#ekip-için-maskot-erişimi)
 
 ### V1.0.25.0 — Wizuard tema tercihi

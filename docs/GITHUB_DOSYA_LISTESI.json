@@ -59,8 +59,8 @@
     },
     {
       "path": "backend/README.md",
-      "bytes": 3052,
-      "sha256": "42e6620c99bc181fab141257957aef516c30baf213060c1179ef8d541eeb29fb",
+      "bytes": 3488,
+      "sha256": "b6c47d87f38e033a2240ac78d5bc1b2736dc3fd65963e2479e225a5ef17085f1",
       "reviewFlags": []
     },
     {
@@ -305,14 +305,20 @@
     },
     {
       "path": "README.md",
-      "bytes": 20270,
-      "sha256": "7a6d67de11070fc9c9ff16d54980c58bc231683c5819960f489f3f305af77562",
+      "bytes": 20447,
+      "sha256": "993a6a6bf65fa1ff1ef4d2510a6b4789c1d4d1feba533d4b7747de5779bd08c5",
+      "reviewFlags": []
+    },
+    {
+      "path": "render.yaml",
+      "bytes": 596,
+      "sha256": "2322fe31faae4f9d4e36730e228fab40da83f92b28658389d59f9a83622a9b03",
       "reviewFlags": []
     },
     {
       "path": "scripts/build-github-inventory.mjs",
-      "bytes": 5483,
-      "sha256": "45202eea46951e68be5dfb90fe248f4d28d85989986967dc6b4d32a7b884e3fe",
+      "bytes": 5502,
+      "sha256": "b7abb07b43dd419fb2d1944fb0f58abdfa7790515b62f1a4722dc52388d47199",
       "reviewFlags": []
     },
     {
@@ -1696,8 +1702,8 @@
       "reviewFlags": []
     }
   ],
-  "fileCount": 282,
-  "totalBytes": 11848611,
+  "fileCount": 283,
+  "totalBytes": 11849839,
   "reviewFlaggedFiles": 0,
   "excluded": [
     "node_modules/",
