@@ -1,6 +1,6 @@
 # Wizuard — özellikler ve eksikler
 
-**Uygulama:** V1.0.25.0
+**Uygulama:** V1.0.26.0
 
 | Alan | Mevcut kapsam |
 | --- | --- |
@@ -20,13 +20,14 @@
 | Veritabanı ekranı | Listeleme ve ekleme için bağlantısız servis fonksiyonları; maskeli örnek parola |
 | Geçmiş | Gerçek main-frame olayları, eventId tekilleştirme, oturumluk bellek servisi ve isteğe bağlı hesap eşitlemesi |
 | Yer imleri | Menüde ekleme, düzenleme, silme ve yeni sekmede açma. Yerel JSON, hesap eşitlemesi ve personaya göre başlangıç önerileri |
-| Maskot | Persona uyumlu yanıt, web araması, tıklanabilir kaynaklar ve tarayıcı oturumunda kalan sohbet |
+| Maskot | Persona uyumlu yanıt, web araması, tıklanabilir kaynaklar ve oturum açan ekip üyeleri için sunucu üzerinden AI erişimi |
 | Kasa | Desteklenen HTTPS girişlerinde parola kaydetme onayı ve cihazda şifreli saklama |
 | Dağıtım | Ayrı Windows klasör/ZIP paketi ve yerel paket testleri |
 
 ## Tarayıcı çekirdeğinde kalan işler
 
 - Ekip Neon ve HTTPS API kurulumundan sonra iki cihazda geçmiş ve yer imi eşitlemesini doğrulamak. [Backend rehberi](../backend/README.md)
+- Ekip hesap sunucusunu HTTPS üzerinden yayımlamak ve maskotu izinli iki ekip hesabıyla canlı doğrulamak. [Maskot erişimi](../backend/README.md#ekip-için-maskot-erişimi)
 - Var olan yerel yer imlerini isteğe bağlı olarak hesaba aktarmak.
 - Uyumlu eklentiler için kurulum, izin ve kaldırma akışını tamamlamak.
 - Farklı Windows cihazlarında DPI ve paket açılışını doğrulamak. Ön planda video oynatma ve uzun gezinmede CPU, RAM ve sekme kapanışı ölçümlerini güncel pakette tekrarlamak.

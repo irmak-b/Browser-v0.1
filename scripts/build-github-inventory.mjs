@@ -12,7 +12,7 @@ const rootFiles=['README.md','README_TR.md','.gitignore','package.json','package
 const projectDocs=['docs/GITHUB_DEVIR_TR.md','docs/CORE_DURUM_TR.md','docs/WINDOWS_CALISTIR_TR.txt','docs/validation/V1.0.14.0.md','docs/validation/V1.0.14.1.md','docs/validation/V1.0.15.0.md','docs/validation/V1.0.15.1.md','docs/validation/V1.0.15.2.md','docs/validation/V1.0.16.0.md','docs/validation/V1.0.17.0.md',
  'docs/browser-plan/README_TR.md','docs/browser-plan/PLAN.md','docs/browser-plan/ARCH.md',
  'docs/browser-plan/SOZLESME.md','docs/browser-plan/EKIP.md','docs/browser-plan/TEST.md'];
-const serviceFiles=['backend/README.md','backend/app.js','backend/auth.js','backend/index.js','backend/package.json','backend/package-lock.json','backend/schema.sql',
+const serviceFiles=['backend/README.md','backend/account-server.js','backend/app.js','backend/auth.js','backend/index.js','backend/mascot.js','backend/package.json','backend/package-lock.json','backend/schema.sql',
  'workers/mascot/README_TR.md','workers/mascot/index.ts','workers/mascot/prompt.ts','workers/mascot/search.ts','workers/mascot/stream.ts','workers/mascot/wrangler.toml'];
 const skip=new Set(['node_modules','out','artifacts','.cache','test-results','playwright-report','coverage','.git','.codex','.agents','.aws','.ssh','profiles','userData']);
 const textExtensions=/\.(?:md|txt|ts|tsx|js|mjs|cjs|css|html|json|ps1|sha256|sql|toml)$/;

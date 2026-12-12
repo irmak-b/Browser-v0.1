@@ -9,6 +9,7 @@ import { CHANNEL, type BrowserApi } from '../../src/shared/contracts';
 test('B12: actual preload subscriptions clean up and never forward Electron event objects', () => {
   const ipc = Object.assign(new EventEmitter(), { invoke: async () => ({ ok: true, data: null }) });
   let exposed: BrowserApi | undefined;
+  const bridges: string[] = [];
   const source = readFileSync(new URL('../../src/preload/index.ts', import.meta.url), 'utf8');
   // Strip types using the installed Node runtime; replace only module imports
   // with test adapters so subscription logic is the actual preload source.
@@ -19,11 +20,15 @@ test('B12: actual preload subscriptions clean up and never forward Electron even
     exports: {},
     location: { pathname: '/index.html' },
     require(name: string) {
-      if (name === 'electron') return { ipcRenderer: ipc, contextBridge: { exposeInMainWorld: (name: string, api: BrowserApi) => { assert.equal(name, 'browser'); exposed = api; } } };
+      if (name === 'electron') return { ipcRenderer: ipc, contextBridge: { exposeInMainWorld: (name: string, api: BrowserApi) => {
+        bridges.push(name);
+        if (name === 'browser') exposed = api;
+      } } };
       if (name === '../shared/contracts') return { CHANNEL };
       throw new Error('Unexpected preload dependency');
     },
   });
+  assert.deepEqual(bridges, ['browser', 'vault']);
   assert.ok(exposed);
   assert.equal('invoke' in exposed, false);
   assert.equal('executeScript' in exposed, false);

@@ -81,7 +81,7 @@ async function createWindow() {
   window = win;
   win.setMenu(null);
   const mascotPopup = new MascotPopup(win, uiSession, development, join(__dirname, '../preload/index.cjs'));
-  const account = new SyncAccount(process.env.BROWSER_CORE_SYNC_URL, !app.isPackaged || paths.scoped);
+  const account = new SyncAccount(process.env.BROWSER_CORE_SYNC_URL ?? release.accountEndpoint ?? undefined, !app.isPackaged || paths.scoped);
   const canEncrypt = await safeStorage.isAsyncEncryptionAvailable().catch(() => false);
   const vault = new CredentialVault(paths.vault, {
     available: () => canEncrypt && (process.platform !== 'linux' || safeStorage.getSelectedStorageBackend() !== 'basic_text'),

@@ -1,5 +1,5 @@
 {
-  "version": "V1.0.25.0",
+  "version": "V1.0.26.0",
   "method": "Explicit source allowlist; no Git index, remote, commit or push. Never reads excluded secret/profile/cache/tool files. Limited pattern scan of included text is not a comprehensive secret guarantee. Review flags contain category and file name only, never matching content.",
   "manifestSelf": "This JSON is intended for the repository too, but excludes its own hash to avoid a circular manifest.",
   "files": [
@@ -11,26 +11,38 @@
     },
     {
       "path": "app-version.json",
-      "bytes": 101,
-      "sha256": "d1f7d07f171546c7670cf0e5844767d9f7c0d7259a983051d1c95430e871b171",
+      "bytes": 128,
+      "sha256": "9d851e446436ce1c4316d2e8d745d2bacc9172e55ddcc1d63b12cb75dc0e27a0",
+      "reviewFlags": []
+    },
+    {
+      "path": "backend/account-server.js",
+      "bytes": 1342,
+      "sha256": "f2e05241828ccaa5a3bffd6e52a9bbc171361d2577f8784b920916c1a02405c5",
       "reviewFlags": []
     },
     {
       "path": "backend/app.js",
-      "bytes": 8210,
-      "sha256": "6872a638894f81ac946d7e19ff69b115e4c8ba85cf6d70136e1155ad2d8629ac",
+      "bytes": 8501,
+      "sha256": "f93e74d881894d75e1e0a133f3e7fbf36044954dbe50b2c4b0eb71944d5e97d2",
       "reviewFlags": []
     },
     {
       "path": "backend/auth.js",
-      "bytes": 1742,
-      "sha256": "d4e78ec367e82bd55f31cf9f2073e7a37903236062be85e60026027779b6243d",
+      "bytes": 1854,
+      "sha256": "fe93fc7b7ac2a1990d18c5f05c9ed2965358c48c7737b04c39c6c0db309ae9d0",
       "reviewFlags": []
     },
     {
       "path": "backend/index.js",
-      "bytes": 1194,
-      "sha256": "ef53f71dc094293ed77ff0a63eda620358226d3c9c8baafee1e39b0499e7be9e",
+      "bytes": 6027,
+      "sha256": "298c52d19a99d99917c914b0ead212b718025a620cfa06baeaf8b470818089ac",
+      "reviewFlags": []
+    },
+    {
+      "path": "backend/mascot.js",
+      "bytes": 2860,
+      "sha256": "5dd297de63d964c599be6ce324b84710ef7ad34ac928b14457d54332518a5d06",
       "reviewFlags": []
     },
     {
@@ -47,8 +59,8 @@
     },
     {
       "path": "backend/README.md",
-      "bytes": 1673,
-      "sha256": "3bb2c138ee765e610ab66ef33d654e351b3d9fd90c57370e67cb40307e717c47",
+      "bytes": 3052,
+      "sha256": "42e6620c99bc181fab141257957aef516c30baf213060c1179ef8d541eeb29fb",
       "reviewFlags": []
     },
     {
@@ -89,14 +101,14 @@
     },
     {
       "path": "docs/browser-plan/TEST.md",
-      "bytes": 11522,
-      "sha256": "d124a7a3301776b534519c279a028ddd4766c030411433d49b7a1b87bbbfb0d2",
+      "bytes": 12459,
+      "sha256": "ba6f3788883f1e4591894dca1dfe9cfa039a8bd78774c350ee970344c3d46a71",
       "reviewFlags": []
     },
     {
       "path": "docs/CORE_DURUM_TR.md",
-      "bytes": 3609,
-      "sha256": "b366260c921813be157d0be67e4bc195243836727d7a0ce96d9e6711b1d20914",
+      "bytes": 3815,
+      "sha256": "4319ebe40ce9702e20a805a1984de0bb55652b96472efcd47a19fbab067c653b",
       "reviewFlags": []
     },
     {
@@ -264,13 +276,13 @@
     {
       "path": "package-lock.json",
       "bytes": 88415,
-      "sha256": "9fae398c275d70c9d463464283456fad1cc76ac1fabeae707bce8ee9ff55a2d0",
+      "sha256": "fd1abff9a083fce2a1a25f7c4a1dd080720780ed23b846d031fd30d036fdf0a3",
       "reviewFlags": []
     },
     {
       "path": "package.json",
       "bytes": 1511,
-      "sha256": "c07037c5a73ac2671fe0c27e4c1c2590ffff85213393c9b842a8f51b1671aa43",
+      "sha256": "4c47c1f98a295b13a9da7073d11d298c496425485aa4f043a8aa168a152eacbb",
       "reviewFlags": []
     },
     {
@@ -293,14 +305,14 @@
     },
     {
       "path": "README.md",
-      "bytes": 19893,
-      "sha256": "2ffd528f15b0a5cca3188f6bc982caea4c0ccbfe71dcc9946d3c2199112e44c9",
+      "bytes": 20270,
+      "sha256": "7a6d67de11070fc9c9ff16d54980c58bc231683c5819960f489f3f305af77562",
       "reviewFlags": []
     },
     {
       "path": "scripts/build-github-inventory.mjs",
-      "bytes": 5435,
-      "sha256": "4b2c0d4718df533e26b07227ec922b1e921459025e218176b062f498e8833476",
+      "bytes": 5483,
+      "sha256": "45202eea46951e68be5dfb90fe248f4d28d85989986967dc6b4d32a7b884e3fe",
       "reviewFlags": []
     },
     {
@@ -575,8 +587,8 @@
     },
     {
       "path": "src/main/browser/account.ts",
-      "bytes": 9008,
-      "sha256": "6384260ac11f1e73856deb84a5e414db81cb7b273fa924db7c9332d36b9ec79d",
+      "bytes": 10121,
+      "sha256": "3cfa5716a09302bc98a707a5a68019ab9e6282be029281ec200acd0268961d28",
       "reviewFlags": []
     },
     {
@@ -791,8 +803,8 @@
     },
     {
       "path": "src/main/browser/mascot.ts",
-      "bytes": 3982,
-      "sha256": "8faf36bc1c5592387976add91d75a4f41a9a48ef3df220b8f3b151a1b0707266",
+      "bytes": 4544,
+      "sha256": "afdc797c0e86dc674b05bf658ffe5e4a449e113ecb3aecb536010d61a81a11b3",
       "reviewFlags": []
     },
     {
@@ -917,14 +929,26 @@
     },
     {
       "path": "src/main/index.ts",
-      "bytes": 7616,
-      "sha256": "b6d1e9caf174406251e8094e639ba3207d0783ff7aa2d421cfda77b5e1713750",
+      "bytes": 8023,
+      "sha256": "bcb83348fc12222367fe88abc8e4e9b65e7c7e02d5d6e7e554133047e691af30",
       "reviewFlags": []
     },
     {
       "path": "src/main/ipc.ts",
-      "bytes": 22456,
-      "sha256": "7eac14a96858aee2dd5bd71f24cbf8c3f82cb0518573441fbb133cad3921f25b",
+      "bytes": 22995,
+      "sha256": "fc7e7e84bc78ed453b6df53b6f1a4d32aeeb4b0aebc77839b0e719090d539b5b",
+      "reviewFlags": []
+    },
+    {
+      "path": "src/main/security/vault-ipc.ts",
+      "bytes": 5641,
+      "sha256": "96821c1f8001edb15e70beac551600fad0e26bb8539ccb7fbd0564b6359db0b9",
+      "reviewFlags": []
+    },
+    {
+      "path": "src/main/security/vault.ts",
+      "bytes": 3750,
+      "sha256": "c35ea7d09b1355c0163c074bfaaec5e363b65e30cb6a83539e2f7adfaf760aca",
       "reviewFlags": []
     },
     {
@@ -935,8 +959,8 @@
     },
     {
       "path": "src/preload/index.ts",
-      "bytes": 7902,
-      "sha256": "9e6305f497a47b10498e638ff6e65b172787ef487009957d6ff11c5742b4bb31",
+      "bytes": 8975,
+      "sha256": "2dc9bbca83b5a88e587481e82c7a6f527c3a4f081f0d1c1a4e5e201974704c99",
       "reviewFlags": []
     },
     {
@@ -977,14 +1001,14 @@
     },
     {
       "path": "src/renderer/dev/DatabasePanel.tsx",
-      "bytes": 3275,
-      "sha256": "1cc312516a6c33b86b4a81efeacfa1193b96137e9fbef78ef00db4efcba0eab3",
+      "bytes": 9694,
+      "sha256": "fca982ccf0c6739594025c26dcecda7c426df4baadd1313db891354b230f657b",
       "reviewFlags": []
     },
     {
       "path": "src/renderer/dev/env.d.ts",
-      "bytes": 118,
-      "sha256": "418070b6774e03d00e91d0a8f19e6d4d5668f47680bdd683bed6f21cd965842b",
+      "bytes": 775,
+      "sha256": "5a48fd9227472278c451c4c1688eadd03f6cfde941d54772ce8e631dcddda200",
       "reviewFlags": []
     },
     {
@@ -1301,8 +1325,8 @@
     },
     {
       "path": "tests/electron/mascot.spec.ts",
-      "bytes": 11135,
-      "sha256": "7247ecc6b5c326cb2eb1e03dcda3f10b7b8e9a2cb9283c504c32dd0ec2586035",
+      "bytes": 13820,
+      "sha256": "3aead8816991ed94c6956c08b27daa551f5e57bb863f454fe2d22c1a6a8025d5",
       "reviewFlags": []
     },
     {
@@ -1540,6 +1564,12 @@
       "reviewFlags": []
     },
     {
+      "path": "tests/unit/mascot-access.test.ts",
+      "bytes": 3751,
+      "sha256": "70560e1d4e0529a9fa5d6e3d3b511862ba4ce2b8e7dbe6321ef763b5fdd3ac12",
+      "reviewFlags": []
+    },
+    {
       "path": "tests/unit/mascot-worker.test.ts",
       "bytes": 12397,
       "sha256": "6846c32cdd8cc4e3d59afc6f28de326884b580a62d6c3d63afde380aed1f5c32",
@@ -1571,8 +1601,8 @@
     },
     {
       "path": "tests/unit/preload.test.ts",
-      "bytes": 3102,
-      "sha256": "70d87db54a4ff170c4a042754388e6e953cca8b8321fbf6c2c44b27c70e572b0",
+      "bytes": 3220,
+      "sha256": "960d6512e63a64e53f00ff67be92a48c47abfbfc231cca1ae04e3ba45c744063",
       "reviewFlags": []
     },
     {
@@ -1643,8 +1673,8 @@
     },
     {
       "path": "workers/mascot/README_TR.md",
-      "bytes": 4040,
-      "sha256": "ba5ca506b24f64c820cbad840548e68e694e38aa98a209be66aa0c3e1794d1b4",
+      "bytes": 4069,
+      "sha256": "bf472c35f52ab7da80748f4b15ee16c61d5b7600f6ca5ef59751f354d02c0bea",
       "reviewFlags": []
     },
     {
@@ -1666,8 +1696,8 @@
       "reviewFlags": []
     }
   ],
-  "fileCount": 277,
-  "totalBytes": 11809455,
+  "fileCount": 282,
+  "totalBytes": 11848611,
   "reviewFlaggedFiles": 0,
   "excluded": [
     "node_modules/",

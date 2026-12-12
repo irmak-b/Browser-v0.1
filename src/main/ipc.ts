@@ -28,6 +28,7 @@ export function registerBrowserIpc(window: BrowserWindow, controller: BrowserCon
   let mascotTurns: MascotTurn[] = [];
   let mascotPreview = '';
   let mascotEpoch = controller.epoch;
+  let mascotAccountEpoch = account.epoch;
   const mascotConversation = (): MascotConversation => ({ turns: mascotTurns, preview: mascotPreview });
   const publishMascot = () => mascotPopup.notify(CHANNEL.mascotConversationChanged, mascotConversation());
   const clearMascot = () => {
@@ -36,8 +37,9 @@ export function registerBrowserIpc(window: BrowserWindow, controller: BrowserCon
     mascotTurns = [];
     mascotPreview = '';
     mascotEpoch = controller.epoch;
+    mascotAccountEpoch = account.epoch;
   };
-  const syncMascotContext = () => { if (mascotEpoch !== controller.epoch) clearMascot(); };
+  const syncMascotContext = () => { if (mascotEpoch !== controller.epoch || mascotAccountEpoch !== account.epoch) clearMascot(); };
   let clipboardSecret: string | undefined;
   let clipboardTimer: ReturnType<typeof setTimeout> | undefined;
   const clearPasswordClipboard = async () => {
@@ -144,16 +146,23 @@ export function registerBrowserIpc(window: BrowserWindow, controller: BrowserCon
       try {
         const persona = await readPersona(personaFile) ?? 'default';
         if (!isCurrent()) return;
+        if (account.snapshot().configured) requireAccountProfile();
         const reply = await askMascot(messages, persona, request.signal, text => {
           if (!isCurrent()) return;
           mascotPreview = text;
           mascotPopup.notify(CHANNEL.mascotProgress, turn.id, text);
-        });
+        }, account.mascotRequest());
         outcome = { ...turn, reply };
       } catch (error) {
         outcome = { ...turn, error: error instanceof BrowserFault ? error.message : 'Asistan bağlantısı kurulamadı.' };
       }
       if (!isCurrent()) return;
+      if (mascotAccountEpoch !== account.epoch) {
+        clearMascot();
+        if (outcome.error) mascotTurns.push(outcome);
+        publishMascot();
+        return;
+      }
       mascotTurns[index] = outcome;
       activeMascotRequest = undefined;
       mascotPreview = '';
@@ -246,14 +255,21 @@ export function registerBrowserIpc(window: BrowserWindow, controller: BrowserCon
     return [...remote, ...local.filter(item => item.starterId)];
   });
   handle(CHANNEL.accountState, () => canUseAccount() ? account.state() : localAccount);
-  handle(CHANNEL.accountEnter, value => {
+  handle(CHANNEL.accountEnter, async value => {
     requireAccountProfile();
     const { email, password, signup } = exactObject(value, ['email', 'password', 'signup']);
     if (typeof email !== 'string' || email.length > 254 || typeof password !== 'string'
       || password.length > 512 || typeof signup !== 'boolean') throw new BrowserFault('INVALID_INPUT', 'Giriş bilgileri geçersiz.');
-    return account.enter(email, password, signup);
+    const state = await account.enter(email, password, signup);
+    clearMascot(); publishMascot();
+    return state;
   });
-  handle(CHANNEL.accountExit, () => { requireAccountProfile(); return account.exit(); });
+  handle(CHANNEL.accountExit, () => {
+    requireAccountProfile();
+    const exiting = account.exit();
+    clearMascot(); publishMascot();
+    return exiting;
+  });
   handle(CHANNEL.accountHistory, () => { requireAccountProfile(); return account.history(); });
   handle(CHANNEL.accountHistoryEnable, value => {
     requireAccountProfile();

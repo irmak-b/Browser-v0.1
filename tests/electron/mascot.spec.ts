@@ -5,6 +5,7 @@ test('floating mascot shows sent text during loading and opens verified sources 
   const env = Object.fromEntries(Object.entries(process.env).filter((value): value is [string, string] => value[1] !== undefined));
   delete env.ELECTRON_RUN_AS_NODE;
   delete env.ELECTRON_RENDERER_URL;
+  env.BROWSER_CORE_SYNC_URL = '';
   env.BROWSER_CORE_MASCOT_URL = 'https://mascot.example.test';
   env.BROWSER_CORE_MASCOT_TOKEN = 'a'.repeat(64);
   const launch = () => electron.launch({ args: [resolve('.'), '--host-resolver-rules=MAP csrc.nist.gov ~NOTFOUND, MAP tr.wikipedia.org ~NOTFOUND'], env, chromiumSandbox: true });
@@ -82,8 +83,8 @@ test('floating mascot shows sent text during loading and opens verified sources 
     await button.press('Enter');
     let popup = await findPopup();
     let panel = popup.getByRole('complementary', { name: 'Maskot asistanı' });
-    expect(await popup.evaluate(() => ({ narrow: typeof window.mascotPopup, browser: typeof window.browser })))
-      .toEqual({ narrow: 'object', browser: 'undefined' });
+    expect(await popup.evaluate(() => ({ narrow: typeof window.mascotPopup, browser: typeof window.browser, vault: typeof window.vault })))
+      .toEqual({ narrow: 'object', browser: 'undefined', vault: 'undefined' });
     let message = panel.getByRole('textbox', { name: 'Mesajın' });
     await message.fill('SHA-256 nedir?');
     await panel.getByRole('button', { name: 'Gönder' }).click();
@@ -182,5 +183,47 @@ test('floating mascot shows sent text during loading and opens verified sources 
     const restartedChat = await findPopup();
     await expect(restartedChat.getByRole('log')).toBeVisible();
     await expect(restartedChat.locator('.mascot-chat-turn')).toHaveCount(0);
+  } finally { await app.close(); }
+});
+
+test('team mascot uses the active Wizuard account and clears chat on logout', async () => {
+  const env = Object.fromEntries(Object.entries(process.env).filter((value): value is [string, string] => value[1] !== undefined));
+  delete env.ELECTRON_RUN_AS_NODE;
+  delete env.ELECTRON_RENDERER_URL;
+  delete env.BROWSER_CORE_MASCOT_TOKEN;
+  delete env.BROWSER_CORE_MASCOT_URL;
+  env.BROWSER_CORE_SYNC_URL = 'https://accounts.example.test/';
+  const app = await electron.launch({ args: [resolve('.')], env, chromiumSandbox: true });
+  try {
+    await app.evaluate(() => {
+      const token = 'a'.repeat(64);
+      globalThis.fetch = async (input, init) => {
+        const url = new URL(String(input));
+        if (url.origin !== 'https://accounts.example.test') return new Response(null, { status: 403 });
+        if (url.pathname === '/api/v1/auth/login') return Response.json({ email: 'team@example.test', token });
+        if (new Headers(init?.headers).get('Authorization') !== `Bearer ${token}`) return new Response(null, { status: 401 });
+        if (url.pathname === '/api/v1/auth/logout') return new Response(null, { status: 204 });
+        if (url.pathname !== '/api/v1/mascot/chat') return new Response(null, { status: 404 });
+        const { messages } = JSON.parse(String(init?.body));
+        if (messages.length !== 1 || messages[0].content !== 'Merhaba ekip') return new Response(null, { status: 400 });
+        return Response.json({ text: 'Ekip maskotu burada.', sourceIds: [] });
+      };
+    });
+    const ui = await app.firstWindow();
+    await ui.getByRole('button', { name: 'Maskota sor' }).click();
+    await expect.poll(() => app.context().pages().some(page => page.url().endsWith('/mascot.html'))).toBe(true);
+    const chat = app.context().pages().find(page => page.url().endsWith('/mascot.html'))!;
+    const send = async () => {
+      await chat.getByRole('textbox', { name: 'Mesajın' }).fill('Merhaba ekip');
+      await chat.getByRole('button', { name: 'Gönder' }).click();
+    };
+    await send();
+    await expect(chat.getByText(/Hesap ve eşitleme bölümünden giriş yap/)).toBeVisible();
+    expect((await ui.evaluate(() => window.browser.enterAccount('team@example.test', 'test-only-password', false))).ok).toBe(true);
+    await expect(chat.locator('.mascot-chat-turn')).toHaveCount(0);
+    await send();
+    await expect(chat.getByText('Ekip maskotu burada.')).toBeVisible();
+    expect((await ui.evaluate(() => window.browser.leaveAccount())).ok).toBe(true);
+    await expect(chat.locator('.mascot-chat-turn')).toHaveCount(0);
   } finally { await app.close(); }
 });

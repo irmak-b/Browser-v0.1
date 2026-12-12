@@ -1,6 +1,7 @@
 const express = require('express');
 const { randomUUID, randomBytes } = require('node:crypto');
 const { encodePassword, checkPassword, sessionHash, authLimiter, bearer } = require('./auth');
+const { createMascotHandler } = require('./mascot');
 
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -32,11 +33,12 @@ async function withAccountLock(db, account, operation) {
   } finally { client.release(); }
 }
 
-function createApp(db, { allowSignup = false } = {}) {
+function createApp(db, { allowSignup = false, mascot } = {}) {
   const app = express();
   const throttle = authLimiter();
+  const jsonBody = express.json({ limit: '20kb' });
   app.disable('x-powered-by');
-  app.use(express.json({ limit: '20kb' }));
+  app.use((req, res, next) => req.method === 'POST' && req.path === '/api/v1/mascot/chat' ? next() : jsonBody(req, res, next));
   app.use((_req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
   app.get('/', (_req, res) => res.send('YMH303 Backend servisi aktif!'));
   const api = express.Router();
@@ -86,6 +88,7 @@ function createApp(db, { allowSignup = false } = {}) {
     await db.query('DELETE FROM browser_sync.sessions WHERE token_hash = $1', [req.sessionHash]);
     res.sendStatus(204);
   });
+  api.post('/mascot/chat', express.json({ limit: '32kb' }), createMascotHandler(db, mascot));
 
   api.get('/history', async (req, res) => {
     const { rows } = await db.query('SELECT event_id AS id, url, title, visited_at AS at FROM browser_sync.history WHERE account_id = $1 ORDER BY visited_at DESC, event_id LIMIT 100', [req.account]);

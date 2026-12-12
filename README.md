@@ -2,9 +2,13 @@
 
 Electron, React ve TypeScript tabanlı masaüstü tarayıcı çekirdeği. Chromium sayfaları ayrı `WebContentsView` içinde çalışır.
 
-**Sürüm:** V1.0.25.0 · **Temel plan:** BrowserPlan V1.0.1.0
+**Sürüm:** V1.0.26.0 · **Temel plan:** BrowserPlan V1.0.1.0
 
 ## Sürüm notları
+
+### V1.0.26.0 — Maskot için ekip hesabıyla erişim
+
+Maskot, Wizuard hesabıyla açılan oturumu kullanır. Ekip erişim listesi ve Cloudflare anahtarı hesap sunucusunda saklanır. Dağıtımın tamamlanması için ekip sunucusu HTTPS üzerinden yayımlanır ve adresi Windows paketine tanımlanır. [Hesap sunucusu kurulumu](backend/README.md#ekip-için-maskot-erişimi)
 
 ### V1.0.25.0 — Wizuard tema tercihi
 

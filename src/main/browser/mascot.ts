@@ -13,14 +13,22 @@ function parseReply(result: { text?: unknown; sourceIds?: unknown; webSources?: 
   return { text: result.text.trim(), sourceIds, ...(webSources.length ? { webSources } : {}) };
 }
 
-export async function askMascot(messages: MascotMessage[], persona: PersonaPreference, cancellation: AbortSignal,
-  showPreview: (text: string) => void): Promise<MascotReply> {
+function privateDemoRequest() {
   const url = URL.parse(process.env.BROWSER_CORE_MASCOT_URL ?? '');
   const token = process.env.BROWSER_CORE_MASCOT_TOKEN ?? '';
   if (!url || url.protocol !== 'https:' || url.username || url.password || url.search || url.hash
     || url.pathname !== '/' || !MASCOT_TOKEN.test(token)) {
-    throw new BrowserFault('INTERNAL_ERROR', 'AI asistanının Cloudflare bağlantısı henüz yapılandırılmadı.');
+    throw new BrowserFault('INTERNAL_ERROR', 'Maskotu kullanmak için ekip sunucusunun bağlantısı yapılandırılmalı.');
   }
+  return (body: string, signal: AbortSignal) => fetch(new URL('/chat', url), {
+    method: 'POST', redirect: 'error', signal, body,
+    headers: { 'Content-Type': 'application/json', Accept: MASCOT_STREAM_TYPE, Authorization: `Bearer ${token}` },
+  });
+}
+
+export async function askMascot(messages: MascotMessage[], persona: PersonaPreference, cancellation: AbortSignal,
+  showPreview: (text: string) => void, request?: (body: string, signal: AbortSignal) => Promise<Response>): Promise<MascotReply> {
+  const send = request ?? privateDemoRequest();
 
   const timeout = AbortSignal.timeout(30_000);
   const signal = AbortSignal.any([cancellation, timeout]);
@@ -29,11 +37,7 @@ export async function askMascot(messages: MascotMessage[], persona: PersonaPrefe
     const { current, explicit } = researchIntent(question);
     const research = current || explicit ? await searchWeb(question, current ? researchDate() : undefined, { signal }) : undefined;
     signal.throwIfAborted();
-    const response = await fetch(new URL('/chat', url), {
-      method: 'POST', redirect: 'error', signal,
-      headers: { 'Content-Type': 'application/json', Accept: MASCOT_STREAM_TYPE, Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ messages, persona, ...(research?.length ? { research } : {}) }),
-    });
+    const response = await send(JSON.stringify({ messages, persona, ...(research?.length ? { research } : {}) }), signal);
     if (response.status === 429) {
       const limit = await response.json().catch(() => null);
       const message = limit?.error === 'daily_quota'
@@ -41,8 +45,13 @@ export async function askMascot(messages: MascotMessage[], persona: PersonaPrefe
         : 'Asistanın kullanım sınırına ulaşıldı. Bir dakika sonra tekrar dene.';
       throw new BrowserFault('INTERNAL_ERROR', message);
     }
-    if (response.status === 401) throw new BrowserFault('INTERNAL_ERROR', 'Asistanın Cloudflare erişim ayarı geçersiz.');
-    if (!response.ok) throw new BrowserFault('INTERNAL_ERROR', 'Bulut asistanı şu anda yanıt veremiyor.');
+    if (!response.ok) {
+      const error = await response.json().catch(() => null);
+      if (response.status === 401) throw new BrowserFault('INTERNAL_ERROR', 'Asistanın Cloudflare erişim ayarı geçersiz.');
+      if (response.status === 403) throw new BrowserFault('POLICY_BLOCKED', 'Bu hesap maskotun ekip erişim listesinde bulunmuyor.');
+      if (error?.error === 'mascot_not_configured') throw new BrowserFault('INTERNAL_ERROR', 'Ekip sunucusunda maskot henüz etkinleştirilmedi.');
+      throw new BrowserFault('INTERNAL_ERROR', 'Bulut asistanı şu anda yanıt veremiyor.');
+    }
     if (response.headers.get('Content-Type')?.split(';')[0] !== MASCOT_STREAM_TYPE) return parseReply(await response.json());
     if (response.body) for await (const line of mascotLines(response.body, signal)) {
       const part = JSON.parse(line);
@@ -56,6 +65,6 @@ export async function askMascot(messages: MascotMessage[], persona: PersonaPrefe
     if (error instanceof BrowserFault) throw error;
     if (cancellation.aborted) throw new BrowserFault('OPERATION_CANCELLED', 'Asistan isteği iptal edildi.');
     if (timeout.aborted) throw new BrowserFault('INTERNAL_ERROR', 'Asistan zamanında yanıt vermedi. Tekrar dene.');
-    throw new BrowserFault('INTERNAL_ERROR', 'Cloudflare asistanına ulaşılamadı.');
+    throw new BrowserFault('INTERNAL_ERROR', 'Maskot asistanına ulaşılamadı.');
   }
 }

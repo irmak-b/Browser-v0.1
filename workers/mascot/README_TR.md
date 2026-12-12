@@ -16,4 +16,6 @@ Varsayılan model desteklenen Gemma 4 26B sürümüdür. Dağıtım, yetkisiz is
 2. 32 rastgele baytı 64 karakterlik onaltılık metne çevirerek bir demo anahtarı oluşturun. Worker ayarlarında bunu **Secret** türünde `MASCOT_ACCESS_TOKEN` olarak ekleyin. [Worker sırları](https://developers.cloudflare.com/workers/configuration/secrets/)
 3. Demo bilgisayarındaki Electron ana sürecine Worker'ın HTTPS kök adresini `BROWSER_CORE_MASCOT_URL`, demo anahtarını `BROWSER_CORE_MASCOT_TOKEN` ortam değişkeni olarak verin. Windows'ta kullanıcı ortam değişkenlerini bir kez tanımlayıp Wizuard'ı yeniden başlatabilirsiniz. Anahtarı Git'e veya dağıtılan pakete eklemeyin.
 
-Bu bağlantı özel demo içindir. Ekip dışına dağıtım için Worker erişimini gerçek kullanıcı oturumları ve kullanıcı başına yetkilendirme ile bağlayın. Mevcut demo sınırı Cloudflare konumu başına yaklaşık 10 istek/dakikadır. Bir faturalama tavanı olarak kullanılamaz. [Cloudflare istek sınırlaması](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/)
+Ekip paketinde Worker'a hesap sunucusu bağlanır. Wizuard oturumu ve erişim listesi sunucuda doğrulanır. [Ekip için hesap sunucusu ayarları](../../backend/README.md#ekip-için-maskot-erişimi)
+
+Mevcut demo sınırı Cloudflare konumu başına yaklaşık 10 istek/dakikadır. Bir faturalama tavanı olarak kullanılamaz. [Cloudflare istek sınırlaması](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/)

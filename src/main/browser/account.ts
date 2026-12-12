@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { BrowserFault, type AccountState, type AccountVisit, type Bookmark, type BookmarkDraft } from '../../shared/contracts';
 import { parseBookmarkDraft, parseBookmarkId } from './bookmarks';
 import type { PageVisit } from './history';
+import { MASCOT_STREAM_TYPE } from '../../shared/mascot';
 
 interface Session { email: string; token: string; signal: AbortController }
 type HistoryJob = { id: string; data: Pick<AccountVisit, 'url' | 'title' | 'at'> | Pick<AccountVisit, 'title'> };
@@ -142,6 +143,26 @@ export class SyncAccount {
 
   async saveBookmark(draft: BookmarkDraft, id: string = randomUUID()) { await this.auth(`/bookmarks/${parseBookmarkId(id)}`, 'PUT', draft); }
   async removeBookmark(id: string) { await this.auth(`/bookmarks/${parseBookmarkId(id)}`, 'DELETE'); }
+
+  mascotRequest() {
+    const base = this.base;
+    if (!base) return undefined;
+    const session = this.session;
+    if (!session) throw new BrowserFault('UNAUTHORIZED', 'Maskotu kullanmak için ☰ → Hesap ve eşitleme bölümünden giriş yap.');
+    return async (body: string, signal: AbortSignal) => {
+      if (this.session !== session) throw new BrowserFault('OPERATION_CANCELLED', 'Hesap oturumu değişti.');
+      const response = await fetch(new URL('/api/v1/mascot/chat', base), {
+        method: 'POST', redirect: 'error', signal: AbortSignal.any([signal, session.signal.signal]), body,
+        headers: { Authorization: `Bearer ${session.token}`, 'Content-Type': 'application/json', Accept: MASCOT_STREAM_TYPE },
+      });
+      if (response.status === 401) {
+        void response.body?.cancel().catch(() => undefined);
+        if (this.session === session) this.reset();
+        throw new BrowserFault('UNAUTHORIZED', 'Hesap oturumun sona erdi. Maskotu kullanmak için yeniden giriş yap.');
+      }
+      return response;
+    };
+  }
 
   private async auth(path: string, method: string, data?: object, signal?: AbortSignal) {
     const session = this.session;

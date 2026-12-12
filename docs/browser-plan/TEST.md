@@ -120,3 +120,11 @@ V1.0.17.0 menüden yer imi işlemlerini, yeniden başlatmada kalıcılığı, pr
 [YAPILDI] Windows x64 üzerinde `npm run typecheck`, `npm test` (96 test), `npm run build` ve `npm run test:packaged -- windows.spec.ts` (1 test) çıkış 0. Paketli EXE’de iki zıt tema tercihi, Sistem’e dönüş, geçersiz tercih reddi ve uygulamanın yeniden açılmasından sonra kaydın korunması doğrulandı.
 
 [YAPILDI] `npm run test:electron -- tests/electron/a3.spec.ts tests/electron/browser-tools.spec.ts tests/electron/persona.spec.ts` çıkış 0, 17 test. Tema seçimi açık sayfanın WebContents, DOM ve oturum durumunu korudu. Persona seçimleri ve kayıtları çalıştı. Windows EXE’nin SHA-256 değeri paket manifestiyle eşleşti.
+
+## V1.0.26.0 — Maskot için ekip erişimi
+
+[YAPILDI] Windows x64 ortamında `npm run typecheck`, `node --check backend/account-server.js`, `npm test` (97 test), yerel Electron derlemesi ve `npm run package:windows` çıkış 0. Gerçek HTTP taşımasıyla yapılan yerel testte temsili PostgreSQL oturumu ve Cloudflare Worker kullanıldı. Yetkisiz ve liste dışı oturumlar Worker'a ulaşmadı. Yetkili oturum NDJSON yanıtını aldı ve çıkıştan sonra yeniden kullanılamadı.
+
+[YAPILDI] `npm run test:electron -- tests/electron/mascot.spec.ts tests/electron/vault.spec.ts` (3 test) ve `npm run test:packaged -- windows.spec.ts` (1 test) çıkış 0. Hesap girişi, çıkışta sohbet temizliği, ayrı maskot köprüsü ve Windows paket açılışı doğrulandı.
+
+[BEKLEME] HTTPS hesap sunucusunun dağıtılması, takım paketinin sunucu adresiyle derlenmesi ve iki izinli hesabın gerçek Worker üzerinden doğrulanması.

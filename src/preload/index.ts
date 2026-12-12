@@ -78,7 +78,6 @@ const api: BrowserApi = Object.freeze<BrowserApi>({
     return () => { ipcRenderer.removeListener(CHANNEL.focusAddress, listener); };
   },
 });
-contextBridge.exposeInMainWorld('browser', api);
 const vaultApi = Object.freeze({
   status: (): Promise<{ hasMaster: boolean }> => ipcRenderer.invoke('vault:status'),
   setupMaster: (masterKey: string): Promise<{ hasMaster: boolean }> =>
@@ -103,7 +102,6 @@ const vaultApi = Object.freeze({
     }>,
 });
 
-contextBridge.exposeInMainWorld('vault', vaultApi);
 if (location.pathname === '/mascot.html') {
   const popup: MascotPopupApi = {
     appearance: () => ipcRenderer.invoke(CHANNEL.mascotAppearance),
@@ -131,4 +129,5 @@ if (location.pathname === '/mascot.html') {
   contextBridge.exposeInMainWorld('mascotPopup', Object.freeze(popup));
 } else {
   contextBridge.exposeInMainWorld('browser', api);
+  contextBridge.exposeInMainWorld('vault', vaultApi);
 }
