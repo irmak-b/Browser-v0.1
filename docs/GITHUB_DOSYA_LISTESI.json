@@ -1,5 +1,5 @@
 {
-  "version": "V1.0.26.0",
+  "version": "V1.0.26.1",
   "method": "Explicit source allowlist; no Git index, remote, commit or push. Never reads excluded secret/profile/cache/tool files. Limited pattern scan of included text is not a comprehensive secret guarantee. Review flags contain category and file name only, never matching content.",
   "manifestSelf": "This JSON is intended for the repository too, but excludes its own hash to avoid a circular manifest.",
   "files": [
@@ -11,8 +11,8 @@
     },
     {
       "path": "app-version.json",
-      "bytes": 128,
-      "sha256": "9d851e446436ce1c4316d2e8d745d2bacc9172e55ddcc1d63b12cb75dc0e27a0",
+      "bytes": 162,
+      "sha256": "72f4abc9f5b6af4ca07b9749ba8fb5304932c9619f20c622741119bf170106db",
       "reviewFlags": []
     },
     {
@@ -305,8 +305,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 20447,
-      "sha256": "993a6a6bf65fa1ff1ef4d2510a6b4789c1d4d1feba533d4b7747de5779bd08c5",
+      "bytes": 20847,
+      "sha256": "4976ea8b56f33a9caac1779908b5a6c35d15a67998c264b86f7219371b1ca3ae",
       "reviewFlags": []
     },
     {
@@ -1703,7 +1703,7 @@
     }
   ],
   "fileCount": 283,
-  "totalBytes": 11849839,
+  "totalBytes": 11850273,
   "reviewFlaggedFiles": 0,
   "excluded": [
     "node_modules/",

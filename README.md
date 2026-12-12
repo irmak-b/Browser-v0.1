@@ -2,9 +2,13 @@
 
 Electron, React ve TypeScript tabanlı masaüstü tarayıcı çekirdeği. Chromium sayfaları ayrı `WebContentsView` içinde çalışır.
 
-**Sürüm:** V1.0.26.0 · **Temel plan:** BrowserPlan V1.0.1.0
+**Sürüm:** V1.0.26.1 · **Temel plan:** BrowserPlan V1.0.1.0
 
 ## Sürüm notları
+
+### V1.0.26.1 — Masaüstü hesap bağlantısı
+
+Wizuard artık [hesap sunucusuna](https://wizuard-account.onrender.com/api/v1/status) ek ayar gerektirmeden bağlanır. **☰ → Hesap ve eşitleme** bölümünden önceden oluşturulmuş bir hesapla giriş yapılır. Herkese açık kayıt kapalıdır. Maskot için sunucuda Cloudflare anahtarı ve ekip erişim listesi ayrıca tanımlanmalıdır.
 
 ### V1.0.26.0 — Maskot için ekip hesabıyla erişim
 

@@ -1,7 +1,7 @@
 {
   "product": "Wizuard",
-  "display": "V1.0.26.0",
-  "windows": "1.0.26.0",
+  "display": "V1.0.26.1",
+  "windows": "1.0.26.1",
   "package": "1.0.26",
-  "accountEndpoint": null
+  "accountEndpoint": "https://wizuard-account.onrender.com"
 }
