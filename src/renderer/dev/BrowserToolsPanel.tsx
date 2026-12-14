@@ -36,7 +36,7 @@ interface Props {
 }
 
 export function BrowserToolsPanel({ page, state, tab, selectPage, close, openPage, onRetakePersona, mascotHidden, onMascot, command }: Props) {
-  const { preference, choose, saving, saveError } = useCharacter();
+  const { preference, localOnly, choose, saving, saveError } = useCharacter();
   const panel = useRef<HTMLElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const pageTitle = page === 'menu' ? 'Tarayıcı menüsü' : sections.find(([id]) => id === page)?.[1];
@@ -81,6 +81,10 @@ export function BrowserToolsPanel({ page, state, tab, selectPage, close, openPag
           {CHARACTER_TYPES.map(character => <option key={character} value={character}>{THEMES[character].label}</option>)}
         </select></label>
         <button type="button" disabled={saving} onClick={onRetakePersona}>Anketi tekrar çöz</button>
+        {localOnly && preference && <>
+          <p role="status">Persona bu cihazda kaydedildi. Hesaba eşitlenemedi.</p>
+          <button type="button" disabled={saving} onClick={() => void choose(preference)}>Eşitlemeyi tekrar dene</button>
+        </>}
         {saveError && <p role="alert">{saveError}</p>}
       </div>
       <h3>Etkin site ve sekme</h3>

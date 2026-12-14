@@ -244,3 +244,23 @@ test('direct profile link requests search the web and display only the selected 
     assert.equal(searches, 2);
   } finally { globalThis.fetch = original; }
 });
+
+test('the same technical question keeps its source and changes the requested example by persona', async () => {
+  const styles: string[] = [];
+  const env: Parameters<typeof worker.fetch>[1] = {
+    MASCOT_ACCESS_TOKEN: token,
+    MASCOT_RATE_LIMIT: { limit: async () => ({ success: true }) },
+    AI: { run: async (_, input) => {
+      styles.push(input.messages[0]!.content);
+      assert.equal(input.messages.at(-1)?.content, 'SHA-256 nedir?');
+      return { response: { answer: 'Özet', source_ids: ['nist'] } };
+    } },
+  };
+  for (const persona of ['cyber', 'developer', 'creational']) {
+    const response = await worker.fetch(request({ persona, messages: [{ role: 'user', content: 'SHA-256 nedir?' }] }, token), env);
+    assert.deepEqual(await response.json(), { text: 'Özet', sourceIds: ['nist'] });
+  }
+  assert.match(styles[0]!, /somut bir risk/);
+  assert.match(styles[1]!, /girdi → işlem → çıktı/);
+  assert.match(styles[2]!, /benzetmeyle başla/);
+});

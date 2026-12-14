@@ -74,7 +74,7 @@ export const DEV_UI_ORIGIN = 'http://127.0.0.1:5173';
 
 export type ErrorCode = 'INVALID_INPUT' | 'TAB_NOT_FOUND' | 'TAB_CLOSED' | 'POLICY_BLOCKED'
   | 'UNAUTHORIZED' | 'OPERATION_CANCELLED' | 'INTERNAL_ERROR';
-export type CommandResult<T> = { requestId: string; contextEpoch: string; ok: true; data: T }
+export type CommandResult<T> = { requestId: string; contextEpoch: string; ok: true; data: T; localOnly?: boolean }
   | { requestId: string; contextEpoch: string; ok: false; errorCode: ErrorCode; message: string };
 
 export type DevelopmentIdentity = 'test-a' | 'test-b';

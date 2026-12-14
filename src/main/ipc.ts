@@ -1,4 +1,5 @@
-import { randomUUID } from 'node:crypto';
+import { rm } from 'node:fs/promises';
+import { createHash, randomUUID } from 'node:crypto';
 import { clipboard, ipcMain, type BrowserWindow, type IpcMainInvokeEvent } from 'electron';
 import { BrowserFault, CHANNEL, exactObject, isThemePreference, parseInput, parseViewport, parseFindRequest, type AccountState, type CommandResult } from '../shared/contracts';
 import { BrowserController } from './browser/controller';
@@ -26,6 +27,8 @@ export function registerBrowserIpc(window: BrowserWindow, controller: BrowserCon
     CHANNEL.accountHistoryRetry, CHANNEL.accountHistoryClear, CHANNEL.vaultList, CHANNEL.vaultCopy, CHANNEL.vaultRemove];
   let activeMascotRequest: AbortController | undefined;
   let mascotTurns: MascotTurn[] = [];
+  let lastStyle: PersonaPreference | undefined;
+  let historyStart = 0;
   let mascotPreview = '';
   let mascotEpoch = controller.epoch;
   let mascotAccountEpoch = account.epoch;
@@ -35,6 +38,8 @@ export function registerBrowserIpc(window: BrowserWindow, controller: BrowserCon
     activeMascotRequest?.abort();
     activeMascotRequest = undefined;
     mascotTurns = [];
+    lastStyle = undefined;
+    historyStart = 0;
     mascotPreview = '';
     mascotEpoch = controller.epoch;
     mascotAccountEpoch = account.epoch;
@@ -53,11 +58,31 @@ export function registerBrowserIpc(window: BrowserWindow, controller: BrowserCon
   const requireAccountProfile = () => {
     if (!canUseAccount()) throw new BrowserFault('POLICY_BLOCKED', 'Hesap eşitlemesi Test-B profilinde kapalı.');
   };
-  // Hesap sunucusu yapılandırılmışsa karakter hesapta tutulur, değilse cihaz dosyasında.
-  const personaOnAccount = () => account.snapshot().configured && canUseAccount();
+  // Keep unsynced choices private to this installation and account.
+  const pendingFile = () => {
+    const email = account.snapshot().email;
+    if (!email || !canUseAccount()) return null;
+    return personaFile + '.' + createHash('sha256').update(email).digest('hex') + '.pending';
+  };
+  let pending: { epoch: number; value: PersonaPreference | null } | undefined;
   const currentPersona = async (): Promise<PersonaPreference | null> => {
-    if (!personaOnAccount()) return readPersona(personaFile);
-    return account.connected ? account.getPersona() : 'default';
+    const file = pendingFile();
+    if (!file) return readPersona(personaFile);
+    const epoch = account.epoch;
+    if (pending?.epoch === epoch) return pending.value;
+    const local = await readPersona(file);
+    if (epoch !== account.epoch) throw new BrowserFault('OPERATION_CANCELLED', 'Hesap değişti.');
+    if (local) {
+      pending = { epoch, value: local };
+      return local;
+    }
+    try { return await account.getPersona(); }
+    catch (error) {
+      if (account.epoch !== epoch) throw error;
+      // An older account API may not have a profile endpoint yet.
+      pending = { epoch, value: null };
+      return null;
+    }
   };
   function authorize(event: IpcMainInvokeEvent) {
     const frame = event.senderFrame;
@@ -79,7 +104,9 @@ export function registerBrowserIpc(window: BrowserWindow, controller: BrowserCon
         if (channel !== CHANNEL.switchIdentity && contextEpoch !== controller.epoch) {
           throw new BrowserFault('OPERATION_CANCELLED', 'Eski bağlamın işlemi iptal edildi.');
         }
-        return { requestId, contextEpoch: channel === CHANNEL.switchIdentity ? controller.epoch : contextEpoch, ok: true, data };
+        const localOnly = (channel === CHANNEL.getPersona || channel === CHANNEL.savePersona)
+          && pending?.epoch === account.epoch && pending.value !== null && canUseAccount();
+        return { ...(localOnly ? { localOnly: true } : {}), requestId, contextEpoch: channel === CHANNEL.switchIdentity ? controller.epoch : contextEpoch, ok: true, data };
       } catch (error) {
         return error instanceof BrowserFault
           ? { requestId, contextEpoch, ok: false, errorCode: error.code, message: error.message }
@@ -135,10 +162,6 @@ export function registerBrowserIpc(window: BrowserWindow, controller: BrowserCon
     if (activeMascotRequest) throw new BrowserFault('OPERATION_CANCELLED', 'Asistan bir yanıt hazırlıyor.');
     const question = value.trim();
     const messages: MascotMessage[] = [{ role: 'user', content: question }];
-    for (let index = mascotTurns.length - 1; index >= 0 && messages.length < MASCOT_HISTORY_LIMIT; index--) {
-      const previous = mascotTurns[index]!;
-      if (previous.reply) messages.unshift({ role: 'user', content: previous.question }, { role: 'assistant', content: previous.reply.text });
-    }
     const turn = { id: randomUUID(), question };
     const index = mascotTurns.length;
     const request = new AbortController();
@@ -152,6 +175,13 @@ export function registerBrowserIpc(window: BrowserWindow, controller: BrowserCon
       try {
         const persona = await currentPersona() ?? 'default';
         if (!isCurrent()) return;
+        // Preserve the visible chat, but don't prime the next persona with the prior voice.
+        if (lastStyle !== persona) historyStart = index;
+        lastStyle = persona;
+        for (let i = index - 1; i >= historyStart && messages.length < MASCOT_HISTORY_LIMIT; i--) {
+          const previous = mascotTurns[i]!;
+          if (previous.reply) messages.unshift({ role: 'user', content: previous.question }, { role: 'assistant', content: previous.reply.text });
+        }
         const reply = await askMascot(messages, persona, request.signal, text => {
           if (!isCurrent()) return;
           mascotPreview = text;
@@ -188,8 +218,21 @@ export function registerBrowserIpc(window: BrowserWindow, controller: BrowserCon
   handle(CHANNEL.savePersona, async value => {
     const { preference } = exactObject(value, ['preference']);
     if (!isPersonaPreference(preference)) throw new BrowserFault('INVALID_INPUT', 'Görünüm tercihi geçersiz.');
-    if (!personaOnAccount()) return writePersona(personaFile, preference);
-    return account.connected ? account.setPersona(preference) : preference;
+    const file = pendingFile();
+    if (!file) return writePersona(personaFile, preference);
+    const epoch = account.epoch;
+    try {
+      await account.setPersona(preference);
+    } catch (error) {
+      if (account.epoch !== epoch) throw error;
+      await writePersona(file, preference);
+      if (account.epoch !== epoch) throw new BrowserFault('OPERATION_CANCELLED', 'Hesap değişti.');
+      pending = { epoch, value: preference };
+      return preference;
+    }
+    pending = undefined;
+    await rm(file, { force: true });
+    return preference;
   });
   handle(CHANNEL.resolvePopup, value => {
     const args = exactObject(value, ['tabId', 'requestId', 'action']);

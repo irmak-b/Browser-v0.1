@@ -7,6 +7,7 @@ interface CharacterContext {
   loading: boolean;
   loadFailed: boolean;
   saving: boolean;
+  localOnly: boolean;
   saveError: string;
   retry(): void;
   choose(preference: PersonaPreference, starterContextEpoch?: string): Promise<boolean>;
@@ -20,6 +21,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const [localOnly, setLocalOnly] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
 
@@ -27,7 +29,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     let active = true;
     void window.browser.getPersona().then(result => {
       if (!active) return;
-      if (result.ok) setPreference(result.data);
+      if (result.ok) { setPreference(result.data); setLocalOnly(!!result.localOnly); }
       else setLoadFailed(true);
     }).catch(() => { if (active) setLoadFailed(true); })
       .finally(() => { if (active) setLoading(false); });
@@ -58,6 +60,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       }
       const result = await window.browser.savePersona(next);
       if (!result.ok) throw new Error(result.message);
+      setLocalOnly(!!result.localOnly);
       setPreference(result.data);
       return true;
     } catch {
@@ -75,7 +78,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     setAttempt(value => value + 1);
   }
 
-  function reload() { setAttempt(value => value + 1); }
+  function reload() { setSaveError(''); setLocalOnly(false); retry(); }
 
   function useDefaultForSession() {
     setLoadFailed(false);
@@ -83,7 +86,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     setPreference('default');
   }
 
-  return <Context.Provider value={{ preference, loading, loadFailed, saving, saveError, retry, choose, useDefaultForSession, reload }}>
+  return <Context.Provider value={{ preference, localOnly, loading, loadFailed, saving, saveError, retry, choose, useDefaultForSession, reload }}>
     {children}
   </Context.Provider>;
 }

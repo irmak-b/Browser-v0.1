@@ -150,7 +150,8 @@ export class SyncAccount {
 
   async setPersona(preference: PersonaPreference): Promise<PersonaPreference> {
     const session = this.session;
-    await this.auth('/me/persona', 'PUT', { persona: preference });
+    const result = await this.auth('/me/persona', 'PUT', { persona: preference }) as { persona?: unknown } | null;
+    if (result?.persona !== preference) throw this.invalid();
     if (session && this.session === session) this.personaCache = { session, value: preference };
     return preference;
   }

@@ -54,9 +54,17 @@ flowchart TB
 
 Electron, React ve TypeScript tabanlı masaüstü tarayıcı çekirdeği. Chromium sayfaları ayrı `WebContentsView` içinde çalışır.
 
-**Sürüm:** V1.0.27.0 · **Temel plan:** BrowserPlan V1.0.1.0
+**Sürüm:** V1.0.27.1 · **Temel plan:** BrowserPlan V1.0.1.0
 
 ## Sürüm notları
+
+### V1.0.27.1 — Persona ve hesap görünümü
+
+Misafir seçimi cihazda saklanır. Maskot ve başlangıç yer imleri arayüzde seçilen personayı kullanır. Persona değiştiğinde önceki mesajlar ekranda kalır, yeni soruyla birlikte önceki personanın cevapları modele gönderilmez. Teknik açıklamalarda Security risk ve doğrulama adımına, Developer uygulama örneğine, Yaratıcı ise gündelik bir benzetmeye odaklanır. Kısa bilgi ve bağlantı sorularında yanıtlar benzer olabilir.
+
+Giriş yaptıktan sonra **☰ → Ayarlar → Persona** üzerinden karakteri değiştirebilirsiniz. Profil servisi kaydı onaylamazsa seçim bu cihazda ilgili hesaba özel tutulur. Bağlantı düzeldiğinde **Eşitlemeyi tekrar dene** ile hesaba aktarabilirsiniz. **Tema** menüsündeki Sistem, Açık ve Koyu seçenekleri cihaz ayarıdır.
+
+Sunucu tarafında “Varsayılan” değerini desteklemek için güncel [profil şeması](backend/schema.sql) ve `/api/v1/me/persona` uç noktası gerekir. Masaüstü derlemesi veritabanını güncellemez.
 
 ### V1.0.27.0 — Girişsiz maskot
 

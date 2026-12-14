@@ -231,3 +231,92 @@ test('public mascot works before and after login without sharing the session and
     await expect(chat.locator('.mascot-chat-turn')).toHaveCount(0);
   } finally { await app.close(); }
 });
+
+test('guest and signed-in UI share the selected persona with chat even when profile sync fails', async () => {
+  const env = { ...process.env, BROWSER_CORE_INSTANCE_SCOPE: crypto.randomUUID(), BROWSER_CORE_SYNC_URL: 'https://accounts.example.test/' };
+  const app = await electron.launch({ args: [resolve('.')], env, chromiumSandbox: true });
+  try {
+    await app.evaluate(() => {
+      let saved = 'creational';
+      let available = false;
+      globalThis.fetch = async (input, init) => {
+        const url = new URL(String(input));
+        if (url.pathname === '/v1/chat') {
+          const { persona, messages } = JSON.parse(String(init?.body));
+          return Response.json({ text: persona + '/' + messages.length, sourceIds: [] });
+        }
+        if (url.pathname.endsWith('/auth/login')) return Response.json({ email: 'theme@example.test', token: 'a'.repeat(64) });
+        if (url.pathname.endsWith('/auth/logout')) return new Response(null, { status: 204 });
+        if (url.pathname.endsWith('/me/persona')) {
+          if (init?.method === 'PUT') {
+            if (!available) { available = true; return new Response(null, { status: 503 }); }
+            saved = JSON.parse(String(init.body)).persona;
+          }
+          return Response.json({ persona: saved });
+        }
+        return Response.json({ signup: false });
+      };
+    });
+    const ui = await app.firstWindow();
+    ui.setDefaultTimeout(6000);
+    const html = ui.locator('html');
+    const settings = async () => {
+      await ui.getByRole('button', { name: 'Tarayıcı menüsü', exact: true }).click();
+      await ui.getByRole('button', { name: 'Ayarlar', exact: true }).click();
+    };
+    const close = () => ui.getByRole('button', { name: 'Tarayıcı menüsünü kapat' }).click();
+    const choose = async (value: string) => {
+      await ui.getByRole('combobox', { name: 'Persona', exact: true }).selectOption(value);
+      await expect(html).toHaveAttribute('data-character', value);
+    };
+    const ask = async (style: string) => {
+      await ui.getByRole('button', { name: 'Maskota sor' }).click();
+      const page = () => app.context().pages().find(p => p.url().endsWith('/mascot.html'));
+      await expect.poll(() => !!page()).toBe(true);
+      const chat = page()!;
+      await chat.getByRole('textbox', { name: 'Mesajın' }).fill('SHA-256 nedir?');
+      await chat.getByRole('button', { name: 'Gönder' }).click();
+      await expect(chat.getByText(style + '/1', { exact: true })).toBeVisible();
+      await chat.getByRole('button', { name: 'Asistanı kapat' }).click();
+      await expect.poll(() => !!page()).toBe(false);
+    };
+    for (const persona of ['creational', 'developer', 'cyber']) {
+      await settings();
+      await choose(persona);
+      await close();
+      await ask(persona);
+    }
+    const login = async () => {
+      await ui.locator('.account-button').click();
+      await ui.getByLabel('E-posta').fill('theme@example.test');
+      await ui.getByLabel('Hesap parolası').fill('test-only-password');
+      await ui.locator('.tools-form button[type=submit]').click();
+      await expect(ui.getByText('Oturumu kapat', { exact: true })).toBeVisible();
+      await close();
+    };
+    await login();
+    await expect(html).toHaveAttribute('data-character', 'creational');
+    await settings();
+    for (const theme of ['light','dark','system']) {
+      await ui.getByRole('combobox', { name: 'Tema', exact: true }).selectOption(theme);
+      if (theme !== 'system') await expect(ui.locator('.shell')).toHaveAttribute('data-theme', theme);
+    }
+    await choose('developer');
+    const retry = ui.getByText('Eşitlemeyi tekrar dene', { exact: true });
+    await expect(retry).toBeVisible();
+    await close();
+    await ask('developer');
+    await ui.locator('.account-button').click();
+    await ui.getByText('Oturumu kapat', { exact: true }).click();
+    await expect(html).toHaveAttribute('data-character', 'cyber');
+    await close();
+    await login();
+    await expect(html).toHaveAttribute('data-character', 'developer');
+    await settings();
+    await retry.click();
+    await expect(retry).toBeHidden();
+    await choose('creational');
+    await close();
+    await ask('creational');
+  } finally { await app.close(); }
+});

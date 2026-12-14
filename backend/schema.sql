@@ -10,10 +10,15 @@ CREATE TABLE IF NOT EXISTS browser_sync.accounts (
 );
 CREATE TABLE IF NOT EXISTS browser_sync.profiles (
   account_id uuid PRIMARY KEY REFERENCES browser_sync.accounts(id) ON DELETE CASCADE,
-  persona text NOT NULL CHECK (persona IN ('creational','cyber','developer')),
+  persona text NOT NULL,
   answers jsonb NOT NULL DEFAULT '{}',
   updated_at timestamptz NOT NULL DEFAULT now()
 );
+
+-- Apply to existing installations too. Existing profile data is preserved.
+ALTER TABLE browser_sync.profiles DROP CONSTRAINT IF EXISTS profiles_persona_check;
+ALTER TABLE browser_sync.profiles ADD CONSTRAINT profiles_persona_check
+  CHECK (persona IN ('default','creational','cyber','developer'));
 
 ALTER TABLE browser_sync.accounts ADD COLUMN IF NOT EXISTS created_at timestamptz NOT NULL DEFAULT now();
 
