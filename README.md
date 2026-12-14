@@ -1,4 +1,56 @@
 # Wizuard
+## 🏗️ Sistem Mimarisi (System Architecture)
+
+Wizuard (`Browser-v0.1`); arayüz izolasyonu, güvenli süreçler arası iletişim (IPC) ve sunucusuz bulut veri tabanı senkronizasyonu üzerine kurulu **5 katmanlı** bir mimariye sahiptir.
+
+```mermaid
+flowchart TB
+    subgraph Client ["1. İstemci & Arayüz Katmanı (Electron Renderer - React + TS)"]
+        UI["Ana Tarayıcı Kabuğu<br/>(Sekmeler, Adres Çubuğu, İndirmeler, Ayarlar)"]
+        PersonaForm["Giriş & Karakter Analiz Formu<br/>(Persona Onboarding)"]
+        ThemeEngine["ThemeProvider & Maskot Motoru<br/>(Default, Creational, Cyber, Developer)"]
+        SecurityUI["Hesap, Parola Kasası (Vault) & Asistan Paneli"]
+        WebArea["WebContentsView<br/>(Gömülü Chromium Render Alanı)"]
+    end
+
+    subgraph IPC ["2. Güvenli Köprü (Electron Preload & IPC Kanalları)"]
+        Bridge["window.browser API<br/>(ipcRenderer.invoke ⇄ ipcMain.handle)"]
+    end
+
+    subgraph Main ["3. Masaüstü Çekirdeği (Electron Main Process - Node.js)"]
+        Controller["BrowserController<br/>(Sekme, Popup, Reklam Engelleme, İzolasyon)"]
+        SyncAcc["SyncAccount & Persona Cache<br/>(Oturum & Bulut Senkronizasyon İstemcisi)"]
+        LocalStore["Yerel Depolama & Güvenlik<br/>(CredentialVault, Yerel Yer İmleri, Pano Temizleyici)"]
+    end
+
+    subgraph Backend ["4. Sunucu & API Katmanı (Node.js / Express - backend/app.js)"]
+        AuthMW["Oturum & Token Doğrulama<br/>(Bearer Token & Hesap Kilidi)"]
+        Routes["REST API Uç Noktaları<br/>(/me/persona, /bookmarks, /history, /mascot)"]
+    end
+
+    subgraph DB ["5. Bulut Veri Tabanı Katmanı (Neon.tech Serverless PostgreSQL)"]
+        Accounts[("browser_sync.accounts<br/>(id, email, password_hash)")]
+        Profiles[("browser_sync.profiles<br/>(account_id, persona, answers JSONB)")]
+        Sessions[("browser_sync.sessions<br/>(token_hash, account_id, expires_at)")]
+        History[("browser_sync.history<br/>(account_id, event_id, url, title)")]
+        Bookmarks[("browser_sync.bookmarks<br/>(account_id, id, title, url)")]
+    end
+
+    UI & PersonaForm & SecurityUI <-->|"IPC İstek / Yanıt"| Bridge
+    Bridge <--> Controller & SyncAcc & LocalStore
+    Controller -->|"Doğrudan Kontrol"| WebArea
+    PersonaForm -->|"Seçim & Tema Değişimi"| ThemeEngine
+
+    SyncAcc <-->|"HTTPS / REST JSON"| AuthMW
+    AuthMW --> Routes
+    Routes <-->|"SQL Sorguları (SSL/TLS)"| Accounts & Profiles & Sessions & History & Bookmarks
+```
+
+### 🔄 Katmanların Çalışma Mantığı
+
+1. **İstemci & Arayüz Katmanı (`src/renderer` — React + TypeScript):**
+   * **Ayrık Render İzolasyonu:** Tarayıcı kabuğu (sekmeler, adres çubuğu, yan paneller) React ile çizilirken, açılan web siteleri güvenlik için doğrudan Chromium tabanlı `WebContentsView` içinde çalışır.
+   * **Dinamik Tema & Maskot (`ThemeProvider`):** Kullan
 
 Electron, React ve TypeScript tabanlı masaüstü tarayıcı çekirdeği. Chromium sayfaları ayrı `WebContentsView` içinde çalışır.
 
