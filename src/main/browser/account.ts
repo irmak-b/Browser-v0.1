@@ -2,22 +2,76 @@ import { randomUUID } from 'node:crypto';
 import { BrowserFault, type AccountState, type AccountVisit, type Bookmark, type BookmarkDraft } from '../../shared/contracts';
 import { parseBookmarkDraft, parseBookmarkId } from './bookmarks';
 import type { PageVisit } from './history';
-import { MASCOT_STREAM_TYPE } from '../../shared/mascot';
 import { isPersonaPreference, type PersonaPreference } from '../../shared/character';
+import type { EncryptedPayload, MasterPasswordRecord } from '../security/vault';
 
-interface Session { email: string; token: string; signal: AbortController }
+interface Session { email: string; token: string; expiresAt: number; signal: AbortController; refreshing?: Promise<void> }
 type HistoryJob = { id: string; data: Pick<AccountVisit, 'url' | 'title' | 'at'> | Pick<AccountVisit, 'title'> };
+
+export interface CloudVaultEntry {
+  id: string;
+  label: string;
+  hint: string;
+  payload: EncryptedPayload;
+}
+
+export interface CloudVaultState {
+  masterRecord: MasterPasswordRecord | null;
+  entries: CloudVaultEntry[];
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isHex(value: unknown, length?: number): value is string {
+  return typeof value === 'string' && (length === undefined || value.length === length)
+    && value.length % 2 === 0 && /^[\da-f]+$/i.test(value);
+}
+
+function isVaultEntryId(value: unknown): value is string {
+  return typeof value === 'string' && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value);
+}
+
+async function httpFailureDetail(response: Response): Promise<string> {
+  const body = await response.clone().json().catch(() => null) as unknown;
+  const details = isRecord(body)
+    ? ['error', 'code', 'message'].flatMap(key => {
+      const value = body[key];
+      return typeof value === 'string' && value.trim() ? [value.trim().slice(0, 160)] : [];
+    })
+    : [];
+  return `HTTP ${response.status}${response.statusText ? ` ${response.statusText}` : ''}${details.length ? ` — ${details.join(' · ')}` : ''}`;
+}
+
+function isCloudVaultState(value: unknown): value is CloudVaultState {
+  if (!isRecord(value) || !(value.masterRecord === null || (
+    isRecord(value.masterRecord) && isHex(value.masterRecord.salt, 32) && isHex(value.masterRecord.keyHash, 64)
+  )) || !Array.isArray(value.entries) || value.entries.length > 200) return false;
+  return value.entries.every(entry => isRecord(entry) && isVaultEntryId(entry.id)
+    && typeof entry.label === 'string' && !!entry.label && entry.label.length <= 256
+    && typeof entry.hint === 'string' && !!entry.hint && entry.hint.length <= 16
+    && isRecord(entry.payload) && entry.payload.version === 1
+    && isHex(entry.payload.salt, 32) && isHex(entry.payload.iv, 24)
+    && isHex(entry.payload.authTag, 32) && isHex(entry.payload.ciphertext)
+    && entry.payload.ciphertext.length > 0 && entry.payload.ciphertext.length <= 32768);
+}
 
 export class SyncAccount {
   private readonly base: URL | null;
   private session?: Session;
   private generation = 0;
   private signup = false;
+  private serviceError?: string;
+  private statusChecked = false;
+  private statusRequest?: Promise<void>;
   private enabled = false;
   private jobs: HistoryJob[] = [];
   private visits = new Set<string>();
   private running = false;
   private failed = false;
+  private readonly sessionListeners = new Set<() => void>();
+  private readonly stateListeners = new Set<() => void>();
   private personaCache?: { session: Session; value: PersonaPreference | null };
   private historyAbort = new AbortController();
 
@@ -31,28 +85,63 @@ export class SyncAccount {
   get connected() { return !!this.session; }
   get epoch() { return this.generation; }
 
+  onSessionChanged(listener: () => void) {
+    this.sessionListeners.add(listener);
+    return () => this.sessionListeners.delete(listener);
+  }
+
+  onStateChanged(listener: () => void) {
+    this.stateListeners.add(listener);
+    return () => this.stateListeners.delete(listener);
+  }
+
+  private notifySessionChanged() {
+    for (const listener of this.sessionListeners) listener();
+  }
+
+  private notifyStateChanged() {
+    for (const listener of this.stateListeners) listener();
+  }
+
   snapshot(): AccountState {
     return { configured: !!this.base, signup: this.signup, email: this.session?.email ?? null, history: this.enabled,
       pending: this.jobs.length, historyError: this.failed };
   }
 
   async state() {
-    if (this.base && !this.session) {
-      const data = await this.request('/status', { method: 'GET' }).catch(() => null) as { signup?: unknown } | null;
-      this.signup = data?.signup === true;
+    if (this.base && !this.session && !this.statusChecked && !this.statusRequest) {
+      this.statusRequest = (async () => {
+        try {
+          const data = await this.request('/status', { method: 'GET' });
+          if (!isRecord(data) || typeof data.signup !== 'boolean') throw this.invalid('HTTP 200: /status yanıt şeması geçersiz.');
+          this.signup = data.signup;
+          this.serviceError = undefined;
+        } catch (error) {
+          this.signup = false;
+          this.serviceError = error instanceof Error ? error.message : 'Hesap servisi yanıt vermedi.';
+        } finally {
+          this.statusChecked = true;
+          this.statusRequest = undefined;
+          this.notifyStateChanged();
+        }
+      })();
     }
-    return this.snapshot();
+    return { ...this.snapshot(), ...(this.serviceError ? { serviceError: this.serviceError } : {}) };
   }
 
   async enter(email: string, password: string, signup: boolean) {
     if (this.session) throw new BrowserFault('INVALID_INPUT', 'Başka bir hesaba geçmek için önce oturumu kapatın.');
     const generation = ++this.generation;
-    const data = await this.request(signup ? '/auth/signup' : '/auth/login', { method: 'POST' }, { email, password }) as Partial<Session> | null;
+    const data = await this.request(signup ? '/auth/signup' : '/auth/login', { method: 'POST' }, { email, password });
     if (generation !== this.generation) throw new BrowserFault('OPERATION_CANCELLED', 'Oturum isteği iptal edildi.');
-    if (typeof data?.email !== 'string' || data.email.length > 254 || !/^[0-9a-f]{64}$/.test(data.token ?? '')) {
-      throw new BrowserFault('INTERNAL_ERROR', 'Sunucu geçerli bir oturum döndürmedi.');
+    if (!isRecord(data) || typeof data.email !== 'string' || data.email.length > 254
+      || !/^[0-9a-f]{64}$/.test(String(data.token ?? ''))
+      || typeof data.expiresAt !== 'string' || !Number.isFinite(Date.parse(data.expiresAt))) {
+      throw this.invalid('HTTP 200: Kimlik doğrulama yanıtı email, token veya expiresAt alanlarını içermiyor.');
     }
-    this.session = { email: data.email, token: data.token!, signal: new AbortController() };
+    this.session = { email: data.email, token: String(data.token), expiresAt: Date.parse(data.expiresAt), signal: new AbortController() };
+    this.serviceError = undefined;
+    this.notifySessionChanged();
     return this.snapshot();
   }
 
@@ -62,6 +151,7 @@ export class SyncAccount {
     this.session = undefined;
     this.personaCache = undefined;
     this.stopHistory();
+    this.notifySessionChanged();
   }
 
   async exit() {
@@ -156,6 +246,29 @@ export class SyncAccount {
     return preference;
   }
 
+  async vaultState(): Promise<CloudVaultState> {
+    const state = await this.auth('/vault', 'GET');
+    if (!isCloudVaultState(state)) throw this.invalid('HTTP 200: Parola kasası yanıt şeması geçersiz.');
+    return state;
+  }
+
+  async setupVaultMaster(record: MasterPasswordRecord): Promise<void> {
+    await this.auth('/vault/master', 'PUT', record);
+  }
+
+  async addVaultEntry(entry: Omit<CloudVaultEntry, 'id'>): Promise<Pick<CloudVaultEntry, 'id' | 'label' | 'hint'>> {
+    const created = await this.auth('/vault/entries', 'POST', entry);
+    if (!isRecord(created) || !isVaultEntryId(created.id) || created.label !== entry.label || created.hint !== entry.hint) {
+      throw this.invalid('HTTP 201: Kasa kayıt yanıtı şeması geçersiz.');
+    }
+    return { id: created.id, label: created.label, hint: created.hint };
+  }
+
+  async deleteVaultEntry(id: string): Promise<void> {
+    if (!isVaultEntryId(id)) throw new BrowserFault('INVALID_INPUT', 'Parola kaydı kimliği geçersiz.');
+    await this.auth(`/vault/entries/${id}`, 'DELETE');
+  }
+
   async listBookmarks(): Promise<Bookmark[]> {
     const records = await this.auth('/bookmarks', 'GET') as Bookmark[];
     if (!Array.isArray(records) || records.length > 500) throw this.invalid();
@@ -165,29 +278,11 @@ export class SyncAccount {
   async saveBookmark(draft: BookmarkDraft, id: string = randomUUID()) { await this.auth(`/bookmarks/${parseBookmarkId(id)}`, 'PUT', draft); }
   async removeBookmark(id: string) { await this.auth(`/bookmarks/${parseBookmarkId(id)}`, 'DELETE'); }
 
-  mascotRequest() {
-    const base = this.base;
-    if (!base) return undefined;
-    const session = this.session;
-    if (!session) throw new BrowserFault('UNAUTHORIZED', 'Maskotu kullanmak için ☰ → Hesap ve eşitleme bölümünden giriş yap.');
-    return async (body: string, signal: AbortSignal) => {
-      if (this.session !== session) throw new BrowserFault('OPERATION_CANCELLED', 'Hesap oturumu değişti.');
-      const response = await fetch(new URL('/api/v1/mascot/chat', base), {
-        method: 'POST', redirect: 'error', signal: AbortSignal.any([signal, session.signal.signal]), body,
-        headers: { Authorization: `Bearer ${session.token}`, 'Content-Type': 'application/json', Accept: MASCOT_STREAM_TYPE },
-      });
-      if (response.status === 401) {
-        void response.body?.cancel().catch(() => undefined);
-        if (this.session === session) this.reset();
-        throw new BrowserFault('UNAUTHORIZED', 'Hesap oturumun sona erdi. Maskotu kullanmak için yeniden giriş yap.');
-      }
-      return response;
-    };
-  }
-
   private async auth(path: string, method: string, data?: object, signal?: AbortSignal) {
     const session = this.session;
     if (!session) throw new BrowserFault('UNAUTHORIZED', 'Önce hesabınıza giriş yapın.');
+    await this.refreshSession(session);
+    if (session !== this.session) throw new BrowserFault('OPERATION_CANCELLED', 'Hesap oturumu değişti.');
     const response = await this.request(path, {
       method, headers: { Authorization: `Bearer ${session.token}` },
       signal: signal ? AbortSignal.any([signal, session.signal.signal]) : session.signal.signal,
@@ -196,7 +291,29 @@ export class SyncAccount {
     return response;
   }
 
-  private invalid() { return new BrowserFault('INTERNAL_ERROR', 'Eşitleme servisi geçersiz veri döndürdü.'); }
+  private invalid(detail = '') {
+    return new BrowserFault('INTERNAL_ERROR', `Eşitleme servisi geçersiz veri döndürdü.${detail ? ` ${detail}` : ''}`);
+  }
+
+  private async refreshSession(session: Session) {
+    if (session.expiresAt - Date.now() > 5 * 60_000) return;
+    if (!session.refreshing) {
+      session.refreshing = (async () => {
+        const result = await this.request('/auth/refresh', {
+          method: 'POST', headers: { Authorization: `Bearer ${session.token}` }, signal: session.signal.signal,
+        }, undefined, session);
+        if (!isRecord(result) || typeof result.email !== 'string' || result.email !== session.email
+          || !/^[0-9a-f]{64}$/.test(String(result.token ?? ''))
+          || typeof result.expiresAt !== 'string' || !Number.isFinite(Date.parse(result.expiresAt))) {
+          throw this.invalid('HTTP 200: Oturum yenileme yanıtı şeması geçersiz.');
+        }
+        if (this.session !== session) throw new BrowserFault('OPERATION_CANCELLED', 'Hesap oturumu değişti.');
+        session.token = String(result.token);
+        session.expiresAt = Date.parse(result.expiresAt);
+      })().finally(() => { session.refreshing = undefined; });
+    }
+    await session.refreshing;
+  }
 
   private async request(path: string, init: RequestInit, data?: object, session?: Session): Promise<unknown> {
     if (!this.base) throw new BrowserFault('INTERNAL_ERROR', 'Hesap sunucusu yapılandırılmadı.');
@@ -208,15 +325,17 @@ export class SyncAccount {
       const result = await fetch(new URL(`/api/v1${path}`, this.base), {
         ...init, headers, signal, redirect: 'error', body: data ? JSON.stringify(data) : undefined,
       });
-      if (result.status === 401) {
-        if (session && this.session === session) this.reset();
-        throw new BrowserFault('UNAUTHORIZED', session ? 'Hesap oturumu sona erdi.' : 'Giriş bilgileri geçersiz.');
+      if (!result.ok) {
+        const detail = await httpFailureDetail(result);
+        if (result.status === 401) {
+          if (session && this.session === session) this.reset();
+          throw new BrowserFault('UNAUTHORIZED', `${session ? 'Hesap oturumu sona erdi.' : 'Giriş bilgileri geçersiz.'} ${detail}`);
+        }
+        if (result.status === 429) throw new BrowserFault('INTERNAL_ERROR', `Çok fazla istek gönderildi. ${detail}`);
+        if (result.status === 400 || result.status === 409) throw new BrowserFault('INVALID_INPUT', detail);
+        if (result.status === 403) throw new BrowserFault('POLICY_BLOCKED', detail);
+        throw new BrowserFault('INTERNAL_ERROR', detail);
       }
-      if (result.status === 429) throw new BrowserFault('INTERNAL_ERROR', 'Çok fazla istek gönderildi. Bir dakika sonra tekrar deneyin.');
-      if (result.status === 409) throw new BrowserFault('INVALID_INPUT', 'İstek hesap durumu veya kayıt sınırı nedeniyle tamamlanamadı.');
-      if (result.status === 400) throw new BrowserFault('INVALID_INPUT', 'Hesap bilgilerini ve alan sınırlarını kontrol edin.');
-      if (result.status === 403) throw new BrowserFault('POLICY_BLOCKED', 'Sunucu bu işleme izin vermiyor.');
-      if (!result.ok) throw this.invalid();
       if (result.status === 204) return null;
       const reader = result.body?.getReader();
       if (!reader) throw this.invalid();
@@ -232,10 +351,17 @@ export class SyncAccount {
           text += decoder.decode(chunk.value, { stream: true });
         }
       } finally { await reader.cancel().catch(() => undefined); reader.releaseLock(); }
-      return JSON.parse(text + decoder.decode());
+      try { return JSON.parse(text + decoder.decode()); }
+      catch { throw this.invalid(`HTTP ${result.status}: Yanıt geçerli JSON değil.`); }
     } catch (error) {
       if (error instanceof BrowserFault) throw error;
-      throw new BrowserFault('INTERNAL_ERROR', 'Hesap sunucusuna ulaşılamadı.');
+      if (session && (this.session !== session || session.signal.signal.aborted)) {
+        throw new BrowserFault('OPERATION_CANCELLED', 'Hesap oturumu değişti.');
+      }
+      if (error instanceof DOMException && error.name === 'TimeoutError') {
+        throw new BrowserFault('INTERNAL_ERROR', 'Hesap sunucusu zaman aşımına uğradı.');
+      }
+      throw new BrowserFault('INTERNAL_ERROR', 'Hesap sunucusuna ulaşılamadı. Ağ bağlantısını ve sunucu adresini kontrol edin.');
     }
   }
 }

@@ -1,4 +1,5 @@
-import { createCipheriv, createDecipheriv, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
+import { createCipheriv, createDecipheriv, randomBytes, randomInt, scryptSync, timingSafeEqual } from 'node:crypto';
+import type { PasswordGenerationOptions } from '../../shared/contracts';
 
 export interface EncryptedPayload {
   version: 1;
@@ -80,38 +81,39 @@ export function decryptSecret(payload: EncryptedPayload, masterKey: string): str
   return decrypted.toString('utf8');
 }
 
-// Fixed mask length avoids leaking actual password length before unlock.
-export function formatPasswordHint(plainSecret: string): string {
-  if (!plainSecret) {
-    return '_____';
-  }
-  if (plainSecret.length === 1) {
-    return `${plainSecret}_____`;
-  }
-
-  const first = plainSecret[0];
-  const last = plainSecret[plainSecret.length - 1];
-  return `${first}_____${last}`;
+// A constant hint avoids leaking any password characters or its length.
+export function formatPasswordHint(_plainSecret: string): string {
+  return '********';
 }
-export function generateStrongPassword(length = 16): string {
+export function generateStrongPassword(input: number | PasswordGenerationOptions = 16): string {
   const upper = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
   const lower = 'abcdefghijklmnopqrstuvwxyz';
   const digits = '23456789';
   const symbols = '!@#$%&*+-=';
-  const all = `${upper}${lower}${digits}${symbols}`;
+  const options = typeof input === 'number'
+    ? { length: input, uppercase: true, lowercase: true, numbers: true, symbols: true }
+    : input;
+  const groups = [
+    ...(options.uppercase ? [upper] : []),
+    ...(options.lowercase ? [lower] : []),
+    ...(options.numbers ? [digits] : []),
+    ...(options.symbols ? [symbols] : []),
+  ];
+  if (!Number.isInteger(options.length) || options.length < 8 || options.length > 64
+    || groups.length === 0 || groups.length > options.length) {
+    throw new Error('INVALID_PASSWORD_OPTIONS');
+  }
+  const all = groups.join('');
 
-  const pick = (pool: string): string => {
-    const idx = randomBytes(4).readUInt32BE(0) % pool.length;
-    return pool.charAt(idx);
-  };
+  const pick = (pool: string): string => pool.charAt(randomInt(pool.length));
 
-  const chars: string[] = [pick(upper), pick(lower), pick(digits), pick(symbols)];
-  while (chars.length < length) {
+  const chars = groups.map(pick);
+  while (chars.length < options.length) {
     chars.push(pick(all));
   }
 
   for (let i = chars.length - 1; i > 0; i--) {
-    const j = randomBytes(4).readUInt32BE(0) % (i + 1);
+    const j = randomInt(i + 1);
     const left = chars[i] ?? '';
     const right = chars[j] ?? '';
     chars[i] = right;

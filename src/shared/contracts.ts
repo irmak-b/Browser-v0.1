@@ -24,6 +24,7 @@ export const CHANNEL = {
   removeBookmark: 'browser:remove-bookmark',
   addStarterBookmarks: 'browser:add-starter-bookmarks',
   accountState: 'browser:account-state',
+  accountChanged: 'browser:account-changed',
   accountEnter: 'browser:account-enter',
   accountExit: 'browser:account-exit',
   accountHistory: 'browser:account-history',
@@ -86,10 +87,25 @@ export function isThemePreference(value: unknown): value is ThemePreference {
 export const BOOKMARK_LIMITS = { title: 256, url: 8192 } as const;
 export interface BookmarkDraft { title: string; url: string }
 export interface Bookmark extends BookmarkDraft { id: string; starterId?: string }
-export interface AccountState { configured: boolean; signup: boolean; email: string | null; history: boolean; pending: number; historyError: boolean }
+export interface AccountState {
+  configured: boolean;
+  signup: boolean;
+  email: string | null;
+  history: boolean;
+  pending: number;
+  historyError: boolean;
+  serviceError?: string;
+}
 export interface AccountVisit { id: string; url: string; title: string; at: string }
 export interface VaultRecord { id: string; origin: string; username: string }
 export interface VaultState { available: boolean; records: VaultRecord[] }
+export interface PasswordGenerationOptions {
+  length: number;
+  uppercase: boolean;
+  lowercase: boolean;
+  numbers: boolean;
+  symbols: boolean;
+}
 export type HistorySource = 'navigate' | 'back' | 'forward' | 'reload';
 export type DevelopmentHistoryMode = 'normal' | 'offline' | 'timeout' | 'unauthorized' | 'forbidden';
 export interface HistoryEntry {
@@ -178,6 +194,7 @@ export interface BrowserApi {
   removeBookmark(contextEpoch: string, id: string): Promise<CommandResult<Bookmark[]>>;
   addStarterBookmarks(contextEpoch: string, persona: CharacterType): Promise<CommandResult<Bookmark[]>>;
   getAccount(): Promise<CommandResult<AccountState>>;
+  onAccountChanged(callback: () => void): () => void;
   enterAccount(email: string, password: string, signup: boolean): Promise<CommandResult<AccountState>>;
   leaveAccount(): Promise<CommandResult<AccountState>>;
   listAccountHistory(): Promise<CommandResult<AccountVisit[]>>;

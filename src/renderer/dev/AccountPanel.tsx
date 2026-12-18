@@ -13,17 +13,34 @@ export function AccountPanel({ historyOnly = false, openPage }: { historyOnly?: 
 
   useEffect(() => {
     let mounted = true;
-    void window.browser.getAccount().then(async result => {
-      if (mounted && result.ok) {
-        setAccount(result.data);
-        if (historyOnly && result.data.email) {
-          const list = await window.browser.listAccountHistory();
-          if (mounted && list.ok) setVisits(list.data);
-          else if (mounted && !list.ok) setNotice(list.message);
+    let generation = 0;
+    const loadAccount = async () => {
+      const current = ++generation;
+      setAccount(undefined);
+      setVisits(undefined);
+      setNotice('');
+      try {
+        const result = await window.browser.getAccount();
+        if (!mounted || current !== generation) return;
+        if (result.ok) {
+          setAccount(result.data);
+          if (result.data.serviceError) setNotice(result.data.serviceError);
+          if (historyOnly && result.data.email) {
+            const list = await window.browser.listAccountHistory();
+            if (!mounted || current !== generation) return;
+            if (list.ok) setVisits(list.data);
+            else setNotice(list.message);
+          }
+        } else {
+          setNotice(result.message);
         }
-      } else if (mounted && !result.ok) setNotice(result.message);
-    }).catch(() => { if (mounted) setNotice('Hesap durumu alınamadı.'); });
-    return () => { mounted = false; };
+      } catch {
+        if (mounted && current === generation) setNotice('Hesap durumu alınamadı.');
+      }
+    };
+    const unsubscribe = window.browser.onAccountChanged(() => { void loadAccount(); });
+    void loadAccount();
+    return () => { mounted = false; generation++; unsubscribe(); };
   }, [historyOnly]);
 
   async function request(action: () => Promise<CommandResult<AccountState>>, refreshLook = false) {

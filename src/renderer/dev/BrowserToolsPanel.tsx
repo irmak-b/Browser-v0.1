@@ -111,7 +111,7 @@ export function BrowserToolsPanel({ page, state, tab, selectPage, close, openPag
     </>}
     {page === 'bookmarks' && state && <BookmarksPanel contextEpoch={state.contextEpoch} tab={tab} openPage={openPage}
       persona={preference && preference !== 'default' ? preference : undefined} />}
-    {page === 'passwords' && state && <VaultPanel contextEpoch={state.contextEpoch} />}
+    {page === 'passwords' && state && <VaultPanel contextEpoch={state.contextEpoch} onAccountPage={() => selectPage('account')} />}
     {page === 'extensions' && <>
       <p>Eklenti yükleme henüz desteklenmiyor. Electron, açılmış eklentiler için sınırlı API desteği sunar.</p>
       <p>Chrome Web Mağazası’ndan kurulum kullanılamıyor.</p>

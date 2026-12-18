@@ -81,7 +81,8 @@ async function createWindow() {
   window = win;
   win.setMenu(null);
   const mascotPopup = new MascotPopup(win, uiSession, development, join(__dirname, '../preload/index.cjs'));
-  const account = new SyncAccount(process.env.BROWSER_CORE_SYNC_URL ?? release.accountEndpoint ?? undefined, !app.isPackaged || paths.scoped);
+  const syncEndpoint = process.env.BROWSER_CORE_SYNC_URL ?? (development ? 'http://127.0.0.1:3000' : release.accountEndpoint ?? undefined);
+  const account = new SyncAccount(syncEndpoint, !app.isPackaged || paths.scoped);
   const canEncrypt = await safeStorage.isAsyncEncryptionAvailable().catch(() => false);
   const vault = new CredentialVault(paths.vault, {
     available: () => canEncrypt && (process.platform !== 'linux' || safeStorage.getSelectedStorageBackend() !== 'basic_text'),
@@ -95,7 +96,7 @@ async function createWindow() {
   const bypassPersonaSetup = paths.scoped && process.env.BROWSER_CORE_TEST_SKIP_PERSONA === '1';
   const removeIpc = registerBrowserIpc(win, controller, development, bookmarks, paths.persona, bypassPersonaSetup, mascotPopup, account, vault);
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
-  registerVaultIpc(win, development, () => {
+  registerVaultIpc(win, development, account, () => {
   const tabs = (controller as unknown as {
     tabs?: {
       activeId?: string;

@@ -45,6 +45,8 @@ header{padding:0 8px}.address-row{gap:6px}.address{height:34px;padding:0 10px}.n
 }
 .tools-list span { display: block; margin-top: 4px; color: var(--tools-secondary); font-size: 11px; }
 .tools-form, .tools-password { border-top: 1px solid var(--tools-line); margin-top: 16px; padding-top: 12px; }
+.vault-delete-confirm { border: 1px solid var(--tools-line); border-radius: 6px; padding: 8px; margin-top: 8px; background: rgba(100, 120, 160, .08); }
+.tools-list .vault-delete-confirm button { width: auto; flex: 1; }
 .tools-form input {
   min-width: 0;
   width: 100%;

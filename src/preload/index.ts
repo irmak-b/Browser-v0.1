@@ -1,7 +1,7 @@
 import { contextBridge, ipcRenderer } from 'electron';
 import type { PersonaPreference } from '../shared/character';
 import type { MascotConversation, MascotPlacement, MascotPopupApi } from '../shared/mascot';
-import { CHANNEL, type BookmarkDraft, type BrowserApi, type BrowserSnapshot, type DevelopmentHistoryMode, type DevelopmentIdentity, type DownloadEvent, type ViewportRequest } from '../shared/contracts';
+import { CHANNEL, type BookmarkDraft, type BrowserApi, type BrowserSnapshot, type DevelopmentHistoryMode, type DevelopmentIdentity, type DownloadEvent, type PasswordGenerationOptions, type ViewportRequest } from '../shared/contracts';
 
 const api: BrowserApi = Object.freeze<BrowserApi>({
   setMascotPopup: request => ipcRenderer.invoke(CHANNEL.setMascotPopup, request),
@@ -17,6 +17,11 @@ const api: BrowserApi = Object.freeze<BrowserApi>({
   removeBookmark: (contextEpoch: string, id: string) => ipcRenderer.invoke(CHANNEL.removeBookmark, { contextEpoch, id }),
   addStarterBookmarks: (contextEpoch, persona) => ipcRenderer.invoke(CHANNEL.addStarterBookmarks, { contextEpoch, persona }),
   getAccount: () => ipcRenderer.invoke(CHANNEL.accountState),
+  onAccountChanged(callback) {
+    const listener = () => callback();
+    ipcRenderer.on(CHANNEL.accountChanged, listener);
+    return () => { ipcRenderer.removeListener(CHANNEL.accountChanged, listener); };
+  },
   enterAccount: (email, password, signup) => ipcRenderer.invoke(CHANNEL.accountEnter, { email, password, signup }),
   leaveAccount: () => ipcRenderer.invoke(CHANNEL.accountExit),
   listAccountHistory: () => ipcRenderer.invoke(CHANNEL.accountHistory),
@@ -80,6 +85,7 @@ const api: BrowserApi = Object.freeze<BrowserApi>({
 });
 const vaultApi = Object.freeze({
   status: (): Promise<{ hasMaster: boolean }> => ipcRenderer.invoke('vault:status'),
+  unlock: (masterKey: string): Promise<{ unlocked: boolean }> => ipcRenderer.invoke('vault:unlock', masterKey),
   setupMaster: (masterKey: string): Promise<{ hasMaster: boolean }> =>
     ipcRenderer.invoke('vault:setupMaster', masterKey),
   list: (): Promise<Array<{ id: string; label: string; hint: string }>> =>
@@ -93,13 +99,10 @@ const vaultApi = Object.freeze({
     ipcRenderer.invoke('vault:reveal', input),
   delete: (input: { id: string; masterKey: string }): Promise<{ deleted: boolean }> =>
     ipcRenderer.invoke('vault:delete', input),
-  generateAndSave: (masterKey: string) =>
-    ipcRenderer.invoke('vault:generateAndSave', { masterKey }) as Promise<{
-      id: string;
-      label: string;
-      hint: string;
-      password: string;
-    }>,
+  generate: (options: PasswordGenerationOptions): Promise<{ password: string }> =>
+    ipcRenderer.invoke('vault:generate', options),
+  generateAndFill: (options: PasswordGenerationOptions): Promise<{ filled: true }> =>
+    ipcRenderer.invoke('vault:generateAndFill', options),
 });
 
 if (location.pathname === '/mascot.html') {

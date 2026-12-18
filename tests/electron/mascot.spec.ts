@@ -186,7 +186,7 @@ test('floating mascot shows sent text during loading and opens verified sources 
   } finally { await app.close(); }
 });
 
-test('public mascot works before and after login without sharing the session and clears on logout', async () => {
+test('public mascot remains open across account transitions without sending account credentials', async () => {
   const env = Object.fromEntries(Object.entries(process.env).filter((value): value is [string, string] => value[1] !== undefined));
   delete env.ELECTRON_RUN_AS_NODE;
   delete env.ELECTRON_RENDERER_URL;
@@ -207,7 +207,7 @@ test('public mascot works before and after login without sharing the session and
           return Response.json({ text: 'Ekip maskotu burada.', sourceIds: [] });
         }
         if (url.origin !== 'https://accounts.example.test') return new Response(null, { status: 403 });
-        if (url.pathname === '/api/v1/auth/login') return Response.json({ email: 'team@example.test', token });
+        if (url.pathname === '/api/v1/auth/login') return Response.json({ email: 'team@example.test', token, expiresAt: new Date(Date.now() + 3600000).toISOString() });
         if (new Headers(init?.headers).get('Authorization') !== `Bearer ${token}`) return new Response(null, { status: 401 });
         if (url.pathname === '/api/v1/auth/logout') return new Response(null, { status: 204 });
         return new Response(null, { status: 404 });
@@ -222,13 +222,13 @@ test('public mascot works before and after login without sharing the session and
       await chat.getByRole('button', { name: 'Gönder' }).click();
     };
     await send();
-    await expect(chat.getByText('Ekip maskotu burada.')).toBeVisible();
+    await expect(chat.getByText('Ekip maskotu burada.').last()).toBeVisible();
     expect((await ui.evaluate(() => window.browser.enterAccount('team@example.test', 'test-only-password', false))).ok).toBe(true);
-    await expect(chat.locator('.mascot-chat-turn')).toHaveCount(0);
+    await expect(chat.locator('.mascot-chat-turn')).toHaveCount(1);
     await send();
-    await expect(chat.getByText('Ekip maskotu burada.')).toBeVisible();
+    await expect(chat.getByText('Ekip maskotu burada.').last()).toBeVisible();
     expect((await ui.evaluate(() => window.browser.leaveAccount())).ok).toBe(true);
-    await expect(chat.locator('.mascot-chat-turn')).toHaveCount(0);
+    await expect(chat.locator('.mascot-chat-turn')).toHaveCount(2);
   } finally { await app.close(); }
 });
 
@@ -245,7 +245,7 @@ test('guest and signed-in UI share the selected persona with chat even when prof
           const { persona, messages } = JSON.parse(String(init?.body));
           return Response.json({ text: persona + '/' + messages.length, sourceIds: [] });
         }
-        if (url.pathname.endsWith('/auth/login')) return Response.json({ email: 'theme@example.test', token: 'a'.repeat(64) });
+        if (url.pathname.endsWith('/auth/login')) return Response.json({ email: 'theme@example.test', token: 'a'.repeat(64), expiresAt: new Date(Date.now() + 3600000).toISOString() });
         if (url.pathname.endsWith('/auth/logout')) return new Response(null, { status: 204 });
         if (url.pathname.endsWith('/me/persona')) {
           if (init?.method === 'PUT') {
@@ -276,7 +276,7 @@ test('guest and signed-in UI share the selected persona with chat even when prof
       const chat = page()!;
       await chat.getByRole('textbox', { name: 'Mesajın' }).fill('SHA-256 nedir?');
       await chat.getByRole('button', { name: 'Gönder' }).click();
-      await expect(chat.getByText(style + '/1', { exact: true })).toBeVisible();
+      await expect(chat.getByText(style + '/1', { exact: true }).last()).toBeVisible();
       await chat.getByRole('button', { name: 'Asistanı kapat' }).click();
       await expect.poll(() => !!page()).toBe(false);
     };

@@ -31,7 +31,14 @@ export function registerBrowserIpc(window: BrowserWindow, controller: BrowserCon
   let historyStart = 0;
   let mascotPreview = '';
   let mascotEpoch = controller.epoch;
-  let mascotAccountEpoch = account.epoch;
+  const unsubscribeAccount = account.onSessionChanged(() => {
+    if (!window.isDestroyed() && !window.webContents.isDestroyed()) window.webContents.send(CHANNEL.accountChanged);
+    historyStart = mascotTurns.length;
+    lastStyle = undefined;
+  });
+  const unsubscribeAccountState = account.onStateChanged(() => {
+    if (!window.isDestroyed() && !window.webContents.isDestroyed()) window.webContents.send(CHANNEL.accountChanged);
+  });
   const mascotConversation = (): MascotConversation => ({ turns: mascotTurns, preview: mascotPreview });
   const publishMascot = () => mascotPopup.notify(CHANNEL.mascotConversationChanged, mascotConversation());
   const clearMascot = () => {
@@ -42,9 +49,8 @@ export function registerBrowserIpc(window: BrowserWindow, controller: BrowserCon
     historyStart = 0;
     mascotPreview = '';
     mascotEpoch = controller.epoch;
-    mascotAccountEpoch = account.epoch;
   };
-  const syncMascotContext = () => { if (mascotEpoch !== controller.epoch || mascotAccountEpoch !== account.epoch) clearMascot(); };
+  const syncMascotContext = () => { if (mascotEpoch !== controller.epoch) clearMascot(); };
   let clipboardSecret: string | undefined;
   let clipboardTimer: ReturnType<typeof setTimeout> | undefined;
   const clearPasswordClipboard = async () => {
@@ -78,7 +84,7 @@ export function registerBrowserIpc(window: BrowserWindow, controller: BrowserCon
     }
     try { return await account.getPersona(); }
     catch (error) {
-      if (account.epoch !== epoch) throw error;
+      if (account.epoch !== epoch) return null;
       // An older account API may not have a profile endpoint yet.
       pending = { epoch, value: null };
       return null;
@@ -192,12 +198,6 @@ export function registerBrowserIpc(window: BrowserWindow, controller: BrowserCon
         outcome = { ...turn, error: error instanceof BrowserFault ? error.message : 'Asistan bağlantısı kurulamadı.' };
       }
       if (!isCurrent()) return;
-      if (mascotAccountEpoch !== account.epoch) {
-        clearMascot();
-        if (outcome.error) mascotTurns.push(outcome);
-        publishMascot();
-        return;
-      }
       mascotTurns[index] = outcome;
       activeMascotRequest = undefined;
       mascotPreview = '';
@@ -310,14 +310,11 @@ export function registerBrowserIpc(window: BrowserWindow, controller: BrowserCon
     if (typeof email !== 'string' || email.length > 254 || typeof password !== 'string'
       || password.length > 512 || typeof signup !== 'boolean') throw new BrowserFault('INVALID_INPUT', 'Giriş bilgileri geçersiz.');
     const state = await account.enter(email, password, signup);
-    clearMascot(); publishMascot();
     return state;
   });
   handle(CHANNEL.accountExit, () => {
     requireAccountProfile();
-    const exiting = account.exit();
-    clearMascot(); publishMascot();
-    return exiting;
+    return account.exit();
   });
   handle(CHANNEL.accountHistory, () => { requireAccountProfile(); return account.history(); });
   handle(CHANNEL.accountHistoryEnable, value => {
@@ -439,6 +436,8 @@ export function registerBrowserIpc(window: BrowserWindow, controller: BrowserCon
   return async () => {
     clearMascot();
     account.dispose();
+    unsubscribeAccount();
+    unsubscribeAccountState();
     await clearPasswordClipboard().catch(() => undefined);
     mascotPopup.close();
     for (const channel of handles) ipcMain.removeHandler(channel);

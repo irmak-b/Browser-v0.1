@@ -5,6 +5,29 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { CredentialVault } from '../../src/main/browser/vault';
+import { generateStrongPassword } from '../../src/main/security/vault';
+
+test('password generator follows selected groups and rejects an empty selection', () => {
+  const password = generateStrongPassword({
+    length: 24,
+    uppercase: true,
+    lowercase: false,
+    numbers: true,
+    symbols: true,
+  });
+  assert.equal(password.length, 24);
+  assert.match(password, /[A-Z]/);
+  assert.match(password, /[2-9]/);
+  assert.doesNotMatch(password, /[a-z]/);
+  assert.ok([...password].some(character => '!@#$%&*+-='.includes(character)));
+  assert.throws(() => generateStrongPassword({
+    length: 16,
+    uppercase: false,
+    lowercase: false,
+    numbers: false,
+    symbols: false,
+  }), /INVALID_PASSWORD_OPTIONS/);
+});
 
 test('vault stores encrypted bytes, never lists secrets, and scopes lookup and deletion', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'browser-core-test-vault-'));

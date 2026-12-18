@@ -36,7 +36,7 @@ test('mascot relay authorizes team sessions before calling the Worker and stream
   const original = globalThis.fetch;
   globalThis.fetch = async (input, init) => {
     const url = new URL(String(input));
-    if (url.href === `${base}/api/v1/auth/login`) return Response.json({ email: 'team@example.test', token: teamToken });
+    if (url.href === `${base}/api/v1/auth/login`) return Response.json({ email: 'team@example.test', token: teamToken, expiresAt: new Date(Date.now() + 3600000).toISOString() });
     if (url.origin === base) return original(input, init);
     assert.equal(url.href, 'https://mascot.example.test/chat');
     assert.equal(init?.redirect, 'error');
@@ -54,16 +54,13 @@ test('mascot relay authorizes team sessions before calling the Worker and stream
     assert.equal((await request()).status, 401);
     assert.equal((await request(otherToken)).status, 403);
     assert.equal(forwarded, 0);
-    assert.throws(() => account.mascotRequest(), { code: 'UNAUTHORIZED' });
     await account.enter('team@example.test', 'test-only-password', false);
-    const send = account.mascotRequest()!;
-    const response = await send(JSON.stringify(payload), new AbortController().signal);
+    const response = await request(teamToken);
     assert.equal(response.status, 200);
     assert.match(response.headers.get('Content-Type') ?? '', /application\/x-ndjson/);
     assert.equal(await response.text(), '{"type":"reply","text":"Merhaba!"}\n');
     assert.equal(forwarded, 1);
     await account.exit();
-    await assert.rejects(send(JSON.stringify(payload), new AbortController().signal), { code: 'OPERATION_CANCELLED' });
     assert.equal((await request(teamToken)).status, 401);
     assert.equal(forwarded, 1);
   } finally {

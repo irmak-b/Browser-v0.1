@@ -8,6 +8,7 @@ interface Candidate extends PasswordOwner {
   origin: string;
   action: string;
   username: string;
+  flow: 'login' | 'signup';
   sealed: Promise<string | null>;
   started: boolean;
   committed: boolean;
@@ -25,17 +26,19 @@ export class PasswordCapture {
       const context = owner();
       const page = URL.parse(event.senderFrame?.url ?? '');
       if (!context || !this.vault.available || !page || page.protocol !== 'https:' || event.senderFrame !== wc.mainFrame) return;
-      const data = value as { action?: unknown; username?: unknown; password?: unknown } | null;
+      const data = value as { action?: unknown; username?: unknown; password?: unknown; flow?: unknown } | null;
       const action = typeof data?.action === 'string' && data.action.length <= 8192 ? URL.parse(data.action) : null;
       if (!action || action.origin !== page.origin || action.username || action.password
         || typeof data?.username !== 'string' || !data.username.trim() || data.username.length > 254
-        || /[\u0000-\u001f\u007f]/.test(data.username) || typeof data.password !== 'string' || !data.password || data.password.length > 1024) return;
+        || /[\u0000-\u001f\u007f]/.test(data.username) || typeof data.password !== 'string' || !data.password || data.password.length > 1024
+        || (data.flow !== 'login' && data.flow !== 'signup')) return;
       clear();
       action.hash = '';
       const sealed = this.vault.seal(data.password).catch(() => null);
       const timer = setTimeout(clear, 12_000);
       timer.unref();
-      candidate = { ...context, origin: page.origin, action: action.href, username: data.username.trim(), sealed, timer, started: false, committed: false };
+      candidate = { ...context, origin: page.origin, action: action.href, username: data.username.trim(),
+        flow: data.flow, sealed, timer, started: false, committed: false };
     });
     wc.on('did-start-navigation', details => {
       if (!candidate || !details.isMainFrame || details.isSameDocument) return;
@@ -66,11 +69,14 @@ export class PasswordCapture {
   private async confirm(wc: WebContents, entry: Candidate, url: string, owner: () => PasswordOwner | null) {
     const owns = () => !wc.isDestroyed() && wc.getURL() === url && owner()?.epoch === entry.epoch;
     if (!owns() || this.prompting || this.window.isDestroyed() || !this.window.isFocused()) return;
-    const loginStillVisible = await wc.executeJavaScriptInIsolatedWorld(1004, [{ code:
-      `Array.from(document.querySelectorAll('input[type=password]')).some(field => field.getClientRects().length && getComputedStyle(field).visibility === 'visible')`,
+    const passwordFormStillVisible = await wc.executeJavaScriptInIsolatedWorld(1004, [{ code:
+      `Array.from(document.querySelectorAll('input[type=password]')).some(field =>
+        field.getClientRects().length && getComputedStyle(field).visibility === 'visible'
+        && (${JSON.stringify(entry.flow)} !== 'signup'
+          || field.autocomplete.toLowerCase().split(/\\s+/).includes('new-password')))`,
     }]);
     const sealed = await entry.sealed;
-    if (loginStillVisible !== false || !sealed || !owns() || await this.vault.isSame(entry.identity, entry.origin, entry.username, sealed)
+    if (passwordFormStillVisible !== false || !sealed || !owns() || await this.vault.isSame(entry.identity, entry.origin, entry.username, sealed)
       || !owns() || this.prompting || !this.window.isFocused()) return;
     this.prompting = true;
     try {
